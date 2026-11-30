@@ -243,9 +243,6 @@
   .statistics-filter-categories {
     grid-template-columns: minmax(0, 1fr);
   }
-  .statistics-grouping > .info-tip .info-tip-content {
-    inset-inline-end: -1rem;
-  }
   .statistics-factor-table.compact-factor-table table {
     min-width: 29rem;
   }

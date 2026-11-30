@@ -24,6 +24,8 @@ export function ComparisonTable({
   const { t, format } = useLocale();
   const m = useWorkspaceMessages();
   const outcomes = useTradeMetricMessages();
+  const displayedPeriods = previousLabel === undefined ? [periods[0]] : periods;
+  const compare = showChange && previousLabel !== undefined;
   const now = useMemo(() => tradeStatistics(current), [current]);
   const before = useMemo(() => tradeStatistics(previous), [previous]);
   const currentEntry = useMemo(
@@ -127,8 +129,10 @@ export function ComparisonTable({
           <tr>
             <th scope="col">{m.metric}</th>
             <th scope="col">{currentLabel}</th>
-            <th scope="col">{previousLabel}</th>
-            {showChange && <th scope="col">{m.change}</th>}
+            {previousLabel !== undefined && (
+              <th scope="col">{previousLabel}</th>
+            )}
+            {compare && <th scope="col">{m.change}</th>}
           </tr>
         </thead>
         <tbody>
@@ -155,7 +159,7 @@ export function ComparisonTable({
               return (
                 <tr key={label}>
                   <th scope="row">{label}</th>
-                  {periods.map((index) => {
+                  {displayedPeriods.map((index) => {
                     const value = values[index];
                     const tone =
                       value === null || baseline === undefined
@@ -180,7 +184,7 @@ export function ComparisonTable({
                       </td>
                     );
                   })}
-                  {showChange && (
+                  {compare && (
                     <td>
                       {delta === null ? (
                         <span className="comparison-missing">

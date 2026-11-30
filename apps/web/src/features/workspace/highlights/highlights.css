@@ -112,3 +112,43 @@
   max-height: 68dvh;
   object-fit: contain;
 }
+
+.highlight-frequencies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.75rem;
+}
+.highlight-frequency {
+  min-inline-size: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface-raised);
+}
+.highlight-frequency h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+}
+.highlight-frequency dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+.highlight-frequency dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+}
+.highlight-frequency dt {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.highlight-frequency dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.highlight-frequency-progress {
+  grid-column: 1 / -1;
+}

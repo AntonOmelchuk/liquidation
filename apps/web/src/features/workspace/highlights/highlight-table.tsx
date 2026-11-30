@@ -3,11 +3,13 @@ import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
 import { highlightHref } from "../../../app/page.ts";
 import { useLocale } from "../../../shared/messages.ts";
+import { RecordRow } from "../../../shared/ui/record-row.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
 import { useTrashMessages } from "../../trash/messages.ts";
 import { useWorkspaceMessages } from "../messages.ts";
 import { HIGHLIGHT_COLUMNS } from "./constants.ts";
+import { highlightSymbol } from "./highlight-frequencies.ts";
 import { useHighlightValues } from "./highlight-values.tsx";
 import { useHighlightMessages } from "./messages.ts";
 import type { HighlightRecord } from "./types.ts";
@@ -21,10 +23,10 @@ function HighlightRow({
   const m = useWorkspaceMessages();
   const d = useTrashMessages();
   const values = useHighlightValues(details);
-  const symbol = trade?.symbol ?? entry.example?.symbol;
+  const symbol = highlightSymbol({ entry, trade });
   const name = entry.example?.title ?? symbol ?? m.exampleSource;
   return (
-    <tr>
+    <RecordRow openRecord={highlightHref(entry.id)}>
       <td>{values.date}</td>
       <th scope="row">
         <a
@@ -57,7 +59,7 @@ function HighlightRow({
           />
         </div>
       </td>
-    </tr>
+    </RecordRow>
   );
 }
 

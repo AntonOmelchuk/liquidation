@@ -707,7 +707,6 @@ button:not(:disabled):hover {
 
 /* Keyboard- and pointer-accessible explanations for unfamiliar controls. */
 .info-tip {
-  position: relative;
   display: inline-flex;
   vertical-align: middle;
   flex: none;
@@ -727,11 +726,11 @@ button:not(:disabled):hover {
   line-height: 1;
 }
 .info-tip-content {
-  position: absolute;
-  z-index: 8;
-  top: calc(100% + 0.4rem);
-  inset-inline-end: 0;
-  width: clamp(12rem, 28vw, 22rem);
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto auto 0;
+  inline-size: 22rem;
+  overflow: auto;
   padding: 0.7rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: 0.55rem;
@@ -743,12 +742,6 @@ button:not(:disabled):hover {
   font-weight: 400;
   text-align: start;
   text-transform: none;
-  opacity: 0;
   visibility: hidden;
-  overflow-wrap: break-word;
-}
-.info-tip:hover .info-tip-content,
-.info-tip:focus-within .info-tip-content {
-  opacity: 1;
-  visibility: visible;
+  overflow-wrap: anywhere;
 }

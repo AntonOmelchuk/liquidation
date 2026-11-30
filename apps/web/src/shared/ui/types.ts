@@ -115,6 +115,10 @@ export type IconActionProps = {
 
 export type RecordTableProps = { label: string; children: ReactNode };
 
+export type RecordRowProps = Omit<ComponentPropsWithoutRef<"tr">, "onClick"> & {
+  openRecord: string | (() => void);
+};
+
 export type RecordHeadingProps = {
   title: ReactNode;
   backHref: string;

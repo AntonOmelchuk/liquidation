@@ -71,13 +71,16 @@ const en = {
   cards: "Cards",
   reportShelf: "Reports",
   writtenPnl: "P&L written on card (optional)",
-  recent: "Last 20 trades",
+  recent: "Blocks of 20 trades",
   cohort: "Cohort",
-  currentRecent: "Last 20 closes",
-  previousRecent: "Previous 20 closes",
+  tradeBlock: (number: string, first: string, through: string) =>
+    `Block ${number} · trades ${first}–${through}`,
+  selectTradeBlock: "Block to review",
   recentHint:
-    "Trades are ordered by closing time. Deltas require two full cohorts of 20 trades.",
-  insufficient: "More closed trades are needed for an equal-size comparison.",
+    "Blocks are ordered by closing time, starting with the first closed trade.",
+  partialBlock:
+    "This block is still filling up. Changes are calculated once both blocks have 20 closed trades.",
+  firstBlock: "The second full block will show how these metrics changed.",
   previous: "Previous period",
   current: "Selected period",
   change: "Change",
@@ -214,13 +217,16 @@ const uk: typeof en = {
   cards: "DRC / WRC",
   reportShelf: "Звіти",
   writtenPnl: "P&L, записаний у картці (опційно)",
-  recent: "Останні 20 угод",
+  recent: "Блоки по 20 угод",
   cohort: "Вибірка",
-  currentRecent: "Останні 20 закритих",
-  previousRecent: "Попередні 20 закритих",
+  tradeBlock: (number: string, first: string, through: string) =>
+    `Блок ${number} · угоди ${first}–${through}`,
+  selectTradeBlock: "Блок для рев’ю",
   recentHint:
-    "Угоди впорядковано за часом закриття. Зміни пораховані для двох повних вибірок по 20 угод.",
-  insufficient: "Для порівняння рівних вибірок потрібно більше закритих угод.",
+    "Блоки формуються за часом закриття, починаючи з першої закритої угоди.",
+  partialBlock:
+    "Блок ще заповнюється. Зміни з’являться, коли обидва блоки матимуть по 20 закритих угод.",
+  firstBlock: "У другому повному блоці буде видно, як змінилися ці показники.",
   previous: "Попередній період",
   current: "Вибраний період",
   change: "Зміна",

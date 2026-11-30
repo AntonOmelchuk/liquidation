@@ -2,7 +2,7 @@ import type { Position, Trade } from "@liquidation/domain/trades/types";
 import {
   assessmentCandidates,
   calendarMonth,
-  recentTradeReview,
+  tradeReviewBlocks,
   reviewTrades,
 } from "@liquidation/domain/workspace/analytics";
 import { PERIOD } from "@liquidation/domain/workspace/constants";
@@ -181,7 +181,7 @@ describe("review cohorts", () => {
     ).toEqual([carried, laterClose, open]);
   });
 
-  it("selects two disjoint cohorts of 20 by close time", () => {
+  it("keeps closed trades in disjoint blocks anchored to the start of the history", () => {
     const ordered = Array.from({ length: 42 }, (_, hour) =>
       trade(
         "2026-11-20T00:00:00Z",
@@ -189,12 +189,25 @@ describe("review cohorts", () => {
         hour,
       ),
     );
-    const result = recentTradeReview([
+    const blocks = tradeReviewBlocks([
       ...ordered.slice(9),
       ...ordered.slice(0, 9),
     ]);
-    expect(result.current).toEqual(ordered.slice(22).reverse());
-    expect(result.previous).toEqual(ordered.slice(2, 22).reverse());
-    expect(recentTradeReview(ordered.slice(0, 25)).previous).toHaveLength(5);
+    expect(blocks).toEqual([
+      { number: 1, first: 1, through: 20, trades: ordered.slice(0, 20) },
+      { number: 2, first: 21, through: 40, trades: ordered.slice(20, 40) },
+      { number: 3, first: 41, through: 60, trades: ordered.slice(40) },
+    ]);
+    expect(tradeReviewBlocks(ordered.slice(0, 21))).toEqual([
+      blocks[0],
+      { number: 2, first: 21, through: 40, trades: [ordered[20]] },
+    ]);
+    expect(tradeReviewBlocks(ordered.slice(0, 40))).toEqual(blocks.slice(0, 2));
+    const twentieth = ordered[19];
+    const sameClose = { ...ordered[20], closedAt: twentieth.closedAt };
+    expect(
+      tradeReviewBlocks([sameClose, ...ordered.slice(0, 20).reverse()])[0],
+    ).toEqual(blocks[0]);
+    expect(tradeReviewBlocks([])).toEqual([]);
   });
 });

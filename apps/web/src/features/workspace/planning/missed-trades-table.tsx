@@ -11,6 +11,7 @@ import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { DateText } from "../../../shared/ui/date-text.tsx";
 import { TradeSideBadge } from "../../../shared/ui/direction-badge.tsx";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
+import { RecordRow } from "../../../shared/ui/record-row.tsx";
 import { InstrumentLabel } from "../../../shared/ui/instrument-label.tsx";
 import {
   RecordTable,
@@ -62,7 +63,7 @@ export function MissedTradesTable({
                 ? "negative"
                 : "attention";
           return (
-            <tr key={miss.id}>
+            <RecordRow key={miss.id} openRecord={missedTradeHref(miss.id)}>
               <th scope="row">
                 <a className="record-link" href={missedTradeHref(miss.id)}>
                   <InstrumentLabel symbol={miss.symbol} />
@@ -106,7 +107,7 @@ export function MissedTradesTable({
                   revision={miss.revision}
                 />
               </TableActions>
-            </tr>
+            </RecordRow>
           );
         })}
       </tbody>

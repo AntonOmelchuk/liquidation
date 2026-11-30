@@ -8,6 +8,7 @@ import { ICON_ACTION } from "../../shared/ui/constants.ts";
 import { DateText } from "../../shared/ui/date-text.tsx";
 import { TradeSideBadge } from "../../shared/ui/direction-badge.tsx";
 import { IconAction } from "../../shared/ui/icon-action.tsx";
+import { RecordRow } from "../../shared/ui/record-row.tsx";
 import { InstrumentLabel } from "../../shared/ui/instrument-label.tsx";
 import {
   RecordTable,
@@ -39,7 +40,10 @@ export function BacktestSamplesTable({ run }: { run: Backtest }) {
           .map((sample) => {
             const r = sampleResult(sample);
             return (
-              <tr key={sample.id}>
+              <RecordRow
+                key={sample.id}
+                openRecord={backtestSampleHref(run.id, sample.id)}
+              >
                 <th scope="row">
                   <a
                     className="record-link"
@@ -71,7 +75,7 @@ export function BacktestSamplesTable({ run }: { run: Backtest }) {
                     href={backtestSampleHref(run.id, sample.id, true)}
                   />
                 </TableActions>
-              </tr>
+              </RecordRow>
             );
           })}
       </tbody>

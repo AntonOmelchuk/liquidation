@@ -81,6 +81,6 @@ export const WORKSPACE_TITLE_LIMIT = 120;
 export const TASK_TEXT_LIMIT = 240;
 export const TASK_LIMIT = 32;
 export const ASSESSMENT_LIMIT = 180;
-export const RECENT_TRADE_COUNT = 20;
+export const TRADE_REVIEW_BLOCK_SIZE = 20;
 export const WEEK_LENGTH = 7;
 export const QUARTER_MONTHS = 3;

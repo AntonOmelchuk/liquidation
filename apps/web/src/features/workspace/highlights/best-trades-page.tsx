@@ -12,6 +12,7 @@ import { useWorkspaceMessages } from "../messages.ts";
 import { HighlightDetailsPage } from "./highlight-details.tsx";
 import { HighlightEditor } from "./highlight-editor.tsx";
 import { highlightSummary } from "./highlight-summary.ts";
+import { HighlightStatistics } from "./highlight-statistics.tsx";
 import { HighlightTable } from "./highlight-table.tsx";
 import { useHighlightMessages } from "./messages.ts";
 import { TradePicker } from "./trade-picker.tsx";
@@ -146,6 +147,7 @@ function BestTradesList({ rows }: { rows: readonly HighlightRecord[] }) {
         <Panel title={m.featured} detail={rows.length}>
           {rows.length ? <HighlightTable rows={rows} /> : <p>{m.noFeatured}</p>}
         </Panel>
+        {rows.length > 0 && <HighlightStatistics rows={rows} />}
       </div>
     </main>
   );
