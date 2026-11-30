@@ -334,14 +334,16 @@ Open **Cards** for the quarter calendar of DRC and WRC. Weeks are assigned to th
 
 Open **Reports** for the monthly and quarterly review history. Rows summarize the recorded periods and current period with trades, P&L, win rate, realized R, expectancy, drawdown and coverage of trading-entry days by DRCs. Select a period to read or create its review. Period reviews also show the actual best and worst trade by R, account breakdown, missing DRC days, R distribution, curves, price evidence and rule adherence.
 
-| Review            | Trade cohort                                                                                                | What you can record                                                                                     |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| DRC               | Closed trades on the selected local day set the P&L. Positions held during that day can be graded.          | Process grade, opportunity quality, focus, process, lessons, mistakes, trade assessments and best trade |
-| WRC               | Trades entered Monday through Sunday set the P&L once closed. Positions held during the week can be graded. | The same assessments, progress from 1 to 10, missed opportunities and the key lesson                    |
-| Month and quarter | Trades closed in the selected calendar period and preceding period                                          | Conclusions and next-period focus alongside metrics, mistake tags and recorded missed plans             |
-| Last 20 trades    | The 20 most recent closes and the 20 closes immediately preceding them                                      | Compare net P&L, win rate, expectancy, average R, drawdown and clean entry rate                         |
+| Review              | Trade cohort                                                                                                | What you can record                                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| DRC                 | Closed trades on the selected local day set the P&L. Positions held during that day can be graded.          | Process grade, opportunity quality, focus, process, lessons, mistakes, trade assessments and best trade |
+| WRC                 | Trades entered Monday through Sunday set the P&L once closed. Positions held during the week can be graded. | The same assessments, progress from 1 to 10, missed opportunities and the key lesson                    |
+| Month and quarter   | Trades closed in the selected calendar period and preceding period                                          | Conclusions and next-period focus alongside metrics, mistake tags and recorded missed plans             |
+| Blocks of 20 trades | Closed trades grouped from the first close in non-overlapping blocks of 20                                  | Compare a selected block with the previous one. Changes are shown once both blocks contain 20 trades.   |
 
 Open DRC and WRC from the daily/weekly review panel, or choose a date in **Reviews**. A saved card opens in read mode. Use **Edit** to update the text and assessments. A position's recorded grade remains linked after it closes. Calendar and review dates use the browser's local time zone. Monthly and quarterly comparisons use each period's available trades and can include a partial current period. Last-20 deltas appear when both samples contain 20 trades. **Clean entries** uses trades with saved entry checklists. **Trades with risk** shows the sample size behind the R metric.
+
+In **Blocks of 20 trades**, choose any block to review its trades, mistakes and performance. A new close after a full block starts the next block. Backdated trades and deletions can change block membership because the groups are based on the current closing history.
 
 The review editor starts with the date, process grade, calculated net P&L and opportunity quality. Write the focus, trading process, lessons and errors in the full-width process section. Use the best-trade and assessment sections for the trading examples. Finish with the review summary and optional chart images. An optional written P&L keeps a manually recorded tally separate from the calculated journal P&L. The trading sections stand side by side on wide screens and stack on smaller ones.
 
@@ -465,7 +467,7 @@ The current release supports multiple accounts in one journal currency. Trading 
 - `apps/web/src/features/playbooks` owns strategies, rules, checklists and reviews.
 - `apps/web/src/features/statistics` and `apps/web/src/features/backtests` own the analytics and manual test workflows.
 - `apps/web/src/features/review` owns the local report, Markdown export, model interaction and rule comparisons.
-- `apps/web/src/features/workspace` owns review cards, recent-trade comparisons, lectures, notes, featured trades, daily thoughts, watchlists and missed-entry forms.
+- `apps/web/src/features/workspace` owns review cards, 20-trade block comparisons, lectures, notes, featured trades, daily thoughts, watchlists and missed-entry forms.
 - `apps/web/src/features/trash` owns the reusable confirmation and restoration workflow.
 - `packages/domain/src/workspace` owns workspace record contracts and date and cohort calculations. `packages/domain/src/journal/trash` owns recoverable record contracts.
 - `apps/web/src/shared` contains shared configuration, translations, formatters and UI components.

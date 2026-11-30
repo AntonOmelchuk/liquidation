@@ -1,3 +1,10 @@
+.record-row {
+  cursor: pointer;
+}
+.record-row:hover,
+.record-row:focus-within {
+  background: color-mix(in srgb, var(--section-accent) 7%, var(--surface));
+}
 .record-table {
   border: 1px solid var(--border);
   border-radius: 0.7rem;

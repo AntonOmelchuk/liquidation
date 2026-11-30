@@ -1,6 +1,6 @@
 import { netCents } from "../trades/trade.ts";
 import type { Position, Trade } from "../trades/types.ts";
-import { PERIOD, RECENT_TRADE_COUNT, WEEK_LENGTH } from "./constants.ts";
+import { PERIOD, TRADE_REVIEW_BLOCK_SIZE, WEEK_LENGTH } from "./constants.ts";
 import {
   calendarDate,
   localDay,
@@ -8,7 +8,7 @@ import {
   shiftDay,
   weekIndex,
 } from "./period.ts";
-import type { CalendarDay, ReviewPeriod } from "./types.ts";
+import type { CalendarDay, ReviewPeriod, TradeReviewBlock } from "./types.ts";
 
 export function newestTrades(trades: readonly Trade[]) {
   return trades.toSorted(
@@ -53,14 +53,26 @@ export function assessmentCandidates(
   ];
 }
 
-export function recentTradeReview(trades: readonly Trade[]) {
-  const sorted = newestTrades(trades);
-  const current = sorted.slice(0, RECENT_TRADE_COUNT);
-  const previous = sorted.slice(RECENT_TRADE_COUNT, RECENT_TRADE_COUNT * 2);
-  return {
-    current,
-    previous,
-  };
+export function tradeReviewBlocks(
+  trades: readonly Trade[],
+): TradeReviewBlock[] {
+  // The journal prepends new entries. Keep recording order when closing times tie.
+  const ordered = trades
+    .toReversed()
+    .sort((a, b) => Date.parse(a.closedAt) - Date.parse(b.closedAt));
+  return Array.from(
+    { length: Math.ceil(ordered.length / TRADE_REVIEW_BLOCK_SIZE) },
+    (_, index) => {
+      const start = index * TRADE_REVIEW_BLOCK_SIZE;
+      const through = start + TRADE_REVIEW_BLOCK_SIZE;
+      return {
+        number: index + 1,
+        first: start + 1,
+        through,
+        trades: ordered.slice(start, through),
+      };
+    },
+  );
 }
 
 export function calendarMonth(

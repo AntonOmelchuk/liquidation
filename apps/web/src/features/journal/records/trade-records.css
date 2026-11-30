@@ -18,13 +18,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.trade-ledger-row {
-  cursor: pointer;
-}
-.trade-ledger-row:hover,
-.trade-ledger-row:focus-within {
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
-}
 .trade-ledger-symbol {
   display: inline-flex;
   align-items: center;

@@ -15,7 +15,7 @@ export type ComparisonProps = {
   current: readonly Trade[];
   previous: readonly Trade[];
   currentLabel: string;
-  previousLabel: string;
+  previousLabel?: string;
   showChange: boolean;
 };
 export type ComparisonRow = {

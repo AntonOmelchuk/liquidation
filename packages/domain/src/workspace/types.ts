@@ -53,3 +53,10 @@ export type ReviewPeriodIndexSource = {
   positions: readonly Position[];
   reports: readonly Report[];
 };
+
+export type TradeReviewBlock = {
+  number: number;
+  first: number;
+  through: number;
+  trades: readonly Trade[];
+};

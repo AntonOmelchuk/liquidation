@@ -62,3 +62,17 @@
 .learning-entry p {
   overflow-wrap: anywhere;
 }
+
+.recent-review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.9rem;
+}
+.recent-review-controls .select-field {
+  min-inline-size: min(100%, 15rem);
+}
+.recent-review-controls p {
+  margin-block: 0 0.3rem;
+}

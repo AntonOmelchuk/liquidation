@@ -19,6 +19,7 @@ import { TradeSideBadge } from "../../shared/ui/direction-badge.tsx";
 import { InstrumentLabel } from "../../shared/ui/instrument-label.tsx";
 import { InfoTip } from "../../shared/ui/info-tip.tsx";
 import { Panel } from "../../shared/ui/layout.tsx";
+import { RecordRow } from "../../shared/ui/record-row.tsx";
 import { RecordTable, TableExcerpt } from "../../shared/ui/record-table.tsx";
 import { useJournal } from "../journal/data/store.ts";
 import { DEFAULT_TRADE_PAGE_SIZE } from "../journal/records/constants.ts";
@@ -145,7 +146,10 @@ export function StatisticsTradesTable({
                     ?.map((tag) => mistakeLabel(tag, language))
                     .join(" · ");
                   return (
-                    <tr key={trade.id}>
+                    <RecordRow
+                      key={trade.id}
+                      openRecord={() => setSelected(trade.id)}
+                    >
                       <td className="subdued">
                         {format.integer.format(start + index + 1)}
                       </td>
@@ -232,7 +236,7 @@ export function StatisticsTradesTable({
                       <td>
                         <TradeTestBadge value={trade.limitEntryTest} />
                       </td>
-                    </tr>
+                    </RecordRow>
                   );
                 })}
             </tbody>
