@@ -5,7 +5,28 @@ export const MARKET_ROUTES = {
   quotes: "/api/market/quotes",
   reaction: "/api/market/reaction",
   reactions: "/api/market/reactions",
+  fedWatch: "/api/market/fedwatch",
 } as const;
+
+export const FED_WATCH_STATE = {
+  READY: "ready",
+  NOT_CONFIGURED: "not-configured",
+  UNAVAILABLE: "unavailable",
+} as const;
+
+// Scheduled policy announcements, 2 p.m. New York time on the decision day.
+export const FOMC_DECISIONS_UTC = [
+  "2026-10-28T18:00:00Z",
+  "2026-12-09T19:00:00Z",
+  "2027-01-27T19:00:00Z",
+  "2027-03-17T18:00:00Z",
+  "2027-04-28T18:00:00Z",
+  "2027-06-09T18:00:00Z",
+  "2027-07-28T18:00:00Z",
+  "2027-09-15T18:00:00Z",
+  "2027-11-17T19:00:00Z",
+  "2028-01-26T19:00:00Z",
+] as const;
 
 export const CALENDAR_STATE = {
   READY: "ready",

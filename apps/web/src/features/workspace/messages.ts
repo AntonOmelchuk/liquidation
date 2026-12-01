@@ -99,6 +99,17 @@ const en = {
   reportAdditional: "Additional conclusions",
   reportPerformance: "Period performance",
   reviewSummary: "Saved review",
+  reportDraftSaving: "Saving draft…",
+  reportDraftSaved: "Draft saved in this browser",
+  reportDraftStorageError:
+    "Some changes could only be kept in this tab. Use Save before closing it.",
+  reportDraftFilesUnavailable:
+    "Some draft screenshots could not be loaded. Remove the unavailable screenshots and attach them again.",
+  reportDraftConflict:
+    "This draft is based on an earlier saved version of the review.",
+  reportDraftTradeUnavailable: "Previously selected trade is unavailable",
+  reportDraftDiscard: "Discard draft",
+  reportDraftDiscardConfirm: "Discard the draft and its unsaved changes?",
   focusProgress: "Focus progress",
   savedReviewPnl: "P&L from the card",
   reviewDaily: "Today's DRC",
@@ -245,6 +256,17 @@ const uk: typeof en = {
   reportAdditional: "Додаткові висновки",
   reportPerformance: "Результати періоду",
   reviewSummary: "Підсумок рев’ю",
+  reportDraftSaving: "Зберігаємо чернетку…",
+  reportDraftSaved: "Чернетку збережено в цьому браузері",
+  reportDraftStorageError:
+    "Деякі зміни вдалося зберегти лише у вкладці. Натисни «Зберегти» перед її закриттям.",
+  reportDraftFilesUnavailable:
+    "Деякі скриншоти чернетки недоступні. Видали їх і прикріпи повторно.",
+  reportDraftConflict:
+    "Цю чернетку створено на основі попередньої збереженої версії рев’ю.",
+  reportDraftTradeUnavailable: "Вибрана раніше угода недоступна",
+  reportDraftDiscard: "Відкинути чернетку",
+  reportDraftDiscardConfirm: "Відкинути чернетку та всі незбережені зміни?",
   focusProgress: "Прогрес за фокусом",
   savedReviewPnl: "P&L із картки",
   reviewDaily: "DRC за сьогодні",

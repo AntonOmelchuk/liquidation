@@ -6,6 +6,51 @@
   margin: 0;
   list-style: none;
 }
+.plan-metric-definitions {
+  margin-block: 0 0.7rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.plan-metric-definitions summary {
+  cursor: pointer;
+}
+.plan-metric-definitions dl,
+.plan-review-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.65rem;
+}
+.plan-metric-definitions dd,
+.plan-review-facts dd {
+  margin: 0.24rem 0 0;
+}
+.plan-metric-definitions dt {
+  font-weight: 650;
+  color: var(--text);
+}
+.plan-review-facts {
+  margin: 0;
+}
+.plan-review-facts > div {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.plan-review-facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.plan-review-facts dd {
+  font-weight: 650;
+}
+.plan-review-criteria {
+  border-inline-start: 2px solid var(--section-accent);
+  padding-inline-start: 0.75rem;
+}
+.plan-review-criteria p {
+  margin: 0.25rem 0 0;
+}
 .plans-table {
   container-type: inline-size;
 }

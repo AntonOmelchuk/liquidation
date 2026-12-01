@@ -5,6 +5,7 @@ import { useLocale } from "../../../shared/messages.ts";
 
 const en = {
   date: "Date",
+  direction: "Side",
   market: "Market",
   style: "Style",
   timeframe: "TF",
@@ -37,6 +38,7 @@ const en = {
 
 const uk: typeof en = {
   date: "Дата",
+  direction: "Напрямок",
   market: "Ринок",
   style: "Стиль",
   timeframe: "ТФ",

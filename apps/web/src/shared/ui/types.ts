@@ -14,6 +14,10 @@ export type DirectionBadgeProps = {
 };
 
 export type TradeSideBadgeProps = { side: TradeDirection };
+export type TradeSideFieldProps = {
+  value?: TradeDirection;
+  optional?: boolean;
+};
 
 export type InstrumentIconsProps = { symbol: string };
 
@@ -109,7 +113,11 @@ export type IconActionProps = {
       href?: never;
     } & Pick<
       ComponentProps<"button">,
-      "onClick" | "disabled" | "aria-haspopup"
+      | "onClick"
+      | "disabled"
+      | "aria-haspopup"
+      | "aria-expanded"
+      | "aria-controls"
     >)
 );
 

@@ -1,5 +1,6 @@
 import {
   PLAN_PERIOD,
+  PLAN_REVIEW_STATUSES,
   PLAN_STATUSES,
 } from "@liquidation/domain/plans/constants";
 import { useMemo, useState } from "react";
@@ -10,6 +11,7 @@ import { PLAN_SORT, PLAN_SORTS } from "./list/constants.ts";
 import type { PlanFilters } from "./list/types.ts";
 
 import { comparePlanPerformance } from "@liquidation/domain/analytics/plan-performance";
+import { summarizePlanReviews } from "@liquidation/domain/analytics/plan-review-summary";
 import { indexPlanExecution } from "@liquidation/domain/plans/plan-execution";
 import { getPlanPeriod } from "@liquidation/domain/plans/plan-lifecycle";
 import { EMPTY_VALUE } from "../../shared/constants.ts";
@@ -47,6 +49,7 @@ export function PlansPage() {
     () => filterPlans(plans, filters),
     [plans, filters],
   );
+  const reviews = useMemo(() => summarizePlanReviews(plans), [plans]);
   const execution = useMemo(
     () => indexPlanExecution(plans, trades ?? [], positions),
     [plans, trades, positions],
@@ -91,14 +94,19 @@ export function PlansPage() {
         <div className="layout">
           <section aria-label={p.allPlans} className="plan-overall">
             <PlanOverviewCards
-              data={data}
+              performance={data}
+              review={reviews}
               totalPlans={plans.length}
               executed={executed}
             />
             <ul className="plan-status-summary" aria-label={p.status}>
-              {PLAN_STATUSES.map((value) => (
+              {PLAN_STATUSES.filter(
+                (value) =>
+                  reviews.statuses[value] > 0 ||
+                  PLAN_REVIEW_STATUSES.some((status) => status === value),
+              ).map((value) => (
                 <li key={value} className="plan-status" data-status={value}>
-                  {p[value]} <strong>{count(data.statuses[value])}</strong>
+                  {p[value]} <strong>{count(reviews.statuses[value])}</strong>
                 </li>
               ))}
             </ul>

@@ -4,7 +4,7 @@ import type { REPORT_FIELDS } from "@liquidation/domain/workspace/constants";
 import type { Report, ReviewPeriod } from "@liquidation/domain/workspace/types";
 import type { ReactNode } from "react";
 import type { MetricBarProps } from "../../../shared/ui/types.ts";
-import type { REPORT_ICON_PATHS } from "./constants.ts";
+import type { REPORT_DRAFT_FIELDS, REPORT_ICON_PATHS } from "./constants.ts";
 
 export type ReportPageProps = {
   period?: ReviewPeriod;
@@ -30,6 +30,16 @@ export type ComparisonRow = {
 export type ReviewIconName = keyof typeof REPORT_ICON_PATHS;
 export type ReviewSubject = Position | Trade;
 export type ReportTextField = (typeof REPORT_FIELDS)[number];
+export type ReportDraftField = (typeof REPORT_DRAFT_FIELDS)[number];
+export type ReportDraftFields = Record<ReportDraftField, string>;
+export type ReportDraftImage = { id: string; local: boolean };
+export type ReportDraft = {
+  token?: string;
+  revision?: number;
+  fields: ReportDraftFields;
+  assessments: Report["assessments"];
+  images: ReportDraftImage[];
+};
 export type ReportFormProps = {
   report?: Report;
   period: ReviewPeriod;

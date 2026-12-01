@@ -38,6 +38,7 @@ test("serves plan screenshots and preserves the original analysis when a plan is
       startsOn: "2026-11-23",
       endsOn: "2026-11-27",
       entryCondition: "Зачекати на підтвердження.",
+      forecastCriteria: "Закриття нижче мінімуму до кінця сесії.",
       analysis: [
         {
           id: randomUUID(),
@@ -79,11 +80,16 @@ test("serves plan screenshots and preserves the original analysis when a plan is
     expect(shotResponse.headers.get("x-content-type-options")).toBe("nosniff");
     expect(Buffer.from(await shotResponse.arrayBuffer())).toEqual(previewPng);
 
-    const edit = {
+    const edit: PlanCommand = {
       action: "edit" as const,
       id,
       revision: 1,
-      review: { status: "worked" as const },
+      review: {
+        status: "not-activated",
+        activationReason: "no-trigger",
+        forecast: "refuted",
+        execution: "followed",
+      },
       setup: { ...setup, analysis: undefined },
     };
     expect(

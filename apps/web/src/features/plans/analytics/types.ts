@@ -1,6 +1,7 @@
 import type {
   PlanAnalyticsRow,
   PlanPerformance,
+  PlanReviewSummary,
   ScenarioUnit,
 } from "@liquidation/domain/analytics/types";
 import type {
@@ -48,7 +49,8 @@ export type PlanPerformancePanelProps = {
 };
 
 export type PlanOverviewCardsProps = {
-  data: PlanPerformance;
+  review: PlanReviewSummary;
+  performance: PlanPerformance;
   totalPlans: number;
   executed: readonly ExecutionTotals[];
 };

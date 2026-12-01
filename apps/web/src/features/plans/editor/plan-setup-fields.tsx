@@ -1,5 +1,7 @@
-import { PLAN_NARRATIVES } from "@liquidation/domain/plans/constants";
-import { TRADE_SIDE } from "@liquidation/domain/trades/constants";
+import {
+  PLAN_NARRATIVES,
+  PLAN_TEXT_LIMIT,
+} from "@liquidation/domain/plans/constants";
 import type {
   PlanAnalysisProps,
   PlanExecutionFieldsProps,
@@ -19,10 +21,10 @@ import {
 } from "../../../shared/ui/direction-badge.tsx";
 import { InstrumentPicker } from "../../../shared/ui/instrument-picker.tsx";
 import { SelectField } from "../../../shared/ui/select-field.tsx";
+import { TradeSideField } from "../../../shared/ui/trade-side-field.tsx";
 import { usePlanMessages } from "../messages.ts";
 
 export function PlanHeaderFields({ setup }: PlanHeaderFieldsProps) {
-  const { t } = useLocale();
   const p = usePlanMessages();
   const [symbol, setSymbol] = useState(setup?.symbol ?? "");
 
@@ -38,14 +40,7 @@ export function PlanHeaderFields({ setup }: PlanHeaderFieldsProps) {
         />
       </label>
       <InstrumentPicker value={symbol} onChange={setSymbol} />
-      <SelectField
-        label={t.side}
-        name="direction"
-        defaultValue={setup?.direction ?? TRADE_SIDE.LONG}
-      >
-        <option value={TRADE_SIDE.LONG}>{t.long}</option>
-        <option value={TRADE_SIDE.SHORT}>{t.short}</option>
-      </SelectField>
+      <TradeSideField value={setup?.direction} />
       <SelectField
         label={p.narrative}
         name="narrative"
@@ -91,7 +86,7 @@ export function PlanExecutionFields({ setup }: PlanExecutionFieldsProps) {
           name="entryCondition"
           required
           rows={5}
-          maxLength={4000}
+          maxLength={PLAN_TEXT_LIMIT}
           defaultValue={setup?.entryCondition}
         />
       </label>
@@ -100,8 +95,18 @@ export function PlanExecutionFields({ setup }: PlanExecutionFieldsProps) {
         <textarea
           name="avoid"
           rows={2}
-          maxLength={4000}
+          maxLength={PLAN_TEXT_LIMIT}
           defaultValue={setup?.avoid}
+        />
+      </label>
+      <label className="wide">
+        {p.forecastCriteria}
+        <textarea
+          name="forecastCriteria"
+          rows={2}
+          maxLength={PLAN_TEXT_LIMIT}
+          placeholder={p.forecastCriteriaHint}
+          defaultValue={setup?.forecastCriteria}
         />
       </label>
       <div className="plan-price-fields wide">
@@ -156,6 +161,12 @@ export function PlanSetupDetails({
         <>
           <strong>{p.avoid}</strong>
           <p>{setup.avoid}</p>
+        </>
+      )}
+      {setup.forecastCriteria && (
+        <>
+          <strong>{p.forecastCriteria}</strong>
+          <p>{setup.forecastCriteria}</p>
         </>
       )}
       <dl>

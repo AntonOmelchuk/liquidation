@@ -1,4 +1,5 @@
 import { comparePlanPerformance } from "@liquidation/domain/analytics/plan-performance";
+import { summarizePlanReviews } from "@liquidation/domain/analytics/plan-review-summary";
 import {
   planReviewSchema,
   planSetupSchema,
@@ -41,6 +42,35 @@ test("validates setup prices and requires a reason for failed plans", () => {
     planReviewSchema.safeParse({ status: "missed", outcome: { netR: 2 } })
       .success,
   ).toBe(false);
+});
+
+test("keeps a refuted forecast independent of activation and execution", () => {
+  const review = {
+    status: "not-activated",
+    activationReason: "invalidated",
+    forecast: "refuted",
+    execution: "followed",
+  };
+  expect(planReviewSchema.parse(review)).toEqual(review);
+  expect(
+    planReviewSchema.safeParse({ ...review, execution: "missed" }).success,
+  ).toBe(false);
+  expect(
+    planReviewSchema.safeParse({ ...review, activationReason: undefined })
+      .success,
+  ).toBe(false);
+  expect(
+    planReviewSchema.safeParse({
+      status: "activated",
+      scenario: { result: "win", netR: -1 },
+    }).success,
+  ).toBe(false);
+  expect(
+    planReviewSchema.safeParse({
+      status: "activated",
+      scenario: { result: "breakeven", netR: 0 },
+    }).success,
+  ).toBe(true);
 });
 
 const openedAt = "2026-11-19T12:00:00Z";
@@ -105,9 +135,7 @@ test("compares real and missed results chronologically and avoids double-countin
   });
 
   expect(data).toMatchObject({
-    planWinRate: 0.5,
     missedWinRate: 0.5,
-    decided: 2,
     tradesWithoutRisk: 1,
     linkedMisses: 2,
     assessedMisses: 2,
@@ -128,7 +156,7 @@ test("leaves win rates undefined until there are outcomes", () => {
       positions: [],
       trades: [],
     }),
-  ).toMatchObject({ planWinRate: null, missedWinRate: null, points: [] });
+  ).toMatchObject({ missedWinRate: null, points: [] });
 });
 
 test("values missed trades in the same currency while excluding links outside the selected period", () => {
@@ -170,7 +198,7 @@ test("values missed trades in the same currency while excluding links outside th
   });
 });
 
-test("reports confirmed correct plans over all saved plans separately from reviewed accuracy", () => {
+test("retains legacy outcomes without treating a status label as evidence of a valid entry", () => {
   const plans = [
     ...Array.from({ length: 10 }, (_, index) =>
       plan(index + 1, { status: "worked" }),
@@ -190,14 +218,101 @@ test("reports confirmed correct plans over all saved plans separately from revie
   expect(
     comparePlanPerformance({ plans, trades: [], positions: [] }),
   ).toMatchObject({
-    statuses: { worked: 10, "worked-without-entry": 2, failed: 3, waiting: 5 },
-    worked: 12,
-    decided: 15,
-    allPlanWinRate: 0.6,
-    planWinRate: 0.8,
     realized: 0,
     assessedMisses: 1,
     missed: 2,
     cash: { realized: 0, missed: 50 },
+  });
+  expect(summarizePlanReviews(plans)).toMatchObject({
+    legacy: 15,
+    reviewed: 0,
+    activation: { assessed: 0, rate: null },
+    scenario: { assessed: 0, winRate: null },
+  });
+});
+
+test("counts six wins over twelve resolved entries and twelve activations over twenty reviewed plans", () => {
+  const results = [
+    ...Array.from({ length: 6 }, () => "win" as const),
+    ...Array.from({ length: 4 }, () => "loss" as const),
+    "breakeven",
+    "breakeven",
+  ] as const;
+  const plans = [
+    ...results.map((result, index) =>
+      plan(index + 1, {
+        status: "activated",
+        scenario: { result },
+        execution: index === 0 ? "missed" : "followed",
+        forecast: index === 0 ? "confirmed" : undefined,
+      }),
+    ),
+    ...Array.from({ length: 8 }, (_, index) =>
+      plan(index + 13, {
+        status: "not-activated",
+        activationReason: index === 0 ? "invalidated" : "no-trigger",
+        execution: "followed",
+        forecast: index === 0 ? "refuted" : undefined,
+      }),
+    ),
+  ];
+  expect(summarizePlanReviews(plans)).toMatchObject({
+    reviewed: 20,
+    activation: { activated: 12, notActivated: 8, assessed: 20, rate: 0.6 },
+    scenario: { win: 6, loss: 4, breakeven: 2, assessed: 12, winRate: 0.5 },
+    forecast: { confirmed: 1, refuted: 1, accuracy: 0.5 },
+    execution: { followed: 19, missed: 1, adherence: 0.95, mistakes: 0 },
+  });
+});
+
+test("reports unknowns separately and excludes voided plans from review rates", () => {
+  const voided = {
+    ...plan(4, { status: "activated", scenario: { result: "win" } }),
+    events: [
+      { kind: "void", id: crypto.randomUUID(), at: later, reason: "Replaced" },
+    ] as const,
+  };
+  expect(
+    summarizePlanReviews([
+      plan(1, {
+        status: "activated",
+        execution: "deviated",
+        mistake: "Entered early",
+      }),
+      plan(2, { status: "undetermined" }),
+      plan(3, { status: "in-progress" }),
+      { ...voided, events: [...voided.events] },
+    ]),
+  ).toMatchObject({
+    reviewed: 2,
+    voided: 1,
+    activation: { activated: 1, unclear: 1, assessed: 1, rate: 1 },
+    scenario: { win: 0, unknown: 1, assessed: 0, winRate: null },
+    execution: { deviated: 1, adherence: 0, mistakes: 1 },
+  });
+});
+
+test("uses a structured missed scenario in the estimate and keeps actual P&L separate", () => {
+  const skipped = plan(1, {
+    status: "activated",
+    scenario: { result: "win", netR: 2, closedAt, risk: 25 },
+    execution: "missed",
+  });
+  const followed = plan(2, {
+    status: "activated",
+    scenario: { result: "win", netR: 2, closedAt },
+    execution: "followed",
+  });
+  const trades = [
+    { ...trade, profit: 0, commission: -25, planId: followed.id },
+  ];
+  const source = { plans: [skipped, followed], positions: [], trades };
+  expect(summarizePlanReviews(source.plans).scenario.winRate).toBe(1);
+  expect(comparePlanPerformance(source)).toMatchObject({
+    realized: -1,
+    missed: 2,
+    scenario: 1,
+    assessedMisses: 1,
+    cash: { realized: -25, missed: 50 },
   });
 });

@@ -1,6 +1,7 @@
 import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
+import { PLAN_STATUS } from "@liquidation/domain/plans/constants";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
 import { PAGE_VIEW } from "../../../app/constants.ts";
 import type { PlanRowProps, PlansTableProps } from "./types.ts";
@@ -14,6 +15,7 @@ import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { usePlaybookMessages } from "../../playbooks/messages.ts";
 import {
   PlanNarrativeLabel,
+  PlanScenarioValue,
   PlanSpan,
   PlanStatusChip,
 } from "../details/plan-facts.tsx";
@@ -23,7 +25,7 @@ import { usePlanMessages } from "../messages.ts";
 function PlanRow({ plan, actual }: PlanRowProps) {
   const p = usePlanMessages();
   const { format } = useLocale();
-  const { id, setup } = plan;
+  const { id, setup, review } = plan;
   const count = (number: number) => format.integer.format(number);
   const totalR = actual?.totalR ?? null;
   return (
@@ -72,6 +74,13 @@ function PlanRow({ plan, actual }: PlanRowProps) {
               </span>
             )}
           </div>
+        ) : (
+          EMPTY_VALUE
+        )}
+      </td>
+      <td>
+        {review.status === PLAN_STATUS.ACTIVATED ? (
+          <PlanScenarioValue scenario={review.scenario} />
         ) : (
           EMPTY_VALUE
         )}
@@ -133,6 +142,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
             <th scope="col">{p.status}</th>
             <th scope="col">{b.link}</th>
             <th scope="col">{p.linked}</th>
+            <th scope="col">{p.scenarioResult}</th>
             <th scope="col">{p.result}</th>
             <th scope="col" className="plan-table-actions">
               {p.actions}
@@ -142,7 +152,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
         {groups.map(({ period, plans }) => (
           <tbody key={period}>
             <tr className="plan-table-group" data-period={period}>
-              <th scope="rowgroup" colSpan={9}>
+              <th scope="rowgroup" colSpan={10}>
                 <div className="plan-group-heading">
                   <span>{p[period]}</span>
                   <span className="plan-group-count">

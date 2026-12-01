@@ -3,7 +3,6 @@ import {
   BACKTEST_ACTION,
   BACKTEST_SAMPLE_FIELD,
 } from "@liquidation/domain/backtests/constants";
-import { TRADE_SIDE } from "@liquidation/domain/trades/constants";
 import { useState, type FormEvent } from "react";
 import { isoToLocalDateTime, localDateTimeToIso } from "../../shared/format.ts";
 import { useLocale } from "../../shared/messages.ts";
@@ -15,7 +14,7 @@ import {
 import { useScreenshotMessages } from "../../shared/screenshots/messages.ts";
 import { ScreenshotField } from "../../shared/screenshots/screenshot-field.tsx";
 import { InstrumentPicker } from "../../shared/ui/instrument-picker.tsx";
-import { SelectField } from "../../shared/ui/select-field.tsx";
+import { TradeSideField } from "../../shared/ui/trade-side-field.tsx";
 import { JournalRequestError } from "../journal/data/api.ts";
 import { useJournal } from "../journal/data/store.ts";
 import { useBacktestMessages } from "./messages.ts";
@@ -98,14 +97,7 @@ export function BacktestSampleForm({
     <form className="timeline-form" onSubmit={save}>
       <fieldset disabled={saving}>
         <InstrumentPicker value={symbol} onChange={setSymbol} />
-        <SelectField
-          label={t.side}
-          name="direction"
-          defaultValue={sample?.direction ?? TRADE_SIDE.LONG}
-        >
-          <option value={TRADE_SIDE.LONG}>{t.long}</option>
-          <option value={TRADE_SIDE.SHORT}>{t.short}</option>
-        </SelectField>
+        <TradeSideField value={sample?.direction} />
         <label>
           {t.opened}
           <input

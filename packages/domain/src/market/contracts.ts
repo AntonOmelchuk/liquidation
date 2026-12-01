@@ -3,6 +3,7 @@ import {
   CALENDAR_SOURCE,
   CALENDAR_STATE,
   CANDLE_INTERVAL,
+  FED_WATCH_STATE,
   MARKET_IMPACT,
   MARKET_ROUTES,
   MAX_QUOTE_SYMBOLS,
@@ -43,6 +44,21 @@ export const calendarFeedSchema = z.object({
   fetchedAt: z.iso.datetime().nullable(),
   events: z.array(eventSchema),
 });
+
+export const fedWatchSnapshotSchema = z.discriminatedUnion("state", [
+  z.object({
+    state: z.literal(FED_WATCH_STATE.READY),
+    meetingDay: z.iso.date(),
+    asOf: z.iso.date(),
+    hikeProbability: z.number().min(0).max(1),
+  }),
+  z.object({
+    state: z.enum([
+      FED_WATCH_STATE.NOT_CONFIGURED,
+      FED_WATCH_STATE.UNAVAILABLE,
+    ]),
+  }),
+]);
 
 export const quoteSchema = z.object({
   symbol: quoteSymbolSchema,
@@ -95,6 +111,7 @@ export function isMarketRoute(path?: string) {
     path === MARKET_ROUTES.calendar ||
     path === MARKET_ROUTES.quotes ||
     path === MARKET_ROUTES.reaction ||
-    path === MARKET_ROUTES.reactions
+    path === MARKET_ROUTES.reactions ||
+    path === MARKET_ROUTES.fedWatch
   );
 }

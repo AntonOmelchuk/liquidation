@@ -2,7 +2,12 @@ import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
 import { trashRecordKey } from "@liquidation/domain/journal/trash/trash";
+import { PLAN_STATUS } from "@liquidation/domain/plans/constants";
 import { getPlanVoiding } from "@liquidation/domain/plans/plan-lifecycle";
+import {
+  isMissedPlan,
+  planMissedOutcome,
+} from "@liquidation/domain/plans/plan-review";
 import { netCents } from "@liquidation/domain/trades/trade";
 import {
   assessmentCandidates,
@@ -38,6 +43,7 @@ import { SavedAssessments, SubjectResult } from "./assessment-fields.tsx";
 import { ComparisonTable } from "./comparison-table.tsx";
 import { MistakeSummary } from "./mistake-summary.tsx";
 import { PeriodInsights } from "./period-insights.tsx";
+import { readReportDraft, reportDraftKey } from "./report-draft.ts";
 import { ReportEditor } from "./report-editor.tsx";
 import { ReportSummary } from "./report-summary.tsx";
 import { ReviewIcon } from "./review-icon.tsx";
@@ -62,7 +68,9 @@ export function PeriodReport({
   const report = reports.find(
     (entry) => entry.kind === period && entry.start === start,
   );
-  const [editing, setEditing] = useState(!report);
+  const [editing, setEditing] = useState(
+    () => !report || Boolean(readReportDraft(reportDraftKey(period, start))),
+  );
   const [saved, setSaved] = useState(false);
   const { save, saving, status } = useWorkspaceSave();
   const currentTrades = useMemo(
@@ -114,9 +122,13 @@ export function PeriodReport({
         }).length
       : 0;
   const missed = plans.filter((plan) => {
-    if (!("outcome" in plan.review) || getPlanVoiding(plan)) return false;
-    const reported = plan.review.outcome
-      ? localDay(plan.review.outcome.closedAt)
+    if (!isMissedPlan(plan.review) || getPlanVoiding(plan)) return false;
+    const closedAt =
+      plan.review.status === PLAN_STATUS.ACTIVATED
+        ? plan.review.scenario?.closedAt
+        : planMissedOutcome(plan.review)?.closedAt;
+    const reported = closedAt
+      ? localDay(closedAt)
       : (plan.setup.startsOn ?? localDay(plan.createdAt));
     return reported >= start && reported <= through;
   });

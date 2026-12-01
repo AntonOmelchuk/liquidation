@@ -1,6 +1,7 @@
 import type {
   CalendarEvent,
   CalendarFeed,
+  FedWatchSnapshot,
   QuoteSnapshot,
   ReleaseObservation,
   ReleaseReaction,
@@ -14,6 +15,16 @@ export type MarketFeedOptions = {
 
 export type CalendarParser = (payload: unknown) => CalendarEvent[];
 export type CalendarReader = () => Promise<CalendarFeed>;
+export type FedWatchReader = () => Promise<FedWatchSnapshot>;
+export type FedWatchOptions = MarketFeedOptions & {
+  apiId?: string;
+  apiPassword?: string;
+};
+export type FedWatchCache = {
+  meetingDay: string;
+  refreshAt: number;
+  value: Promise<FedWatchSnapshot>;
+};
 export type QuoteReader = (
   symbols: readonly string[],
 ) => Promise<QuoteSnapshot | null>;

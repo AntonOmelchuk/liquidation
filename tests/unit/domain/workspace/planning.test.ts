@@ -98,11 +98,14 @@ test("opens the latest prepared watchlist and offers the following week before M
 });
 
 test("summarizes linked decisions and active journal records for only the watched symbols and entry week", () => {
-  const worked: Plan = { ...basePlan, review: { status: "worked" } };
+  const worked: Plan = {
+    ...basePlan,
+    review: { status: "activated", scenario: { result: "win" } },
+  };
   const failed: Plan = {
     ...basePlan,
     id: crypto.randomUUID(),
-    review: { status: "failed", reason: "No confirmation" },
+    review: { status: "activated", scenario: { result: "loss" } },
   };
   const voided: Plan = {
     ...worked,

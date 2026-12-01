@@ -18,6 +18,27 @@
   color: var(--text);
   background: color-mix(in srgb, var(--muted) 11%, var(--surface));
 }
+.plan-status[data-status="activated"] {
+  color: var(--section-accent);
+  background: color-mix(in srgb, var(--section-accent) 13%, var(--surface));
+}
+.plan-status[data-status="not-activated"] {
+  background: color-mix(in srgb, var(--muted) 12%, var(--surface));
+}
+.plan-status[data-status="undetermined"] {
+  color: var(--chart-caution);
+  background: color-mix(in srgb, var(--chart-caution) 10%, var(--surface));
+}
+.plan-scenario-outcome {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.plan-scenario-outcome[data-result="win"] {
+  color: var(--pnl-positive);
+}
+.plan-scenario-outcome[data-result="loss"] {
+  color: var(--pnl-negative);
+}
 .plan-status[data-status="failed"] {
   color: #ffaaa5;
   background: #30202b;

@@ -9,8 +9,10 @@ import {
   releaseReactionQuerySchema,
 } from "@liquidation/domain/market/contracts";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { createFedWatchReader } from "../market/fed-watch.ts";
 import type {
   CalendarReader,
+  FedWatchReader,
   QuoteReader,
   ReactionHistoryReader,
   ReleaseReactionRouteReader,
@@ -22,6 +24,7 @@ export function marketHandler(
   readQuotes: QuoteReader,
   readReaction: ReleaseReactionRouteReader,
   readHistory: ReactionHistoryReader,
+  readFedWatch: FedWatchReader = createFedWatchReader(),
 ) {
   return async (request: IncomingMessage, response: ServerResponse) => {
     function send(status: number, data: unknown) {
@@ -45,6 +48,10 @@ export function marketHandler(
     const [path, search] = request.url?.split("?", 2) ?? [];
     if (path === MARKET_ROUTES.calendar) {
       send(HTTP_STATUS.OK, await readCalendar());
+      return;
+    }
+    if (path === MARKET_ROUTES.fedWatch) {
+      send(HTTP_STATUS.OK, await readFedWatch());
       return;
     }
     if (path === MARKET_ROUTES.reactions) {

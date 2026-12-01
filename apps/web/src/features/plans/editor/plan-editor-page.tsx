@@ -1,14 +1,9 @@
 import { PLAN_ACTION, PLAN_STATUS } from "@liquidation/domain/plans/constants";
-import { isPlanOpportunityStatus } from "@liquidation/domain/plans/plan-lifecycle";
 import { planCommand } from "@liquidation/domain/plans/plan";
-import type { Plan, PlanTradeChange } from "@liquidation/domain/plans/types";
+import type { PlanTradeChange } from "@liquidation/domain/plans/types";
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { PAGE_HASHES, PAGE_VIEW } from "../../../app/constants.ts";
 import { planHref } from "../../../app/page.ts";
-import {
-  isoToLocalDateTime,
-  localDateTimeToIso,
-} from "../../../shared/format.ts";
 import { useLocale } from "../../../shared/messages.ts";
 import { SCREENSHOT_ERROR } from "../../../shared/screenshots/constants.ts";
 import {
@@ -37,6 +32,7 @@ import {
   PlanSetupDetails,
 } from "./plan-setup-fields.tsx";
 import { PlanTradeFields } from "./plan-trade-fields.tsx";
+import { optionalNumber, readPlanReview } from "./read-plan-review.ts";
 import type {
   AnalysisDraft,
   FormError,
@@ -44,39 +40,10 @@ import type {
   PlanEditorProps,
 } from "./types.ts";
 
-function optionalNumber(value: FormDataEntryValue | null) {
-  return value ? Number(value) : undefined;
-}
-
-function readReview(
-  data: FormData,
-  review: Plan[typeof PAGE_VIEW.REVIEW] | undefined,
-) {
-  const status = data.get("status");
-  if (status === PLAN_STATUS.FAILED)
-    return { status, reason: data.get("reason") };
-  if (!isPlanOpportunityStatus(status)) return { status };
-
-  const time = data.get("missedDate");
-  const netR = optionalNumber(data.get("missedNetR"));
-  const risk = optionalNumber(data.get("missedRisk"));
-  const existing = review && "outcome" in review ? review.outcome : null;
-  const closedAt =
-    existing && time === isoToLocalDateTime(existing.closedAt)
-      ? existing.closedAt
-      : localDateTimeToIso(time);
-  return {
-    status,
-    outcome:
-      time || netR !== undefined || risk !== undefined
-        ? { closedAt, netR, risk }
-        : null,
-  };
-}
-
 function validationMessage(path: readonly PropertyKey[]): FormError {
   if (path.includes("reason")) return "invalidReason";
   if (path.includes("outcome")) return "invalidOutcome";
+  if (path.includes("scenario")) return "invalidScenario";
   if (path.includes("endsOn") || path.includes("startsOn"))
     return "invalidDates";
   if (path.includes("analysis")) return "invalidAnalysis";
@@ -167,6 +134,8 @@ function PlanEditor({ plan, section }: PlanEditorProps) {
       endsOn: data.get("endsOn") || undefined,
       narrative: data.get("narrative"),
       avoid: data.get("avoid") || undefined,
+      forecastCriteria:
+        String(data.get("forecastCriteria") ?? "").trim() || undefined,
       playbook: readPlanPlaybook(data),
       analysis: readAnalysisBlocks(analysis),
       screenshotIds: setupShots.length
@@ -188,7 +157,7 @@ function PlanEditor({ plan, section }: PlanEditorProps) {
             id,
             revision,
             setup,
-            review: readReview(data, plan.review),
+            review: readPlanReview(data, plan.review),
             recap,
             tradeChanges: [...tradeChanges.values()],
           }
@@ -196,7 +165,7 @@ function PlanEditor({ plan, section }: PlanEditorProps) {
             action: PLAN_ACTION.CREATE,
             id,
             setup,
-            review: readReview(data, undefined),
+            review: readPlanReview(data),
             tradeChanges: [...tradeChanges.values()],
           },
     );
@@ -251,6 +220,9 @@ function PlanEditor({ plan, section }: PlanEditorProps) {
             <fieldset disabled={saving}>
               <PlanReviewFields
                 review={plan?.review ?? { status: PLAN_STATUS.WAITING }}
+                forecastCriteria={
+                  (plan?.originalSetup ?? plan?.setup)?.forecastCriteria
+                }
               />
               {plan && (
                 <>

@@ -31,7 +31,7 @@ export function highlightFrequencies(
     timeframes: frequencies(
       rows.map(({ details }) => details.timeframe?.toUpperCase()),
     ),
-    directions: frequencies(rows.map(({ trade }) => trade?.direction)),
+    directions: frequencies(rows.map(({ details }) => details.direction)),
     styles: frequencies(rows.map(({ details }) => details.style)),
     models: frequencies(rows.map(({ details }) => details.model)),
     playbooks: frequencies(rows.map(({ details }) => details.playbook?.id)),

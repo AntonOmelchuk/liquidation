@@ -41,8 +41,8 @@ export function PlanCohortTable({
   const columns = {
     [PLAN_COLUMN.GROUP]: heading,
     [PLAN_COLUMN.PLANS]: p.analyticsPlanCount,
-    [PLAN_COLUMN.OVERALL_WIN_RATE]: p.planWinRate,
-    [PLAN_COLUMN.WIN_RATE]: p.reviewedWinRate,
+    [PLAN_COLUMN.ACTIVATION_RATE]: p.activationRate,
+    [PLAN_COLUMN.SCENARIO_WIN_RATE]: p.scenarioWinRate,
     [PLAN_COLUMN.REALIZED_R]: `${p.realized} (R)`,
     [PLAN_COLUMN.MISSED]: p.analyticsMissed,
     [PLAN_COLUMN.MISSED_R]: p.analyticsMissedR,
@@ -54,6 +54,10 @@ export function PlanCohortTable({
     (row) => {
       if (sort.column === PLAN_COLUMN.GROUP) return label(row);
       if (sort.column === PLAN_COLUMN.PLANS) return row.plans.length;
+      if (sort.column === PLAN_COLUMN.ACTIVATION_RATE)
+        return row.review.activation.rate;
+      if (sort.column === PLAN_COLUMN.SCENARIO_WIN_RATE)
+        return row.review.scenario.winRate;
       return row[sort.column];
     },
     sort.direction,
@@ -76,10 +80,10 @@ export function PlanCohortTable({
                   key={column}
                   label={columns[column]}
                   title={
-                    column === PLAN_COLUMN.OVERALL_WIN_RATE
-                      ? p.planWinRateHint
-                      : column === PLAN_COLUMN.WIN_RATE
-                        ? p.reviewedWinRateHint
+                    column === PLAN_COLUMN.ACTIVATION_RATE
+                      ? p.activationRateHint
+                      : column === PLAN_COLUMN.SCENARIO_WIN_RATE
+                        ? p.scenarioWinRateHint
                         : undefined
                   }
                   direction={
@@ -103,6 +107,7 @@ export function PlanCohortTable({
           <tbody>
             {sorted.map((group) => {
               const name = label(group);
+              const { activation, scenario } = group.review;
               return (
                 <tr
                   key={group.key}
@@ -123,24 +128,29 @@ export function PlanCohortTable({
                   <td>{count(group.plans.length)}</td>
                   <td>
                     <strong>
-                      {group.allPlanWinRate === null
+                      {activation.rate === null
                         ? EMPTY_VALUE
-                        : format.percentage.format(group.allPlanWinRate)}
+                        : format.percentage.format(activation.rate)}
                     </strong>
                     <small>
-                      {count(group.worked)} / {count(group.plans.length)}
+                      {count(activation.activated)} /{" "}
+                      {count(activation.assessed)}
                     </small>
                   </td>
                   <td>
                     <strong>
-                      {group.winRate === null
+                      {scenario.winRate === null
                         ? EMPTY_VALUE
-                        : format.percentage.format(group.winRate)}
+                        : format.percentage.format(scenario.winRate)}
                     </strong>
                     <small>
-                      {p.worked} · {count(group.worked)} /{" "}
-                      {count(group.reviewed)}
+                      {count(scenario.win)} / {count(scenario.assessed)}
                     </small>
+                    {scenario.unknown > 0 && (
+                      <small>
+                        {p.unknownScenarios} · {count(scenario.unknown)}
+                      </small>
+                    )}
                   </td>
                   <td>
                     <strong className={numericTone(group.realizedR ?? 0)}>

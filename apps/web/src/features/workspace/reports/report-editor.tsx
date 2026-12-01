@@ -6,14 +6,11 @@ import {
   WORKSPACE_RECORD,
   WORKSPACE_TEXT_LIMIT,
 } from "@liquidation/domain/workspace/constants";
-import { useId, useState } from "react";
+import { useId } from "react";
 import type { FormEvent } from "react";
 import { useLocale } from "../../../shared/messages.ts";
 import { Panel } from "../../../shared/ui/layout.tsx";
-import {
-  collectScreenshots,
-  existingScreenshots,
-} from "../../../shared/screenshots/draft.ts";
+import { collectScreenshots } from "../../../shared/screenshots/draft.ts";
 import { ScreenshotField } from "../../../shared/screenshots/screenshot-field.tsx";
 import { SelectField } from "../../../shared/ui/select-field.tsx";
 import { formText, formTexts } from "../form.ts";
@@ -28,9 +25,11 @@ import {
   GRADE_MAX,
   PRIMARY_REPORT_FIELDS,
   EXTRA_REPORT_FIELDS,
+  REPORT_DRAFT_FIELDS,
   REPORT_LESSON_FIELD,
 } from "./constants.ts";
 import type { ReportFormProps, ReportTextField } from "./types.ts";
+import { useReportDraft } from "./use-report-draft.ts";
 import "./report-editor.css";
 
 export function ReportEditor({
@@ -46,17 +45,40 @@ export function ReportEditor({
 }: ReportFormProps) {
   const m = useWorkspaceMessages();
   const { t, format } = useLocale();
-  const [grades, setGrades] = useState(report?.assessments ?? []);
-  const [revision] = useState(report?.revision);
-  const [images, setImages] = useState(() =>
-    existingScreenshots(report?.screenshotIds),
-  );
+  const {
+    initial,
+    draft,
+    images,
+    loadingFiles,
+    writingFiles,
+    missingFiles,
+    fieldsFailed,
+    filesFailed,
+    changeField,
+    changeAssessments,
+    changeImages,
+    clear,
+  } = useReportDraft(period, start, report);
   const { status, save, saving } = useWorkspaceSave();
   const gradesId = useId();
   const graded = period === PERIOD.DAY || period === PERIOD.WEEK;
+  const best = draft.fields.bestTradeId;
+  const missingBest = best && !candidates.some(({ id }) => id === best);
+
+  function trackChange({ target }: FormEvent<HTMLFormElement>) {
+    if (!(
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement
+    ))
+      return;
+    const field = REPORT_DRAFT_FIELDS.find((name) => name === target.name);
+    if (field) changeField(field, target.value);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loadingFiles || missingFiles) return;
     const form = new FormData(event.currentTarget);
     const progress = formText(form, "progress");
     const written = formText(form, "writtenPnl");
@@ -68,7 +90,7 @@ export function ReportEditor({
       writtenPnl: written ? Number(written) : undefined,
       screenshotIds: images.map(({ id }) => id),
       bestTradeId: formText(form, "bestTradeId") || undefined,
-      assessments: grades.filter(
+      assessments: draft.assessments.filter(
         ({ grade, note }) => grade.trim() || note.trim(),
       ),
     };
@@ -78,12 +100,13 @@ export function ReportEditor({
           record: WORKSPACE_RECORD.REPORT,
           kind: period,
           start,
-          revision,
+          revision: draft.revision,
           input,
         },
         collectScreenshots([images]),
       )
     ) {
+      clear();
       onClose(true);
     }
   }
@@ -98,14 +121,18 @@ export function ReportEditor({
           name={field}
           maxLength={WORKSPACE_TEXT_LIMIT}
           rows={rows}
-          defaultValue={report?.[field]}
+          defaultValue={initial.fields[field]}
         />
       </label>
     );
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="report-editor">
+    <form
+      onSubmit={(event) => void submit(event)}
+      onChange={trackChange}
+      className="report-editor"
+    >
       <fieldset disabled={saving} className="report-editor-sections">
         <datalist id={gradesId}>
           {REPORT_GRADES.map((grade) => (
@@ -121,7 +148,7 @@ export function ReportEditor({
                 name="grade"
                 maxLength={GRADE_MAX}
                 list={gradesId}
-                defaultValue={report?.grade}
+                defaultValue={initial.fields.grade}
               />
             </label>
             <label>
@@ -134,7 +161,7 @@ export function ReportEditor({
                 name="quality"
                 maxLength={GRADE_MAX}
                 list={gradesId}
-                defaultValue={report?.quality}
+                defaultValue={initial.fields.quality}
               />
             </label>
             <label>
@@ -143,7 +170,7 @@ export function ReportEditor({
                 name="writtenPnl"
                 type="number"
                 step="0.01"
-                defaultValue={report?.writtenPnl}
+                defaultValue={initial.fields.writtenPnl}
               />
             </label>
             {period === PERIOD.WEEK && (
@@ -155,7 +182,7 @@ export function ReportEditor({
                   min={1}
                   max={REPORT_PROGRESS_MAX}
                   step={1}
-                  defaultValue={report?.progress}
+                  defaultValue={initial.fields.progress}
                 />
               </label>
             )}
@@ -163,6 +190,20 @@ export function ReportEditor({
           <p className="report-trade-count">
             {t.count} · {format.integer.format(tradeCount)}
           </p>
+          {draft.token && (
+            <p className="report-draft-status" role="status">
+              {fieldsFailed || filesFailed
+                ? m.reportDraftStorageError
+                : loadingFiles || writingFiles
+                  ? m.reportDraftSaving
+                  : m.reportDraftSaved}
+            </p>
+          )}
+          {draft.token && draft.revision !== report?.revision && (
+            <p className="report-draft-status" role="status">
+              {m.reportDraftConflict}
+            </p>
+          )}
         </Panel>
         <Panel title={m.reportReflection}>
           <div className="report-text-stack">
@@ -175,9 +216,12 @@ export function ReportEditor({
               <SelectField
                 name="bestTradeId"
                 label={m.pickBest}
-                defaultValue={report?.bestTradeId ?? ""}
+                defaultValue={initial.fields.bestTradeId}
               >
                 <option value="">{m.noSelection}</option>
+                {missingBest && (
+                  <option value={best}>{m.reportDraftTradeUnavailable}</option>
+                )}
                 {candidates.map(({ id, symbol, direction, openedAt }) => (
                   <option key={id} value={id}>
                     {symbol} · {t[direction]} ·{" "}
@@ -192,15 +236,17 @@ export function ReportEditor({
             <Panel title={m.assessments}>
               <AssessmentFields
                 candidates={candidates}
-                grades={grades}
-                onChange={setGrades}
+                grades={draft.assessments}
+                onChange={changeAssessments}
               />
             </Panel>
           )}
         </div>
         <details
           className="panel report-additional"
-          open={EXTRA_REPORT_FIELDS.some((field) => Boolean(report?.[field]))}
+          open={EXTRA_REPORT_FIELDS.some((field) =>
+            Boolean(initial.fields[field]),
+          )}
         >
           <summary>{m.reportAdditional}</summary>
           <div className="report-text-stack">
@@ -211,21 +257,34 @@ export function ReportEditor({
           {textField("overview", 5, true)}
           <ScreenshotField
             value={images}
-            onChange={setImages}
-            disabled={saving}
+            onChange={changeImages}
+            disabled={saving || loadingFiles}
           />
+          {missingFiles && (
+            <p className="error" role="alert">
+              {m.reportDraftFilesUnavailable}
+            </p>
+          )}
         </Panel>
       </fieldset>
       <WorkspaceFeedback status={status} />
       <div className="workspace-actions">
-        <WorkspaceSaveButton saving={saving} />
+        <WorkspaceSaveButton
+          saving={saving}
+          disabled={loadingFiles || missingFiles}
+        />
         <button
           type="button"
           className="secondary"
           disabled={saving}
-          onClick={() => onClose()}
+          onClick={() => {
+            if (draft.token && !window.confirm(m.reportDraftDiscardConfirm))
+              return;
+            clear();
+            onClose();
+          }}
         >
-          {t.cancel}
+          {draft.token ? m.reportDraftDiscard : t.cancel}
         </button>
       </div>
     </form>

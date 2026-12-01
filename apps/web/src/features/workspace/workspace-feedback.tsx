@@ -23,11 +23,17 @@ export function WorkspaceFeedback({
   );
 }
 
-export function WorkspaceSaveButton({ saving }: { saving: boolean }) {
+export function WorkspaceSaveButton({
+  saving,
+  disabled,
+}: {
+  saving: boolean;
+  disabled?: boolean;
+}) {
   const m = useWorkspaceMessages();
   const { t } = useLocale();
   return (
-    <button disabled={saving} type="submit">
+    <button disabled={saving || disabled} type="submit">
       {saving ? t.saving : m.save}
     </button>
   );

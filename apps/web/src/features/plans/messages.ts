@@ -1,3 +1,9 @@
+import {
+  PLAN_ACTIVATION_REASON,
+  PLAN_EXECUTION,
+  PLAN_FORECAST,
+  PLAN_SCENARIO_RESULT,
+} from "@liquidation/domain/plans/constants";
 import { LANGUAGE } from "../../shared/constants.ts";
 import { useLocale } from "../../shared/messages.ts";
 
@@ -30,6 +36,9 @@ const en = {
     "Each analysis block needs a timeframe and text or a screenshot.",
   execution: "Execution plan",
   avoid: "What to avoid",
+  forecastCriteria: "Forecast criteria",
+  forecastCriteriaHint:
+    "What price action would confirm or refute your forecast, and by when?",
   recap: "Post-session review",
   recapNotes: "What happened and what you learned",
   updates: "Timeline",
@@ -41,6 +50,8 @@ const en = {
   voidPlan: "Void plan",
   restorePlan: "Restore plan",
   voidReason: "Reason for invalidation",
+  voidHint:
+    "Voiding keeps the plan in Past plans with the reason below. Restore plan is available on this page.",
   voided: "Voided",
   restored: "Plan restored",
   back: "All plans",
@@ -86,6 +97,46 @@ const en = {
   status: "Status",
   waiting: "Waiting",
   "in-progress": "In progress",
+  activated: "Activated",
+  "not-activated": "Not activated",
+  undetermined: "Activation unknown",
+  reviewStatusHint:
+    "A plan activates when the market offers an entry that meets the saved conditions and filters.",
+  activationReason: "Reason for no entry",
+  chooseActivationReason: "Choose a reason",
+  activationReasons: {
+    [PLAN_ACTIVATION_REASON.NO_TRIGGER]: "No entry trigger",
+    [PLAN_ACTIVATION_REASON.INVALIDATED]: "Invalidated before entry",
+    [PLAN_ACTIVATION_REASON.FILTERED]: "Entry ruled out by a filter",
+    [PLAN_ACTIVATION_REASON.OTHER]: "Other",
+  },
+  scenarioResult: "Scenario result",
+  scenarioResults: {
+    [PLAN_SCENARIO_RESULT.WIN]: "Profit (+R)",
+    [PLAN_SCENARIO_RESULT.LOSS]: "Loss (−R)",
+    [PLAN_SCENARIO_RESULT.BREAKEVEN]: "Breakeven (0R)",
+  },
+  scenarioHint:
+    "Assess the saved stop, target and exit rules. R and exit time are optional.",
+  scenarioMissedHint:
+    "Add R and the hypothetical exit time to include this missed entry in the potential performance chart.",
+  scenarioNetR: "Scenario result in R (optional)",
+  scenarioDate: "Scenario exit time (optional)",
+  unknownResult: "Undetermined",
+  forecastVerdict: "Forecast verdict",
+  forecastVerdicts: {
+    [PLAN_FORECAST.CONFIRMED]: "Forecast confirmed",
+    [PLAN_FORECAST.REFUTED]: "Forecast refuted",
+  },
+  executionVerdict: "Rule adherence",
+  executionVerdicts: {
+    [PLAN_EXECUTION.FOLLOWED]: "Followed the rules",
+    [PLAN_EXECUTION.MISSED]: "Missed a valid entry",
+    [PLAN_EXECUTION.DEVIATED]: "Deviated from the rules",
+  },
+  mistakeNote: "Specific mistake, if any",
+  legacyReviewHint:
+    "Choose an activation status and assess the scenario to include this past plan in the new metrics.",
   worked: "Worked",
   "worked-without-entry": "Worked without my entry",
   failed: "Did not work",
@@ -102,6 +153,8 @@ const en = {
   invalidReason: "Enter the reason the plan did not work.",
   invalidOutcome:
     "Check the hypothetical closing time, net R and optional initial risk.",
+  invalidScenario:
+    "Check that R matches the scenario result. An estimated initial risk requires a value in R.",
   saveError: "Could not save the plan. Your changes are still in the form.",
   conflict:
     "This plan or one of the selected trades changed in another tab. Reload the journal before editing again.",
@@ -115,7 +168,7 @@ const en = {
   linked: "Linked trades",
   period: "Period",
   actions: "Actions",
-  result: "Result",
+  result: "Actual R",
   editShort: "Edit",
   changeStatus: "Edit plan status",
   manageTrades: "Manage linked trades",
@@ -131,13 +184,23 @@ const en = {
   tradeLinkHint:
     "Saving moves any selected trade linked to another plan to this plan.",
   allPlans: "All plans",
-  planWinRate: "Overall plan win rate",
-  reviewedWinRate: "Reviewed plan win rate",
-  reviewedWinRateHint: "Confirmed setups ÷ evaluated plans",
-  confirmedPlans: "Worked with or without an entry",
-  awaitingDecision: "Awaiting a worked / failed decision",
+  activationRate: "Activation rate",
+  activationRateHint: "Activated plans ÷ plans with known activation status.",
+  scenarioWinRate: "Scenario win rate",
+  scenarioWinRateHint:
+    "Profitable scenarios ÷ activated plans with a known outcome, including breakeven.",
+  forecastAccuracy: "Forecast accuracy",
+  forecastAccuracyHint:
+    "Confirmed forecasts ÷ forecasts confirmed or refuted, including plans without an entry.",
+  executionAdherence: "Rule adherence",
+  executionAdherenceHint:
+    "Plans with rules followed ÷ plans with an execution verdict. Missed valid entries count in the denominator.",
+  unreviewed: "Awaiting review",
+  legacyReviews: "Older reviews to clarify",
+  unknownScenarios: "Undetermined outcomes",
+  mistakesRecorded: "Plans with a recorded mistake",
+  metricDefinitions: "How the plan metrics are calculated",
   executionWinRate: "Realized plan win rate",
-  planWinRateHint: "Worked with or without an entry ÷ all saved plans",
   analyticsTitle: "Plan performance",
   analyticsFrom: "Plan date from",
   analyticsThrough: "Plan date through",
@@ -184,7 +247,7 @@ const en = {
   loadError: "Could not load plans.",
 };
 
-const uk: Record<keyof typeof en, string> = {
+const uk: typeof en = {
   current: "Активні та майбутні",
   past: "Минулі плани",
   startsOn: "Початок дії",
@@ -212,6 +275,9 @@ const uk: Record<keyof typeof en, string> = {
   invalidAnalysis: "Для кожного блоку потрібні таймфрейм і текст або скриншот.",
   execution: "План виконання",
   avoid: "Чого уникати",
+  forecastCriteria: "Критерій перевірки прогнозу",
+  forecastCriteriaHint:
+    "Який рух підтвердить або спростує прогноз і до якого часу?",
   recap: "Розбір після сесії",
   recapNotes: "Що сталося й що варто врахувати",
   updates: "Хронологія",
@@ -223,6 +289,8 @@ const uk: Record<keyof typeof en, string> = {
   voidPlan: "Скасувати план",
   restorePlan: "Відновити план",
   voidReason: "Причина скасування",
+  voidHint:
+    "План залишиться в розділі «Минулі» із зазначеною причиною. Його можна відновити на цій сторінці.",
   voided: "Скасовано",
   restored: "План відновлено",
   back: "Усі плани",
@@ -268,6 +336,46 @@ const uk: Record<keyof typeof en, string> = {
   status: "Статус",
   waiting: "Очікую",
   "in-progress": "В процесі",
+  activated: "Активувався",
+  "not-activated": "Не активувався",
+  undetermined: "Активація невідома",
+  reviewStatusHint:
+    "План активується, коли ринок дає вхід за записаними умовами й фільтрами.",
+  activationReason: "Причина відсутності входу",
+  chooseActivationReason: "Вибери причину",
+  activationReasons: {
+    [PLAN_ACTIVATION_REASON.NO_TRIGGER]: "Не було тригера",
+    [PLAN_ACTIVATION_REASON.INVALIDATED]: "Інвалідація до входу",
+    [PLAN_ACTIVATION_REASON.FILTERED]: "Вхід виключив фільтр",
+    [PLAN_ACTIVATION_REASON.OTHER]: "Інша причина",
+  },
+  scenarioResult: "Результат сценарію",
+  scenarioResults: {
+    [PLAN_SCENARIO_RESULT.WIN]: "Прибуток (+R)",
+    [PLAN_SCENARIO_RESULT.LOSS]: "Збиток (−R)",
+    [PLAN_SCENARIO_RESULT.BREAKEVEN]: "Беззбиток (0R)",
+  },
+  scenarioHint:
+    "Оціни сценарій за записаними стопом, ціллю та правилами виходу. R і час виходу можна залишити порожніми.",
+  scenarioMissedHint:
+    "Додай R і час умовного виходу, щоб врахувати цей пропуск у графіку потенційного результату.",
+  scenarioNetR: "Результат сценарію в R (необов’язково)",
+  scenarioDate: "Час виходу за сценарієм (необов’язково)",
+  unknownResult: "Не визначено",
+  forecastVerdict: "Оцінка прогнозу",
+  forecastVerdicts: {
+    [PLAN_FORECAST.CONFIRMED]: "Прогноз підтвердився",
+    [PLAN_FORECAST.REFUTED]: "Прогноз спростовано",
+  },
+  executionVerdict: "Виконання правил",
+  executionVerdicts: {
+    [PLAN_EXECUTION.FOLLOWED]: "Правил дотримано",
+    [PLAN_EXECUTION.MISSED]: "Пропущено валідний вхід",
+    [PLAN_EXECUTION.DEVIATED]: "Відступ від правил",
+  },
+  mistakeNote: "Конкретна помилка, якщо була",
+  legacyReviewHint:
+    "Уточни активацію й результат сценарію, щоб цей план врахувався в нових показниках.",
   worked: "Відпрацювало",
   "worked-without-entry": "Відпрацювало без мене",
   failed: "Не відпрацювало",
@@ -284,6 +392,8 @@ const uk: Record<keyof typeof en, string> = {
   invalidReason: "Вкажи, чому план не відпрацював.",
   invalidOutcome:
     "Перевір гіпотетичний час закриття, чистий результат у R та необов’язковий початковий ризик.",
+  invalidScenario:
+    "Перевір, чи R відповідає результату сценарію. Для оцінки початкового ризику вкажи значення R.",
   saveError: "Не вдалося зберегти план. Введені зміни залишилися у формі.",
   conflict:
     "Цей план або одну з вибраних угод змінили в іншій вкладці. Перезавантаж журнал перед повторним редагуванням.",
@@ -297,7 +407,7 @@ const uk: Record<keyof typeof en, string> = {
   linked: "Пов’язані угоди",
   period: "Період",
   actions: "Дії",
-  result: "Результат",
+  result: "Фактичний R",
   editShort: "Редагувати",
   changeStatus: "Змінити статус плану",
   manageTrades: "Керувати прив’язками угод",
@@ -313,13 +423,23 @@ const uk: Record<keyof typeof en, string> = {
   tradeLinkHint:
     "Після збереження вибрані угоди з іншого плану будуть прив’язані до цього.",
   allPlans: "Усі плани",
-  planWinRate: "Загальний win rate всіх планів",
-  reviewedWinRate: "Win rate оцінених планів",
-  reviewedWinRateHint: "Підтверджені сценарії ÷ оцінені плани",
-  confirmedPlans: "Відпрацювало з входом або без входу",
-  awaitingDecision: "Очікують підсумку відпрацювання",
-  executionWinRate: "Win rate виконаних планів",
-  planWinRateHint: "Відпрацювало з входом або без входу ÷ усі збережені плани",
+  activationRate: "Частка активації",
+  activationRateHint: "Активовані плани ÷ плани з відомим станом активації.",
+  scenarioWinRate: "Вінрейт сценаріїв",
+  scenarioWinRateHint:
+    "Прибуткові сценарії ÷ активовані плани з відомим результатом, включно з BE.",
+  forecastAccuracy: "Точність прогнозів",
+  forecastAccuracyHint:
+    "Підтверджені прогнози ÷ підтверджені й спростовані, зокрема у планах без входу.",
+  executionAdherence: "Дотримання правил",
+  executionAdherenceHint:
+    "Плани, виконані за правилами, ÷ плани з оціненим виконанням. Пропущені валідні входи входять у знаменник.",
+  unreviewed: "Очікують рев’ю",
+  legacyReviews: "Старі оцінки до уточнення",
+  unknownScenarios: "Невизначені результати",
+  mistakesRecorded: "Плани із записаною помилкою",
+  metricDefinitions: "Як рахуються показники планів",
+  executionWinRate: "Вінрейт за фактичними угодами",
   analyticsTitle: "Аналітика виконання планів",
   analyticsFrom: "Дата плану від",
   analyticsThrough: "Дата плану до",

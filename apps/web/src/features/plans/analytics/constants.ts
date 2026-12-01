@@ -1,8 +1,8 @@
 export const PLAN_COLUMN = {
   GROUP: "group",
   PLANS: "plans",
-  OVERALL_WIN_RATE: "allPlanWinRate",
-  WIN_RATE: "winRate",
+  ACTIVATION_RATE: "activationRate",
+  SCENARIO_WIN_RATE: "scenarioWinRate",
   REALIZED_R: "realizedR",
   MISSED: "missed",
   MISSED_R: "missedR",

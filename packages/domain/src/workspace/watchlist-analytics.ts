@@ -1,4 +1,4 @@
-import { PLAN_STATUS } from "../plans/constants.ts";
+import { summarizePlanReviews } from "../analytics/plan-review-summary.ts";
 import { getPlanVoiding } from "../plans/plan-lifecycle.ts";
 import { mistakeKeys, reviewedMistakes } from "../trades/mistakes.ts";
 import { netCents } from "../trades/trade.ts";
@@ -48,17 +48,12 @@ export function watchlistSummary(
   const positions = watched(activity.positions.get(start));
   const missedTrades = watched(activity.missedTrades.get(start));
   const linked = new Set(items.flatMap(({ planIds }) => planIds));
-  let worked = 0;
-  let failed = 0;
-  for (const id of linked) {
-    const status = activity.plans.get(id)?.review.status;
-    if (
-      status === PLAN_STATUS.WORKED ||
-      status === PLAN_STATUS.WORKED_WITHOUT_ENTRY
-    )
-      worked++;
-    if (status === PLAN_STATUS.FAILED) failed++;
-  }
+  const { scenario } = summarizePlanReviews(
+    [...linked].flatMap((id) => {
+      const plan = activity.plans.get(id);
+      return plan ? [plan] : [];
+    }),
+  );
 
   return {
     closedBySymbol: Map.groupBy(trades, ({ symbol }) => symbol),
@@ -70,8 +65,8 @@ export function watchlistSummary(
     missedAssets: items.filter(
       ({ outcome }) => outcome === WATCH_OUTCOME.MISSED,
     ).length,
-    worked,
-    decided: worked + failed,
+    worked: scenario.win,
+    decided: scenario.assessed,
     missedCount: missedTrades.length,
     mistakes: trades.some(reviewedMistakes)
       ? trades.reduce((total, trade) => total + mistakeKeys(trade).length, 0)

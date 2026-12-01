@@ -14,6 +14,7 @@ import type {
 } from "./constants.ts";
 import type { summarizePlanGroups } from "./plan-analytics.ts";
 import type { comparePlanPerformance } from "./plan-performance.ts";
+import type { summarizePlanReviews } from "./plan-review-summary.ts";
 import type { tradeStatistics } from "./trade-statistics.ts";
 import type { Journal } from "../journal/types.ts";
 import type { MissedTrade } from "../workspace/types.ts";
@@ -37,6 +38,7 @@ export type PlanCohort = {
 };
 export type PlanAnalyticsRow = ReturnType<typeof summarizePlanGroups>[number];
 export type PlanPerformance = ReturnType<typeof comparePlanPerformance>;
+export type PlanReviewSummary = ReturnType<typeof summarizePlanReviews>;
 export type ChartEvent = {
   timestamp: number;
   realized: number;

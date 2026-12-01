@@ -9,6 +9,7 @@ import { useLocale } from "../../../shared/messages.ts";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { CalendarPanel } from "../../market/calendar-panel.tsx";
+import { FedWatchPanel } from "../../market/fed-watch-panel.tsx";
 import { PlanStatusChip } from "../../plans/details/plan-facts.tsx";
 import { useWorkspaceMessages } from "../../workspace/messages.ts";
 import { PeriodThoughtsPanel } from "../../workspace/planning/period-thoughts-panel.tsx";
@@ -37,6 +38,7 @@ export function JournalOverview({ today }: { today: string }) {
       </div>
       <div className="layout">
         <WeeklyWatchlistPanel today={today} />
+        <FedWatchPanel />
         <Panel title={m.activePlans} detail={active.length}>
           {active.length ? (
             <ul className="dashboard-plan-list">
