@@ -7,7 +7,7 @@ import type {
 } from "@liquidation/domain/workspace/types";
 import type { PAGE_VIEW } from "../../../app/constants.ts";
 import type { ScreenshotDraft } from "../../../shared/screenshots/types.ts";
-import type { LEARNING_DATE_ORDER } from "./constants.ts";
+import type { LEARNING_DATE_ORDER, LECTURE_IMPORT_ERROR } from "./constants.ts";
 
 export type LearningTopicLabels = Record<LearningTopic, string>;
 
@@ -38,7 +38,7 @@ export type LearningEditorProps = {
 };
 
 export type LectureDraft =
-  | Extract<LectureBlock, { type: typeof LECTURE_BLOCK.TEXT }>
+  | Extract<LectureBlock, { text: string }>
   | (Omit<
       Extract<LectureBlock, { type: typeof LECTURE_BLOCK.IMAGE }>,
       "screenshotIds"
@@ -48,4 +48,23 @@ export type LectureBlocksProps = {
   blocks: LectureDraft[];
   onChange: (update: (blocks: LectureDraft[]) => LectureDraft[]) => void;
   disabled: boolean;
+};
+
+export type ImportedLectureMarkdown = { title: string; source: string };
+
+export type LectureImportError =
+  (typeof LECTURE_IMPORT_ERROR)[keyof typeof LECTURE_IMPORT_ERROR];
+
+export type LectureImportProps = {
+  remainingCharacters: number;
+  full: boolean;
+  reading: boolean;
+  onReadingChange: (reading: boolean) => void;
+  onImport: (document: ImportedLectureMarkdown) => void;
+};
+
+export type MarkdownBlockEditorProps = {
+  source: string;
+  label: string;
+  onChange: (source: string) => void;
 };

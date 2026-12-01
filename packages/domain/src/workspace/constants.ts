@@ -57,7 +57,11 @@ export const LEARNING_TOPIC = {
   MACROECONOMICS: "macroeconomics",
   GENERAL: "general",
 } as const;
-export const LECTURE_BLOCK = { TEXT: "text", IMAGE: "image" } as const;
+export const LECTURE_BLOCK = {
+  TEXT: "text",
+  IMAGE: "image",
+  MARKDOWN: "markdown",
+} as const;
 export const LECTURE_BLOCK_LIMIT = 40;
 export const LECTURE_CAPTION_LIMIT = 240;
 export const PREPARATION_FIELDS = ["outlook", "news", "watch"] as const;
@@ -75,6 +79,7 @@ export const REPORT_FIELDS = [
 export const REPORT_GRADES = ["A", "B", "C", "D", "F"] as const;
 export const REPORT_PROGRESS_MAX = 10;
 export const WORKSPACE_TEXT_LIMIT = 4000;
+export const LECTURE_CONTENT_LIMIT = LECTURE_BLOCK_LIMIT * WORKSPACE_TEXT_LIMIT;
 // A daily thought and the existing outlook can both be present on older dates.
 export const PREPARATION_OUTLOOK_LIMIT = WORKSPACE_TEXT_LIMIT * 2 + 2;
 export const WORKSPACE_TITLE_LIMIT = 120;

@@ -149,9 +149,127 @@
   align-items: center;
 }
 .lecture-block-bar h3,
-.lecture-document p,
+.lecture-document > p,
 .lecture-image-block {
   margin: 0;
+}
+.lecture-import,
+.lecture-import-paste {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.lecture-import {
+  margin-block-end: 1rem;
+}
+.lecture-import-paste {
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+.lecture-markdown-source {
+  font-family: ui-monospace, monospace;
+}
+.lecture-markdown-preview {
+  max-height: min(58vh, 36rem);
+  overflow: auto;
+  padding: 0.15rem 0.35rem;
+}
+.lecture-markdown {
+  min-width: 0;
+  max-width: 92ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.lecture-markdown > * {
+  margin-block: 0 1rem;
+}
+.lecture-markdown > :last-child {
+  margin-block-end: 0;
+}
+.lecture-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.5em 0.55em;
+  line-height: 1.25;
+}
+.lecture-markdown > :first-child {
+  margin-block-start: 0;
+}
+.lecture-markdown h1 {
+  font-size: clamp(1.4rem, 3vw, 1.95rem);
+}
+.lecture-markdown h2 {
+  padding-block-end: 0.35em;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.35rem;
+}
+.lecture-markdown :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.lecture-markdown li + li {
+  margin-block-start: 0.35em;
+}
+.lecture-markdown li > :is(ul, ol) {
+  margin-block: 0.35em 0;
+}
+.lecture-markdown blockquote {
+  padding: 0.55rem 0.85rem;
+  border-inline-start: 0.2rem solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+.lecture-markdown blockquote > p {
+  margin: 0;
+}
+.lecture-markdown blockquote > p + p {
+  margin-block-start: 0.65em;
+}
+.lecture-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.lecture-markdown pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+.lecture-markdown :not(pre) > code {
+  padding: 0.08em 0.28em;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--border) 42%, var(--surface));
+}
+.lecture-markdown img {
+  max-width: 100%;
+  height: auto;
+}
+.lecture-markdown .task-list-item {
+  list-style: none;
+}
+.lecture-markdown-task {
+  margin-inline-end: 0.35rem;
+}
+.lecture-markdown-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+}
+.lecture-markdown-table table {
+  min-width: 26rem;
+}
+.lecture-markdown-table th,
+.lecture-markdown-table td {
+  padding: 0.56rem 0.7rem;
+  text-transform: none;
+  vertical-align: top;
+}
+.lecture-markdown-table thead {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.lecture-markdown-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 .lecture-image-block .screenshot-grid {
   grid-template-columns: minmax(0, 1fr);
