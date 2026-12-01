@@ -64,7 +64,8 @@
 .position-news-badge {
   --news-badge-color: var(--news-alert);
   display: inline-block;
-  margin-inline-start: 0.55rem;
+  position: relative;
+  inset-block-start: -0.22rem;
   padding: 0.13rem 0.45rem;
   border: 1px solid
     color-mix(in srgb, var(--news-badge-color) 37%, var(--border));
@@ -74,7 +75,6 @@
   font-size: 0.74rem;
   font-weight: 650;
   text-decoration: none;
-  vertical-align: middle;
 }
 
 .position-news-badge[data-imminent="true"] {

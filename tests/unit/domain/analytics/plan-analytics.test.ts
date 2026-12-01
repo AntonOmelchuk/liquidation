@@ -44,8 +44,8 @@ const trade: Trade = {
 
 test("counts decided plans, measures linked realized R and excludes misses with actual execution", () => {
   const plans = [
-    plan("worked", { status: "worked" }),
-    plan("failed", { status: "failed", reason: "No confirmation" }),
+    plan("worked", { status: "activated", scenario: { result: "win" } }),
+    plan("failed", { status: "activated", scenario: { result: "loss" } }),
     plan("pending", { status: "in-progress" }),
     plan("miss", { status: "missed", outcome: { closedAt, netR: 1.5 } }),
     plan("unassessed", { status: "missed", outcome: null }),
@@ -84,9 +84,7 @@ test("counts decided plans, measures linked realized R and excludes misses with 
     instrument: "EURUSD",
     playbook,
     plans,
-    worked: 1,
-    reviewed: 2,
-    winRate: 0.5,
+    review: { scenario: { win: 1, assessed: 2, winRate: 0.5 } },
     closed: 2,
     measured: 1,
     realizedR: 2,
@@ -98,8 +96,8 @@ test("counts decided plans, measures linked realized R and excludes misses with 
 
 test("groups plans by instrument and playbook, including unassigned plans", () => {
   const plans = [
-    plan("eur-v1", { status: "worked" }),
-    plan("eur-second", { status: "worked" }),
+    plan("eur-v1", { status: "activated", scenario: { result: "win" } }),
+    plan("eur-second", { status: "activated", scenario: { result: "win" } }),
     plan("gbp-v1", { status: "worked" }, { symbol: "GBPUSD" }),
     plan("no-playbook", { status: "waiting" }, { playbook: undefined }),
   ];
@@ -112,7 +110,7 @@ test("groups plans by instrument and playbook, including unassigned plans", () =
   expect(byInstrument[0]).toMatchObject({
     instrument: "EURUSD",
     plans: [plans[0], plans[1], plans[3]],
-    winRate: 1,
+    review: { scenario: { winRate: 1 } },
   });
 
   const byPlaybook = summarizePlanGroups(records, "playbook");
@@ -123,7 +121,7 @@ test("groups plans by instrument and playbook, including unassigned plans", () =
   });
   expect(byPlaybook.find((group) => !group.playbook)).toMatchObject({
     plans: [plans[3]],
-    winRate: null,
+    review: { scenario: { winRate: null } },
     realizedR: null,
     missedR: null,
   });
@@ -133,7 +131,10 @@ test("reports measured break-even separately from an unavailable result", () => 
   const [group] = summarizePlanGroups(
     {
       plans: [
-        plan("breakeven", { status: "failed", reason: "No follow-through" }),
+        plan("breakeven", {
+          status: "activated",
+          scenario: { result: "breakeven" },
+        }),
         plan("miss", { status: "missed", outcome: { closedAt, netR: 0 } }),
       ],
       trades: [{ ...trade, profit: 5, planId: "breakeven" }],
@@ -143,7 +144,7 @@ test("reports measured break-even separately from an unavailable result", () => 
   );
 
   expect(group).toMatchObject({
-    winRate: 0,
+    review: { scenario: { breakeven: 1, winRate: 0 } },
     realizedR: 0,
     missedR: 0,
     measured: 1,

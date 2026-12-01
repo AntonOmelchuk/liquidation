@@ -1,6 +1,8 @@
 import type {
   Plan,
   PlanAnalysisBlock,
+  PlanReview,
+  PlanScenario,
   PlanSetup,
   PlanTradeChange,
 } from "@liquidation/domain/plans/types";
@@ -17,12 +19,22 @@ export type PlanPlaybookLinkProps = {
   reference?: PlaybookReference;
 };
 
-export type PlanReviewFieldsProps = { review: Plan["review"] };
+export type PlanReviewFieldsProps = {
+  review: PlanReview;
+  forecastCriteria?: string;
+};
+export type PlanScenarioEstimate = Omit<PlanScenario, "result">;
+export type PlanScenarioFieldsProps = {
+  estimate?: PlanScenarioEstimate;
+  showRisk: boolean;
+  legacy?: boolean;
+};
 
 export type FormError =
   | "invalid"
   | "invalidReason"
   | "invalidOutcome"
+  | "invalidScenario"
   | "invalidDates"
   | "invalidAnalysis"
   | ReturnType<typeof planSaveError>;

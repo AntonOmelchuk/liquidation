@@ -131,6 +131,17 @@ test("saves preparation, cards, highlights and course notes beside legacy journa
         })
       ).status,
     ).toBe(200);
+    const example = {
+      record: "highlight",
+      id: crypto.randomUUID(),
+      input: {
+        featured: true,
+        note: "",
+        example: { title: "Short example", symbol: "GBPUSD" },
+        details: { direction: "short" },
+      },
+    };
+    expect((await post(example)).status).toBe(200);
     const course = {
       record: "learning",
       id: crypto.randomUUID(),
@@ -169,10 +180,12 @@ test("saves preparation, cards, highlights and course notes beside legacy journa
       revision: 1,
       ...report.input,
     });
-    expect(snapshot.workspace.highlights[0]).toMatchObject({
-      id: position.id,
-      featured: true,
-    });
+    expect(snapshot.workspace.highlights).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: position.id, featured: true }),
+        expect.objectContaining({ id: example.id, ...example.input }),
+      ]),
+    );
     expect(snapshot.workspace.learning[0]).toMatchObject({
       ...course.input,
       completed: true,

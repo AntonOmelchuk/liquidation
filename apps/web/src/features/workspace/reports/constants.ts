@@ -1,4 +1,20 @@
+import { REPORT_FIELDS } from "@liquidation/domain/workspace/constants";
+
 export const REPORT_LESSON_FIELD = "lesson";
+export const REPORT_DRAFT_FIELDS = [
+  ...REPORT_FIELDS,
+  "grade",
+  "quality",
+  "writtenPnl",
+  "progress",
+  "bestTradeId",
+] as const;
+export const REPORT_DRAFT_KEY = "liquidation.report-draft.v1";
+export const REPORT_DRAFT_FILES = {
+  database: "liquidation-report-drafts",
+  store: "screenshots",
+  version: 1,
+} as const;
 export const PRIMARY_REPORT_FIELDS = [
   "focus",
   "process",

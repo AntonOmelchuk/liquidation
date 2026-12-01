@@ -21,6 +21,7 @@ test("counts repeated highlight attributes on journal trades and manual examples
         notes: "",
       },
       details: {
+        direction: "long",
         market: "forex",
         timeframe: "h4",
         model: "Sweep",
@@ -37,6 +38,7 @@ test("counts repeated highlight attributes on journal trades and manual examples
         example: { title: "Forex", symbol: "EURUSD" },
       },
       details: {
+        direction: "short",
         market: "forex",
         timeframe: "H4",
         model: "sweep",
@@ -73,6 +75,7 @@ test("counts repeated highlight attributes on journal trades and manual examples
   expect(groups.ratios[0]).toEqual({ value: "2.00", count: 2 });
   expect(groups.directions).toEqual([
     { value: "long", count: 1 },
-    { value: undefined, count: 2 },
+    { value: "short", count: 1 },
+    { value: undefined, count: 1 },
   ]);
 });

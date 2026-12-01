@@ -3,7 +3,6 @@ import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
 import { highlightHref, tradeLinksHref } from "../../../app/page.ts";
 import { ScreenshotGallery } from "../../../shared/screenshots/screenshot-gallery.tsx";
-import { TradeSideBadge } from "../../../shared/ui/direction-badge.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
@@ -36,7 +35,6 @@ export function HighlightDetailsPage({
             {symbol && <InstrumentIcons symbol={symbol} />}
             {entry.example?.title ?? symbol ?? m.exampleSource}
           </h1>
-          {trade && <TradeSideBadge side={trade.direction} />}
           {tradeInTrash && <small>{d.deleted}</small>}
         </div>
         <div className="workspace-actions">

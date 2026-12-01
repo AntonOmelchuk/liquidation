@@ -18,8 +18,9 @@ const en = {
   newWatchlist: "Create watchlist",
   openWatchlist: "Open watchlist",
   watchlistWeek: "Watchlist week",
-  planResults: "Plans worked",
-  planResultsHint: "Worked plans out of linked plans with a resolved outcome.",
+  planResults: "Plan outcomes",
+  planResultsHint:
+    "Profitable scenarios out of linked activated plans with known outcomes.",
   missedAssets: "Assets marked missed",
   mistakeCount: "Mistakes",
   mistakeCountHint:
@@ -120,9 +121,9 @@ const uk: typeof en = {
   newWatchlist: "Створити Watchlist",
   openWatchlist: "Відкрити Watchlist",
   watchlistWeek: "Тиждень Watchlist",
-  planResults: "Відпрацювання планів",
+  planResults: "Результати планів",
   planResultsHint:
-    "Плани, які відпрацювали, серед усіх пов’язаних планів із визначеним результатом.",
+    "Прибуткові сценарії серед пов’язаних активованих планів із відомим результатом.",
   missedAssets: "Активів позначено пропущеними",
   mistakeCount: "Помилки",
   mistakeCountHint:

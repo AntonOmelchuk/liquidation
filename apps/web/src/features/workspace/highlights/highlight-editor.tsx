@@ -20,6 +20,7 @@ import { ScreenshotField } from "../../../shared/screenshots/screenshot-field.ts
 import { InstrumentPicker } from "../../../shared/ui/instrument-picker.tsx";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { SelectField } from "../../../shared/ui/select-field.tsx";
+import { TradeSideField } from "../../../shared/ui/trade-side-field.tsx";
 import {
   AnalysisFields,
   analysisDraft,
@@ -76,6 +77,9 @@ export function HighlightEditor({
         : undefined,
       details: {
         date: formText(form, "date") || undefined,
+        direction: standalone
+          ? formText(form, "direction") || undefined
+          : undefined,
         market: formText(form, "market") || undefined,
         style: formText(form, "style") || undefined,
         timeframe: formText(form, "timeframe") || undefined,
@@ -142,6 +146,7 @@ export function HighlightEditor({
                     onChange={setSymbol}
                     required={false}
                   />
+                  <TradeSideField value={details.direction} optional />
                 </>
               )}
               <label>

@@ -20,6 +20,7 @@ export function highlightSummary(
   const planned = trade ? priceMetrics(trade).plannedRR : null;
   return {
     date: stored?.date ?? (trade ? localDay(trade.openedAt) : undefined),
+    direction: trade?.direction ?? stored?.direction,
     market:
       stored?.market ??
       instrumentMarket(trade?.symbol ?? entry?.example?.symbol ?? ""),

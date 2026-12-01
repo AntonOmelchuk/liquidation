@@ -128,10 +128,13 @@ export function ActivityForm({ plan, activity, finish }: ActivityFormProps) {
             </div>
           )}
           {activity === PLAN_ACTION.VOID && (
-            <label className="wide">
-              {p.voidReason}
-              <textarea name="reason" rows={3} maxLength={4000} required />
-            </label>
+            <>
+              <p className="wide plan-field-hint">{p.voidHint}</p>
+              <label className="wide">
+                {p.voidReason}
+                <textarea name="reason" rows={3} maxLength={4000} required />
+              </label>
+            </>
           )}
           {error && (
             <p className="wide error" role="alert">

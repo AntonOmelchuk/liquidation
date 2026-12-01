@@ -6,6 +6,7 @@ import type {
   Plan,
   PlanEvent,
   PlanExecution,
+  PlanScenario,
   PlanSetup,
 } from "@liquidation/domain/plans/types";
 import type { Position, Trade } from "@liquidation/domain/trades/types";
@@ -25,6 +26,7 @@ export type PlanStatusChipProps = {
 export type PlanSpanProps = { setup: PlanSetup; compact?: boolean };
 
 export type PlanNarrativeLabelProps = { setup: PlanSetup };
+export type PlanScenarioValueProps = { scenario?: PlanScenario };
 
 export type Activity =
   | typeof PLAN_ACTION.ADD_UPDATE

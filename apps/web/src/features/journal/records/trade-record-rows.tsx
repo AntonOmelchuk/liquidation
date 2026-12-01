@@ -39,16 +39,18 @@ export function TradeRecordRows({
           {record.account || EMPTY_VALUE}
         </td>
         <th scope="row">
-          <button
-            type="button"
-            className="trade-ledger-symbol"
-            aria-label={m.view + " · " + record.symbol + " · " + fullDate}
-            onClick={() => onInspect(record.id)}
-          >
-            <InstrumentIcons symbol={record.symbol} />
-            {record.symbol}
-          </button>
-          {!trade && <PositionNewsBadge symbol={record.symbol} />}
+          <div className="trade-ledger-identity">
+            <button
+              type="button"
+              className="trade-ledger-symbol"
+              aria-label={m.view + " · " + record.symbol + " · " + fullDate}
+              onClick={() => onInspect(record.id)}
+            >
+              <InstrumentIcons symbol={record.symbol} />
+              {record.symbol}
+            </button>
+            {!trade && <PositionNewsBadge symbol={record.symbol} />}
+          </div>
         </th>
         <td>
           <TradeSideBadge side={record.direction} />

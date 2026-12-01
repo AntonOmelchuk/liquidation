@@ -1,9 +1,11 @@
 import type { Plan } from "../plans/types.ts";
-import { PLAN_STATUS } from "../plans/constants.ts";
+import { getPlanVoiding } from "../plans/plan-lifecycle.ts";
+import { isMissedPlan } from "../plans/plan-review.ts";
 import type { Position, Trade } from "../trades/types.ts";
 import type { MissedTrade } from "../workspace/types.ts";
 
 import { comparePlanPerformance } from "./plan-performance.ts";
+import { summarizePlanReviews } from "./plan-review-summary.ts";
 
 import { PLAN_GROUPING } from "./constants.ts";
 import type { PlanAnalyticsGrouping, PlanCohort } from "./types.ts";
@@ -48,8 +50,11 @@ export function summarizePlanGroups(
       const linkedPositions = cohort.plans.flatMap(
         ({ id }) => positionsByPlan.get(id) ?? [],
       );
-      const linkedMisses = cohort.plans.flatMap(({ id, review }) =>
-        "outcome" in review ? (missesByPlan.get(id) ?? []) : [],
+      const missedPlans = cohort.plans.filter(
+        (plan) => !getPlanVoiding(plan) && isMissedPlan(plan.review),
+      );
+      const linkedMisses = missedPlans.flatMap(
+        ({ id }) => missesByPlan.get(id) ?? [],
       );
       const result = comparePlanPerformance({
         plans: cohort.plans,
@@ -62,16 +67,11 @@ export function summarizePlanGroups(
       return {
         key,
         ...cohort,
-        worked: result.worked,
-        reviewed: result.decided,
-        allPlanWinRate: result.allPlanWinRate,
-        winRate: result.planWinRate,
+        review: summarizePlanReviews(cohort.plans),
         closed: linkedTrades.length,
         measured,
         realizedR: measured ? result.realized : null,
-        missed:
-          result.statuses[PLAN_STATUS.MISSED] +
-          result.statuses[PLAN_STATUS.WORKED_WITHOUT_ENTRY],
+        missed: missedPlans.length,
         assessedMisses: result.assessedMisses,
         missedR: result.assessedMisses ? result.missed : null,
       };

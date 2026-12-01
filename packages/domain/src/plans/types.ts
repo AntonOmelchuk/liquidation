@@ -5,15 +5,22 @@ import type {
   planNoteSchema,
 } from "./plan-evidence.ts";
 import type { planExecution } from "./plan-execution.ts";
+import type { PLAN_ASSESSED_STATUSES } from "./constants.ts";
+import type { planReviewSchema, planScenarioSchema } from "./plan-review.ts";
 import type {
   planCommand,
-  planReviewSchema,
   planSchema,
   planSetupSchema,
   planTradeChangeSchema,
 } from "./plan.ts";
 
-export type PlanStatus = z.infer<typeof planReviewSchema>["status"];
+export type PlanReview = z.infer<typeof planReviewSchema>;
+export type PlanStatus = PlanReview["status"];
+export type StructuredPlanReview = Extract<
+  PlanReview,
+  { status: (typeof PLAN_ASSESSED_STATUSES)[number] }
+>;
+export type PlanScenario = z.infer<typeof planScenarioSchema>;
 
 export type Plan = z.infer<typeof planSchema>;
 

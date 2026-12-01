@@ -1,5 +1,5 @@
-import { PLAN_STATUS, PLAN_STATUSES } from "../plans/constants.ts";
-import type { PlanStatus } from "../plans/types.ts";
+import { getPlanVoiding } from "../plans/plan-lifecycle.ts";
+import { planMissedOutcome } from "../plans/plan-review.ts";
 import type { ChartEvent, OpportunitySource, TimeWindow } from "./types.ts";
 import { isBreakevenReviewReason } from "../workspace/planning.ts";
 import type { MissedTrade } from "../workspace/types.ts";
@@ -82,9 +82,6 @@ export function comparePlanPerformance(
     else events.push({ timestamp, realized: result, missed: 0 });
   }
 
-  const statuses = Object.fromEntries(
-    PLAN_STATUSES.map((status) => [status, 0]),
-  ) as Record<PlanStatus, number>;
   let assessedMisses = 0;
   let winningMisses = 0;
   let linkedMisses = 0;
@@ -116,29 +113,22 @@ export function comparePlanPerformance(
     return true;
   }
 
-  for (const { id, review } of plans) {
-    statuses[review.status]++;
-    if (!("outcome" in review) || !review.outcome) continue;
-    if (explicitPlans.has(id)) {
-      const at = Date.parse(review.outcome.closedAt);
+  for (const plan of plans) {
+    if (getPlanVoiding(plan)) continue;
+    const outcome = planMissedOutcome(plan.review);
+    if (!outcome) continue;
+    if (explicitPlans.has(plan.id)) {
+      const at = Date.parse(outcome.closedAt);
       if (at >= start && at < end) replacedPlanMisses++;
       continue;
     }
-    addMiss(review.outcome, id);
+    addMiss(outcome, plan.id);
   }
   for (const { outcome, planId } of opportunities) {
     if (outcome && addMiss(outcome, planId)) recordedMisses++;
   }
 
-  const worked =
-    statuses[PLAN_STATUS.WORKED] + statuses[PLAN_STATUS.WORKED_WITHOUT_ENTRY];
-  const decided = worked + statuses[PLAN_STATUS.FAILED];
   return {
-    statuses,
-    worked,
-    decided,
-    allPlanWinRate: plans.length ? worked / plans.length : null,
-    planWinRate: decided ? worked / decided : null,
     missedWinRate: assessedMisses ? winningMisses / assessedMisses : null,
     assessedMisses,
     linkedMisses,

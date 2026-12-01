@@ -18,6 +18,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.trade-ledger-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
 .trade-ledger-symbol {
   display: inline-flex;
   align-items: center;

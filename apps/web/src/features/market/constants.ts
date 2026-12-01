@@ -1,11 +1,17 @@
 import {
   CALENDAR_SOURCE,
+  MINUTE_MS,
   QUOTE_METALS,
 } from "@liquidation/domain/market/constants";
 
 export const DEFAULT_QUOTE_SYMBOLS = ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD"];
 export const CALENDAR_POLL_MS = 60_000;
 export const CALENDAR_CLOCK_MS = 15_000;
+export const FED_WATCH_POLL_MS = 10 * MINUTE_MS;
+export const FED_WATCH_TOOL_URL =
+  "https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool";
+export const FOMC_CALENDAR_URL =
+  "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm";
 export const MARKET_CALENDAR_ID = "market-calendar";
 export const MARKET_CALENDAR_HREF = "#" + MARKET_CALENDAR_ID;
 export const SHOWN_NEWS_KEY = "liquidation.news-reminders";

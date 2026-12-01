@@ -5,7 +5,7 @@ import { instrumentSymbolSchema } from "../instruments/symbol.ts";
 import { MAX_PLAN_ANALYSIS_BLOCKS } from "../plans/constants.ts";
 import { planAnalysisBlockSchema } from "../plans/plan-evidence.ts";
 import { playbookReferenceSchema } from "../playbooks/playbook.ts";
-import { TRADE_TAG_LIMITS } from "../trades/constants.ts";
+import { TRADE_SIDE, TRADE_TAG_LIMITS } from "../trades/constants.ts";
 import {
   HIGHLIGHT_TYPE,
   WORKSPACE_TEXT_LIMIT,
@@ -32,6 +32,7 @@ export const highlightInputSchema = z.object({
   details: z
     .object({
       date: z.iso.date().optional(),
+      direction: z.enum(TRADE_SIDE).optional(),
       market: z.enum(INSTRUMENT_MARKET).optional(),
       style: z.string().trim().min(1).max(TRADE_TAG_LIMITS.style).optional(),
       timeframe: z.string().trim().min(1).max(24).optional(),

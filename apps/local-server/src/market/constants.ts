@@ -6,6 +6,15 @@ export const FOREX_FACTORY_CACHE_MS = 60 * 60_000;
 export const FOREX_FACTORY_RETRY_MS = 5 * 60_000;
 export const PROVIDER_TIMEOUT_MS = 8_000;
 
+export const CME_FEDWATCH_BASE_URL =
+  "https://markets.api.cmegroup.com/fedwatch/v1";
+export const CME_TOKEN_URL = "https://auth.cmegroup.com/as/token.oauth2";
+export const CME_CLIENT_NAME = "Liquidation";
+export const CME_CLIENT_VERSION = "1.0";
+export const CME_REFRESH_OFFSET_MS = 2 * 60 * MINUTE_MS;
+export const CME_RETRY_MS = 30 * MINUTE_MS;
+export const CME_PROBABILITY_TOLERANCE = 0.001;
+
 export const BIQUOTE_API_URL = "https://biquote.io/api/";
 export const BIQUOTE_CALENDAR_URL = BIQUOTE_API_URL + "calendar";
 export const BIQUOTE_CALENDAR_CACHE_MS = 60_000;

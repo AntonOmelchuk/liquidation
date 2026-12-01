@@ -5,6 +5,7 @@ import {
 } from "@liquidation/domain/plans/plan-lifecycle";
 import type {
   PlanNarrativeLabelProps,
+  PlanScenarioValueProps,
   PlanSpanProps,
   PlanStatusChipProps,
 } from "./types.ts";
@@ -42,6 +43,24 @@ export function PlanStatusChip({ plan, compact = false }: PlanStatusChipProps) {
         </small>
       )}
     </div>
+  );
+}
+
+export function PlanScenarioValue({ scenario }: PlanScenarioValueProps) {
+  const { format } = useLocale();
+  const p = usePlanMessages();
+  if (!scenario) return <span>{p.unknownResult}</span>;
+  const label = p.scenarioResults[scenario.result];
+  return (
+    <span
+      className="plan-scenario-outcome"
+      data-result={scenario.result}
+      title={label}
+    >
+      {scenario.netR === undefined
+        ? label
+        : format.money.format(scenario.netR) + " R"}
+    </span>
   );
 }
 

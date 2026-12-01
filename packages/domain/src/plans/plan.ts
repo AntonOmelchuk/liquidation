@@ -7,14 +7,16 @@ import {
   MAX_PLAN_ANALYSIS_BLOCKS,
   PLAN_ACTION,
   PLAN_NARRATIVES,
-  PLAN_OPPORTUNITY_STATUSES,
-  PLAN_STATUS,
+  PLAN_TEXT_LIMIT,
 } from "./constants.ts";
 import {
   planAnalysisBlockSchema,
   planEventSchema,
   planNoteSchema,
 } from "./plan-evidence.ts";
+import { planReviewSchema } from "./plan-review.ts";
+
+export { missedOutcomeSchema, planReviewSchema } from "./plan-review.ts";
 
 const price = z.number().optional();
 export const planSetupSchema = z
@@ -22,14 +24,15 @@ export const planSetupSchema = z
     title: z.string().trim().min(1).max(120),
     symbol: tradeInput.shape.symbol,
     direction: tradeInput.shape.direction,
-    entryCondition: z.string().trim().min(1).max(4000),
+    entryCondition: z.string().trim().min(1).max(PLAN_TEXT_LIMIT),
     entry: price,
     stop: price,
     target: price,
     startsOn: z.iso.date().optional(),
     endsOn: z.iso.date().optional(),
     narrative: z.enum(PLAN_NARRATIVES).optional(),
-    avoid: z.string().trim().max(4000).optional(),
+    avoid: z.string().trim().max(PLAN_TEXT_LIMIT).optional(),
+    forecastCriteria: z.string().trim().max(PLAN_TEXT_LIMIT).optional(),
     playbook: playbookReferenceSchema.optional(),
     analysis: z
       .array(planAnalysisBlockSchema)
@@ -73,36 +76,6 @@ export const planSetupSchema = z
       message: "Analysis blocks must have distinct IDs.",
     },
   );
-
-export const missedOutcomeSchema = z
-  .object({
-    closedAt: z.iso.datetime(),
-    netR: z.number().gte(-Number.MAX_SAFE_INTEGER).lte(Number.MAX_SAFE_INTEGER),
-    risk: tradeInput.shape.risk.unwrap().optional(),
-  })
-  .refine(
-    ({ netR, risk }) =>
-      risk === undefined ||
-      Number.isSafeInteger(Math.round(Math.abs(netR) * Math.round(risk * 100))),
-    {
-      path: ["risk"],
-      message: "The estimated monetary result is out of range.",
-    },
-  );
-
-export const planReviewSchema = z.discriminatedUnion("status", [
-  z.object({ status: z.literal(PLAN_STATUS.WAITING) }),
-  z.object({ status: z.literal(PLAN_STATUS.IN_PROGRESS) }),
-  z.object({ status: z.literal(PLAN_STATUS.WORKED) }),
-  z.object({
-    status: z.literal(PLAN_STATUS.FAILED),
-    reason: z.string().trim().min(1).max(4000),
-  }),
-  z.object({
-    status: z.literal(PLAN_OPPORTUNITY_STATUSES),
-    outcome: missedOutcomeSchema.nullable(),
-  }),
-]);
 
 const planIdentity = {
   id: z.uuid(),
