@@ -84,3 +84,17 @@
 .plan-status-detail {
   flex-basis: 100%;
 }
+.plan-outcome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.22rem 0.45rem;
+}
+.plan-outcome .plan-status {
+  white-space: normal;
+}
+.plan-outcome .plan-status[data-forecast="wrong-direction"] {
+  color: var(--chart-caution);
+  background: color-mix(in srgb, var(--chart-caution) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--chart-caution) 36%, var(--border));
+}

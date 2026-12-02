@@ -34,11 +34,11 @@ export function JournalOverview({ today }: { today: string }) {
           onPeriodChange={setPeriod}
         />
         <ReviewPanel today={today} />
+        <FedWatchPanel />
         <CalendarPanel />
       </div>
       <div className="layout">
         <WeeklyWatchlistPanel today={today} />
-        <FedWatchPanel />
         <Panel title={m.activePlans} detail={active.length}>
           {active.length ? (
             <ul className="dashboard-plan-list">

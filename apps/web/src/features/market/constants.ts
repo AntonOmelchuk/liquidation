@@ -17,6 +17,18 @@ export const MARKET_CALENDAR_HREF = "#" + MARKET_CALENDAR_ID;
 export const SHOWN_NEWS_KEY = "liquidation.news-reminders";
 export const NEWS_TOAST_DURATION_MS = 12_000;
 export const NEWS_TOAST_LIMIT = 3;
+export const AUDIO_CONTEXT_STATE = {
+  RUNNING: "running",
+  CLOSED: "closed",
+} as const;
+export const NEWS_REMINDER_SOUND = {
+  frequencies: [660, 880],
+  startDelay: 0.02,
+  spacing: 0.14,
+  duration: 0.19,
+  attack: 0.025,
+  peakGain: 0.13,
+} as const;
 export const REACTION_POLL_MS = 30_000;
 export const RELEASE_TIMING = { PAST: "past", NEXT: "next" } as const;
 export const QUOTE_POLL_MS = 5_000;

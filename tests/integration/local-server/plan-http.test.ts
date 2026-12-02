@@ -1,5 +1,6 @@
 import { JOURNAL_ROUTES } from "@liquidation/domain/journal/constants";
 import { journalSchema } from "@liquidation/domain/journal/journal";
+import { PLAN_FORECAST } from "@liquidation/domain/plans/constants";
 import type { PlanCommand, PlanSetup } from "@liquidation/domain/plans/types";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -87,7 +88,7 @@ test("serves plan screenshots and preserves the original analysis when a plan is
       review: {
         status: "not-activated",
         activationReason: "no-trigger",
-        forecast: "refuted",
+        forecast: PLAN_FORECAST.WRONG_DIRECTION,
         execution: "followed",
       },
       setup: { ...setup, analysis: undefined },

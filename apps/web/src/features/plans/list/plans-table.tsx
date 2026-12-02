@@ -1,7 +1,6 @@
 import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
-import { PLAN_STATUS } from "@liquidation/domain/plans/constants";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
 import { PAGE_VIEW } from "../../../app/constants.ts";
 import type { PlanRowProps, PlansTableProps } from "./types.ts";
@@ -15,7 +14,7 @@ import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { usePlaybookMessages } from "../../playbooks/messages.ts";
 import {
   PlanNarrativeLabel,
-  PlanScenarioValue,
+  PlanOutcomeValue,
   PlanSpan,
   PlanStatusChip,
 } from "../details/plan-facts.tsx";
@@ -79,11 +78,7 @@ function PlanRow({ plan, actual }: PlanRowProps) {
         )}
       </td>
       <td>
-        {review.status === PLAN_STATUS.ACTIVATED ? (
-          <PlanScenarioValue scenario={review.scenario} />
-        ) : (
-          EMPTY_VALUE
-        )}
+        <PlanOutcomeValue review={review} />
       </td>
       <td
         className="plan-table-result"
@@ -142,7 +137,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
             <th scope="col">{p.status}</th>
             <th scope="col">{b.link}</th>
             <th scope="col">{p.linked}</th>
-            <th scope="col">{p.scenarioResult}</th>
+            <th scope="col">{p.planOutcome}</th>
             <th scope="col">{p.result}</th>
             <th scope="col" className="plan-table-actions">
               {p.actions}

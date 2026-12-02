@@ -2,6 +2,7 @@ import { MINUTE_MS } from "@liquidation/domain/market/constants";
 import { dueNewsReminders } from "@liquidation/domain/market/news-reminders";
 import { useEffect, useRef } from "react";
 import toast, { Toaster } from "react-hot-toast";
+import { usePreferences } from "../../app/preferences.ts";
 import { useLocale } from "../../shared/messages.ts";
 import { useMarketCalendar } from "./calendar-context.tsx";
 import {
@@ -11,6 +12,10 @@ import {
   SHOWN_NEWS_KEY,
 } from "./constants.ts";
 import { useMarketMessages } from "./messages.ts";
+import {
+  playNewsReminderSound,
+  prepareNewsReminderSound,
+} from "./news-reminder-sound.ts";
 import "./news-reminders.css";
 
 function rememberReminder(at: number, now: number, shown: Set<number>) {
@@ -38,6 +43,20 @@ export function NewsReminderToasts() {
   const { t, format } = useLocale();
   const m = useMarketMessages();
   const shown = useRef(new Set<number>());
+  const sound = usePreferences((state) => state.newsReminderSound);
+
+  useEffect(() => {
+    if (!sound) return;
+    const prepareSound = (event: Event) => {
+      if (event.isTrusted) void prepareNewsReminderSound();
+    };
+    document.addEventListener("click", prepareSound, true);
+    document.addEventListener("keydown", prepareSound, true);
+    return () => {
+      document.removeEventListener("click", prepareSound, true);
+      document.removeEventListener("keydown", prepareSound, true);
+    };
+  }, [sound]);
 
   useEffect(() => {
     if (!feed || document.hidden) return;
@@ -47,6 +66,7 @@ export function NewsReminderToasts() {
       shown.current.delete(time);
       toast.remove(SHOWN_NEWS_KEY + ":" + time);
     }
+    let notified = false;
     for (const [at, events] of dueNewsReminders(feed.events, actualNow)) {
       if (!rememberReminder(at, actualNow, shown.current)) continue;
       const remaining = at - actualNow;
@@ -98,8 +118,10 @@ export function NewsReminderToasts() {
           removeDelay: 200,
         },
       );
+      notified = true;
     }
-  }, [feed, now, format, m, t.close]);
+    if (notified && sound) playNewsReminderSound();
+  }, [feed, now, format, m, t.close, sound]);
 
   return <Toaster position="top-right" />;
 }

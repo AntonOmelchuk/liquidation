@@ -106,14 +106,15 @@ const en = {
   chooseActivationReason: "Choose a reason",
   activationReasons: {
     [PLAN_ACTIVATION_REASON.NO_TRIGGER]: "No entry trigger",
-    [PLAN_ACTIVATION_REASON.INVALIDATED]: "Invalidated before entry",
+    [PLAN_ACTIVATION_REASON.INVALIDATED]: "Did not work before entry",
     [PLAN_ACTIVATION_REASON.FILTERED]: "Entry ruled out by a filter",
     [PLAN_ACTIVATION_REASON.OTHER]: "Other",
   },
   scenarioResult: "Scenario result",
+  planOutcome: "Plan outcome",
   scenarioResults: {
     [PLAN_SCENARIO_RESULT.WIN]: "Profit (+R)",
-    [PLAN_SCENARIO_RESULT.LOSS]: "Loss (−R)",
+    [PLAN_SCENARIO_RESULT.LOSS]: "Did not work (loss)",
     [PLAN_SCENARIO_RESULT.BREAKEVEN]: "Breakeven (0R)",
   },
   scenarioHint:
@@ -127,6 +128,7 @@ const en = {
   forecastVerdicts: {
     [PLAN_FORECAST.CONFIRMED]: "Forecast confirmed",
     [PLAN_FORECAST.REFUTED]: "Forecast refuted",
+    [PLAN_FORECAST.WRONG_DIRECTION]: "Wrong direction",
   },
   executionVerdict: "Rule adherence",
   executionVerdicts: {
@@ -191,7 +193,7 @@ const en = {
     "Profitable scenarios ÷ activated plans with a known outcome, including breakeven.",
   forecastAccuracy: "Forecast accuracy",
   forecastAccuracyHint:
-    "Confirmed forecasts ÷ forecasts confirmed or refuted, including plans without an entry.",
+    "Confirmed forecasts ÷ forecasts confirmed or refuted, including plans without an entry. A wrong direction counts as a refuted forecast.",
   executionAdherence: "Rule adherence",
   executionAdherenceHint:
     "Plans with rules followed ÷ plans with an execution verdict. Missed valid entries count in the denominator.",
@@ -345,14 +347,15 @@ const uk: typeof en = {
   chooseActivationReason: "Вибери причину",
   activationReasons: {
     [PLAN_ACTIVATION_REASON.NO_TRIGGER]: "Не було тригера",
-    [PLAN_ACTIVATION_REASON.INVALIDATED]: "Інвалідація до входу",
+    [PLAN_ACTIVATION_REASON.INVALIDATED]: "Не відпрацював до входу",
     [PLAN_ACTIVATION_REASON.FILTERED]: "Вхід виключив фільтр",
     [PLAN_ACTIVATION_REASON.OTHER]: "Інша причина",
   },
   scenarioResult: "Результат сценарію",
+  planOutcome: "Підсумок плану",
   scenarioResults: {
     [PLAN_SCENARIO_RESULT.WIN]: "Прибуток (+R)",
-    [PLAN_SCENARIO_RESULT.LOSS]: "Збиток (−R)",
+    [PLAN_SCENARIO_RESULT.LOSS]: "Не відпрацював (збитковий сценарій)",
     [PLAN_SCENARIO_RESULT.BREAKEVEN]: "Беззбиток (0R)",
   },
   scenarioHint:
@@ -366,6 +369,7 @@ const uk: typeof en = {
   forecastVerdicts: {
     [PLAN_FORECAST.CONFIRMED]: "Прогноз підтвердився",
     [PLAN_FORECAST.REFUTED]: "Прогноз спростовано",
+    [PLAN_FORECAST.WRONG_DIRECTION]: "Невірний напрям",
   },
   executionVerdict: "Виконання правил",
   executionVerdicts: {
@@ -378,7 +382,7 @@ const uk: typeof en = {
     "Уточни активацію й результат сценарію, щоб цей план врахувався в нових показниках.",
   worked: "Відпрацювало",
   "worked-without-entry": "Відпрацювало без мене",
-  failed: "Не відпрацювало",
+  failed: "Не відпрацював",
   missed: "Пропустив можливість",
   reason: "Чому план не відпрацював",
   missedReview: "Перевірка пропущеної угоди",
@@ -430,7 +434,7 @@ const uk: typeof en = {
     "Прибуткові сценарії ÷ активовані плани з відомим результатом, включно з BE.",
   forecastAccuracy: "Точність прогнозів",
   forecastAccuracyHint:
-    "Підтверджені прогнози ÷ підтверджені й спростовані, зокрема у планах без входу.",
+    "Підтверджені прогнози ÷ підтверджені й спростовані, зокрема у планах без входу. Невірний напрям входить до спростованих.",
   executionAdherence: "Дотримання правил",
   executionAdherenceHint:
     "Плани, виконані за правилами, ÷ плани з оціненим виконанням. Пропущені валідні входи входять у знаменник.",

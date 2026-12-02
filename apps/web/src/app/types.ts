@@ -113,6 +113,7 @@ export type Route =
 export type Preferences = {
   quoteSymbols: string[];
   quoteMotion: boolean;
+  newsReminderSound: boolean;
   language: keyof typeof LOCALES;
   theme: (typeof THEMES)[number];
   textSize: (typeof TEXT_SIZES)[number];

@@ -48,7 +48,11 @@ export function summarizePlanReviews(plans: readonly Plan[]) {
     if (isLegacyPlanReview(review)) legacy++;
     if (!isStructuredPlanReview(review)) continue;
 
-    if (review.forecast) forecasts[review.forecast]++;
+    const forecast =
+      review.forecast === PLAN_FORECAST.WRONG_DIRECTION
+        ? PLAN_FORECAST.REFUTED
+        : review.forecast;
+    if (forecast) forecasts[forecast]++;
     if (review.execution) executions[review.execution]++;
     if (review.mistake) mistakes++;
     if (review.status === PLAN_STATUS.ACTIVATED && review.scenario)

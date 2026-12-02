@@ -14,6 +14,7 @@ export const usePreferences = create<
     (set) => ({
       quoteSymbols: DEFAULT_QUOTE_SYMBOLS,
       quoteMotion: true,
+      newsReminderSound: false,
       language: LANGUAGE.ENGLISH,
       theme: THEME.DARK,
       textSize: TEXT_SIZE.NORMAL,
