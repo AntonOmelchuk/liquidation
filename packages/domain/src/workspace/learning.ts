@@ -7,10 +7,11 @@ import {
   LECTURE_BLOCK,
   LECTURE_BLOCK_LIMIT,
   LECTURE_CAPTION_LIMIT,
+  LECTURE_CONTENT_LIMIT,
   WORKSPACE_TEXT_LIMIT,
   WORKSPACE_TITLE_LIMIT,
 } from "./constants.ts";
-import type { LectureBlock } from "./types.ts";
+import type { LectureBlock, LectureContentBlock } from "./types.ts";
 
 const text = z.string().trim().max(WORKSPACE_TEXT_LIMIT);
 const title = z.string().trim().min(1).max(WORKSPACE_TITLE_LIMIT);
@@ -33,11 +34,37 @@ export const lectureBlockSchema = z.discriminatedUnion("type", [
     caption: z.string().trim().max(LECTURE_CAPTION_LIMIT),
     screenshotIds: screenshotIdsSchema.min(1),
   }),
+  z.object({
+    id: z.uuid(),
+    type: z.literal(LECTURE_BLOCK.MARKDOWN),
+    text: z
+      .string()
+      .max(LECTURE_CONTENT_LIMIT)
+      .refine(
+        (source) => Boolean(source.trim()),
+        "Markdown must contain text.",
+      ),
+  }),
 ]);
+
+export function lectureContentLength(blocks: readonly LectureContentBlock[]) {
+  return blocks.reduce(
+    (total, block) =>
+      total +
+      (block.type === LECTURE_BLOCK.IMAGE
+        ? block.caption.length
+        : block.text.length),
+    0,
+  );
+}
 
 const lectureBlocks = z
   .array(lectureBlockSchema)
   .max(LECTURE_BLOCK_LIMIT)
+  .refine(
+    (blocks) => lectureContentLength(blocks) <= LECTURE_CONTENT_LIMIT,
+    "Lecture content is too long.",
+  )
   .refine((blocks) => {
     const ids = blocks.map(({ id }) => id);
     const screenshots = lectureScreenshotIds(blocks);

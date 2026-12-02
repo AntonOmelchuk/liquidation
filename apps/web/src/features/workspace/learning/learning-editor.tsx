@@ -2,10 +2,13 @@ import {
   LEARNING_KIND,
   LEARNING_TOPIC,
   LECTURE_BLOCK,
+  LECTURE_BLOCK_LIMIT,
+  LECTURE_CONTENT_LIMIT,
   WORKSPACE_RECORD,
   WORKSPACE_TEXT_LIMIT,
   WORKSPACE_TITLE_LIMIT,
 } from "@liquidation/domain/workspace/constants";
+import { lectureContentLength } from "@liquidation/domain/workspace/learning";
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { learningHref } from "../../../app/page.ts";
@@ -27,9 +30,14 @@ import {
 } from "../workspace-feedback.tsx";
 import { LectureBlocks } from "./lecture-blocks.tsx";
 import { learningNameKey } from "./learning-catalog.ts";
-import { lectureBlocksToSave, lectureDraft } from "./lecture-content.ts";
+import {
+  lectureBlocksToSave,
+  lectureDraft,
+  withoutEmptyLectureText,
+} from "./lecture-content.ts";
+import { LectureImport } from "./lecture-import.tsx";
 import { useLearningMessages } from "./messages.ts";
-import type { LearningEditorProps } from "./types.ts";
+import type { ImportedLectureMarkdown, LearningEditorProps } from "./types.ts";
 
 export function LearningEditor({
   entry,
@@ -43,6 +51,8 @@ export function LearningEditor({
   const { save, status, saving } = useWorkspaceSave();
   const [id] = useState(() => entry?.id ?? crypto.randomUUID());
   const [revision] = useState(entry?.revision);
+  const [title, setTitle] = useState(entry?.title ?? "");
+  const [readingMarkdown, setReadingMarkdown] = useState(false);
   const [images, setImages] = useState(() =>
     existingScreenshots(entry?.screenshotIds),
   );
@@ -54,9 +64,24 @@ export function LearningEditor({
   const lecture = kind === LEARNING_KIND.LESSON;
   const backHref = entry ? learningHref(kind, entry.id) : learningHref(kind);
   const section = lecture ? m.lectures : m.notesPage;
+  const populatedBlocks = withoutEmptyLectureText(blocks);
+  const remainingCharacters =
+    LECTURE_CONTENT_LIMIT - lectureContentLength(populatedBlocks);
+  const lectureTooLong = remainingCharacters < 0;
+
+  function importMarkdown({ title: heading, source }: ImportedLectureMarkdown) {
+    const block = {
+      id: crypto.randomUUID(),
+      type: LECTURE_BLOCK.MARKDOWN,
+      text: source,
+    };
+    setBlocks((current) => [...withoutEmptyLectureText(current), block]);
+    setTitle((current) => (current.trim() ? current : heading));
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (readingMarkdown || lectureTooLong) return;
     const data = new FormData(event.currentTarget);
     const enteredGroup = formText(data, "group");
     const group =
@@ -111,13 +136,17 @@ export function LearningEditor({
         </h1>
       </div>
       <form className="layout" onSubmit={(event) => void submit(event)}>
-        <fieldset disabled={saving} className="learning-fields">
+        <fieldset
+          disabled={saving || readingMarkdown}
+          className="learning-fields"
+        >
           <div className="panel record-field-grid">
             <label className="wide">
               {m.title}
               <input
                 name="title"
-                defaultValue={entry?.title}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
                 required
                 maxLength={WORKSPACE_TITLE_LIMIT}
                 autoFocus
@@ -183,11 +212,26 @@ export function LearningEditor({
           </div>
           {lecture ? (
             <Panel title={l.content}>
+              <LectureImport
+                remainingCharacters={remainingCharacters}
+                full={
+                  populatedBlocks.length >= LECTURE_BLOCK_LIMIT ||
+                  remainingCharacters <= 0
+                }
+                reading={readingMarkdown}
+                onReadingChange={setReadingMarkdown}
+                onImport={importMarkdown}
+              />
               <LectureBlocks
                 blocks={blocks}
                 onChange={setBlocks}
                 disabled={saving}
               />
+              {lectureTooLong && (
+                <p className="error" role="alert">
+                  {l.lectureTooLong}
+                </p>
+              )}
             </Panel>
           ) : (
             <>
@@ -223,7 +267,10 @@ export function LearningEditor({
               {t.cancel}
             </a>
           )}
-          <WorkspaceSaveButton saving={saving} />
+          <WorkspaceSaveButton
+            saving={saving}
+            disabled={readingMarkdown || lectureTooLong}
+          />
         </div>
       </form>
     </main>

@@ -22,7 +22,7 @@ export function learningNameOptions(values: readonly (string | undefined)[]) {
 function searchableContent(entry: LearningEntry, topics: LearningTopicLabels) {
   const blocks =
     entry.blocks?.map((block) =>
-      block.type === LECTURE_BLOCK.TEXT ? block.text : block.caption,
+      block.type === LECTURE_BLOCK.IMAGE ? block.caption : block.text,
     ) ?? [];
   return [
     entry.title,

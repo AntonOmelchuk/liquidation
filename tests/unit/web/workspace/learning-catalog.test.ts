@@ -49,6 +49,13 @@ const recent: LearningEntry = {
   title: "Sizing",
   author: "price action community",
   topic: LEARNING_TOPIC.RISK_MANAGEMENT,
+  blocks: [
+    {
+      id: crypto.randomUUID(),
+      type: LECTURE_BLOCK.MARKDOWN,
+      text: "## Risk scenarios\n\n- **Range expansion**",
+    },
+  ],
 };
 const untagged: LearningEntry = {
   ...older,
@@ -82,6 +89,13 @@ test("combines topic and author filters with text from lecture blocks and locali
     filterLearningEntries(
       entries,
       { ...newest, search: "ризик-менеджмент" },
+      labels,
+    ),
+  ).toEqual([recent]);
+  expect(
+    filterLearningEntries(
+      entries,
+      { ...newest, search: "range expansion" },
       labels,
     ),
   ).toEqual([recent]);

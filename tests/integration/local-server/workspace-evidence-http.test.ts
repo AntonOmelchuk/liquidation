@@ -4,7 +4,11 @@ import {
   TRASH_ACTION,
   TRASH_KIND,
 } from "@liquidation/domain/journal/trash/constants";
-import { LEARNING_TOPIC } from "@liquidation/domain/workspace/constants";
+import {
+  LEARNING_TOPIC,
+  LECTURE_BLOCK,
+  LECTURE_CONTENT_LIMIT,
+} from "@liquidation/domain/workspace/constants";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -76,6 +80,10 @@ test("persists lecture blocks and attachments while editing their topic and auth
     expect((await journal.read()).workspace.learning[0].body).toBe(data.body);
 
     const imageId = crypto.randomUUID();
+    const markdown =
+      "# Lecture\r\n\r\n| A | B |\r\n| --- | --- |\r\n| 1 | 2 |\r\n\r\n" +
+      "- **Practice** the new technique.\r\n".repeat(160) +
+      "  Keep this indent and the two spaces at the end.  \r\n";
     const body = [
       { id: crypto.randomUUID(), type: "text", text: data.body },
       {
@@ -85,6 +93,7 @@ test("persists lecture blocks and attachments while editing their topic and auth
         screenshotIds: [imageId],
       },
       { id: crypto.randomUUID(), type: "text", text: "Next paragraph" },
+      { id: crypto.randomUUID(), type: LECTURE_BLOCK.MARKDOWN, text: markdown },
     ];
     const update = {
       ...original,
@@ -141,6 +150,30 @@ test("persists lecture blocks and attachments while editing their topic and auth
         .status,
     ).toBe(422);
     expect((await post(baseUrl, note)).status).toBe(200);
+  });
+});
+
+test("rejects lectures whose Markdown blocks exceed the total content capacity", async () => {
+  await withJournal(async (baseUrl, journal) => {
+    const command = {
+      record: "learning",
+      id: crypto.randomUUID(),
+      input: {
+        kind: "lesson",
+        title: "Long document",
+        body: "",
+        blocks: [
+          {
+            id: crypto.randomUUID(),
+            type: LECTURE_BLOCK.MARKDOWN,
+            text: "x".repeat(LECTURE_CONTENT_LIMIT),
+          },
+          { id: crypto.randomUUID(), type: LECTURE_BLOCK.TEXT, text: "extra" },
+        ],
+      },
+    };
+    expect((await post(baseUrl, command)).status).toBe(422);
+    expect((await journal.read()).workspace.learning).toEqual([]);
   });
 });
 

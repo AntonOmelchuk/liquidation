@@ -10,6 +10,9 @@ import type { LearningEntry } from "@liquidation/domain/workspace/types";
 import { ScreenshotField } from "../../../shared/screenshots/screenshot-field.tsx";
 import { ScreenshotGallery } from "../../../shared/screenshots/screenshot-gallery.tsx";
 import { textDraft } from "./lecture-content.ts";
+import { LectureMarkdownEditor } from "./lecture-markdown-editor.tsx";
+import { lectureMarkdownBody } from "./lecture-markdown-source.ts";
+import { LectureMarkdown } from "./lecture-markdown.tsx";
 import { useLearningMessages } from "./messages.ts";
 import type { LectureBlocksProps, LectureDraft } from "./types.ts";
 
@@ -90,6 +93,12 @@ export function LectureBlocks({
                 replace({ ...block, text: event.target.value })
               }
             />
+          ) : block.type === LECTURE_BLOCK.MARKDOWN ? (
+            <LectureMarkdownEditor
+              source={block.text}
+              label={l.markdownSource + " · " + (index + 1)}
+              onChange={(text) => replace({ ...block, text })}
+            />
           ) : (
             <>
               <ScreenshotField
@@ -144,11 +153,19 @@ export function LectureDocument({ entry }: { entry: LearningEntry }) {
   return (
     <div className="lecture-document">
       {entry.body && <p className="record-prose">{entry.body}</p>}
-      {entry.blocks?.map((block) =>
+      {entry.blocks?.map((block, index) =>
         block.type === LECTURE_BLOCK.TEXT ? (
           <p key={block.id} className="record-prose">
             {block.text}
           </p>
+        ) : block.type === LECTURE_BLOCK.MARKDOWN ? (
+          <LectureMarkdown
+            key={block.id}
+            source={lectureMarkdownBody(
+              block.text,
+              !entry.body && index === 0 ? entry.title : undefined,
+            )}
+          />
         ) : (
           <figure key={block.id} className="lecture-image-block">
             <ScreenshotGallery ids={block.screenshotIds} />

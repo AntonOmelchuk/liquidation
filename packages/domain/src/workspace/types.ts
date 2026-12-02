@@ -19,6 +19,9 @@ export type LearningEntry = Workspace["learning"][number];
 export type LearningKind = LearningEntry["kind"];
 export type LearningTopic = NonNullable<LearningEntry["topic"]>;
 export type LectureBlock = z.infer<typeof lectureBlockSchema>;
+export type LectureContentBlock =
+  | Extract<LectureBlock, { text: string }>
+  | Pick<Extract<LectureBlock, { caption: string }>, "type" | "caption">;
 export type Highlight = Workspace["highlights"][number];
 export type HighlightDetails = NonNullable<Highlight["details"]>;
 export type DailyThought = Workspace["thoughts"][number];
