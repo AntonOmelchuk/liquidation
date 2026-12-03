@@ -327,10 +327,19 @@ table.pnl-calendar {
   display: grid;
   gap: 0.55rem;
 }
-.dashboard-plan-list li {
+.dashboard-plan-link {
+  display: block;
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--border);
   border-radius: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+}
+.dashboard-plan-link:hover {
+  border-color: var(--section-accent);
+}
+.dashboard-plan-link .record-link {
+  text-decoration: underline;
 }
 .dashboard-plan-heading {
   display: flex;

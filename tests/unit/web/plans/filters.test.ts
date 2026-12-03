@@ -1,4 +1,9 @@
 import type { Plan } from "@liquidation/domain/plans/types";
+import {
+  PLAN_EVENT,
+  PLAN_PERIOD,
+  PLAN_STATUS,
+} from "@liquidation/domain/plans/constants";
 import { expect, test } from "vitest";
 
 import {
@@ -8,6 +13,8 @@ import {
 import {
   filterPlans,
   filterPlansByStartDate,
+  planTableGroups,
+  prioritizePlansInProgress,
 } from "../../../../apps/web/src/features/plans/list/filters.ts";
 
 const plans: Plan[] = [
@@ -53,6 +60,35 @@ test("combines text and status filters and sorts without changing the stored ord
     filterPlans(plans, { query: "", status: "all", sort: "earliest" }),
   ).toEqual([plans[0], plans[1]]);
   expect(plans[0].setup.symbol).toBe("EURUSD");
+});
+
+test("orders in-progress plans first within the current group and retains the order of past plans", () => {
+  const waiting: Plan = {
+    ...plans[0],
+    review: { status: PLAN_STATUS.WAITING },
+  };
+  const inProgress: Plan = {
+    ...plans[1],
+    review: { status: PLAN_STATUS.IN_PROGRESS },
+  };
+  const voided: Plan = {
+    ...inProgress,
+    events: [
+      {
+        kind: PLAN_EVENT.VOID,
+        id: inProgress.id,
+        at: inProgress.updatedAt,
+        reason: "Context changed",
+      },
+    ],
+  };
+  const current = [waiting, inProgress] as const;
+  expect(prioritizePlansInProgress(current)).toEqual([inProgress, waiting]);
+  expect(current).toEqual([waiting, inProgress]);
+  expect(planTableGroups([waiting, plans[0], voided, inProgress])).toEqual([
+    { period: PLAN_PERIOD.CURRENT, plans: [inProgress, waiting] },
+    { period: PLAN_PERIOD.PAST, plans: [plans[0], voided] },
+  ]);
 });
 
 test("uses the inclusive plan start date or the local creation date", () => {

@@ -77,6 +77,15 @@ export function PnlCalendar({
     <Panel title={m.calendar} detail={m.calendarZone}>
       <div className="calendar-toolbar">
         <div className="calendar-controls">
+          <strong aria-live="polite">{monthLabel}</strong>
+          <button
+            type="button"
+            className="secondary"
+            disabled={isCurrentMonth}
+            onClick={() => showMonth(today.slice(0, 7))}
+          >
+            {m.thisMonth}
+          </button>
           <button
             type="button"
             className="secondary"
@@ -85,7 +94,6 @@ export function PnlCalendar({
           >
             ←
           </button>
-          <strong aria-live="polite">{monthLabel}</strong>
           <button
             type="button"
             className="secondary"
@@ -93,14 +101,6 @@ export function PnlCalendar({
             onClick={() => showMonth(shiftMonth(month, 1))}
           >
             →
-          </button>
-          <button
-            type="button"
-            className="secondary"
-            disabled={isCurrentMonth}
-            onClick={() => showMonth(today.slice(0, 7))}
-          >
-            {m.thisMonth}
           </button>
         </div>
         <div className="calendar-totals">

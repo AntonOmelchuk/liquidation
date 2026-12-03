@@ -91,12 +91,12 @@ export function TradeBreakdownFilters({
       title={s.filters}
       detail={
         <div className="statistics-filter-actions">
-          <InfoTip label={s.help} text={s.filterHint} />
           {active && (
             <button type="button" className="secondary" onClick={onReset}>
               {t.resetFilters}
             </button>
           )}
+          <InfoTip label={s.help} text={s.filterHint} />
         </div>
       }
     >

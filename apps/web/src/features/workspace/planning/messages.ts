@@ -6,6 +6,16 @@ const en = {
   watchlist: "Weekly watchlist",
   todayThoughts: "Today's thoughts",
   weekThoughts: "This week's thoughts",
+  sessionPreparation: "Affirmation and visualization",
+  affirmation: "Affirmation",
+  affirmationText:
+    "I can wait patiently for my setup and follow my plan. I’m comfortable sitting out when my conditions aren’t met. A successful session is one where I follow my rules.",
+  visualization: "Visualize the session",
+  visualizationSteps: [
+    "Picture yourself opening the plan and knowing what you’re waiting for today.",
+    "Imagine the market moving while you wait calmly. If your setup appears, picture yourself following your entry and risk rules.",
+    "Picture yourself accepting the outcome, including a session without a trade, and writing down one thing you did well.",
+  ],
   expandThought: "Show full text",
   collapseThought: "Show less",
   thisWatchlist: "This week's watchlist",
@@ -109,6 +119,16 @@ const uk: typeof en = {
   watchlist: "Watchlist на тиждень",
   todayThoughts: "Думки на сьогодні",
   weekThoughts: "Думки на тиждень",
+  sessionPreparation: "Афірмація й візуалізація",
+  affirmation: "Афірмація",
+  affirmationText:
+    "Я спокійно чекаю на свій сетап і дію за планом. Якщо мої умови не виконані, я можу залишитися поза ринком. Успішна сесія для мене — та, в якій я дотримуюся своїх правил.",
+  visualization: "Візуалізація сесії",
+  visualizationSteps: [
+    "Уяви, як відкриваєш торговий план і чітко розумієш, чого чекаєш від ринку сьогодні.",
+    "Уяви, що ціна рухається, а ти спокійно чекаєш свого сетапу. Коли він з’являється, ти дієш за правилами входу й ризику.",
+    "Уяви, як спокійно приймаєш результат, навіть якщо сесія минула без угод. Запиши одну дію, яку виконав добре.",
+  ],
   expandThought: "Показати весь текст",
   collapseThought: "Згорнути текст",
   thisWatchlist: "Watchlist поточного тижня",

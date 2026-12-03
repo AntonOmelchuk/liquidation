@@ -7,6 +7,11 @@ import type {
   WatchItem,
 } from "@liquidation/domain/workspace/types";
 import type { ScreenshotDraft } from "../../../shared/screenshots/types.ts";
+import type { ReactNode } from "react";
+import type { DAILY_THOUGHT_TABS } from "./constants.ts";
+
+export type DailyThoughtTab = (typeof DAILY_THOUGHT_TABS)[number];
+export type DailyThoughtTabsProps = { available: boolean; children: ReactNode };
 
 export type PeriodThoughtsPanelProps = {
   period: PreparationPeriod;

@@ -68,12 +68,6 @@ export function AccountDetails({ account }: AccountDetailsProps) {
           >
             {t.statistics}
           </a>
-          <IconAction
-            icon={ICON_ACTION.EDIT}
-            label={m.editAccount}
-            disabled={editing || saving}
-            onClick={() => setEditing(true)}
-          />
           <button
             type="button"
             className="secondary"
@@ -89,6 +83,12 @@ export function AccountDetails({ account }: AccountDetailsProps) {
           >
             {account.archived ? m.unarchive : m.archive}
           </button>
+          <IconAction
+            icon={ICON_ACTION.EDIT}
+            label={m.editAccount}
+            disabled={editing || saving}
+            onClick={() => setEditing(true)}
+          />
           {!hasHistory && (
             <DeleteRecord
               kind={TRASH_KIND.ACCOUNT}
