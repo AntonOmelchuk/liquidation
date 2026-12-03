@@ -171,11 +171,13 @@ export default function TrashPage() {
       </section>
       <dialog
         ref={dialog}
+        className="trash-dialog"
         onCancel={(event) => {
           if (busy) event.preventDefault();
         }}
         onClose={() => setSelected(undefined)}
         aria-labelledby="purge-title"
+        aria-describedby="purge-explanation"
       >
         <h2 id="purge-title">{m.purgeConfirm}</h2>
         {selected && (
@@ -183,7 +185,7 @@ export default function TrashPage() {
             {m[selected.kind]} · {recordName(selected)}
           </strong>
         )}
-        <p>{m.purgeExplanation}</p>
+        <p id="purge-explanation">{m.purgeExplanation}</p>
         {purgeError && (
           <p className="error" role="alert">
             {m.purgeError}

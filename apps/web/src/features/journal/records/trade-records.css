@@ -200,6 +200,34 @@ dialog.trade-details-dialog {
   min-width: 49rem;
 }
 
+.trade-ledger[data-mode="open"] .trade-ledger-row .date-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.trade-ledger[data-mode="open"] .trade-ledger-row .date-text::before {
+  content: "";
+  flex: none;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background-color: var(--chart-win);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trade-ledger[data-mode="open"] .trade-ledger-row .date-text::before {
+    animation: position-indicator-pulse 2.6s ease-out infinite;
+  }
+}
+@keyframes position-indicator-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-win) 55%, transparent);
+  }
+  72%,
+  100% {
+    box-shadow: 0 0 0 0.32rem transparent;
+  }
+}
+
 .record-editor.trade-editor {
   max-width: 100%;
 }

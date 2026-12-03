@@ -6,6 +6,26 @@
   --news-alert: #805312;
 }
 
+.news-reminder-settings {
+  display: grid;
+  gap: 0.65rem;
+  margin-block-start: 1.1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+}
+
+.news-reminder-settings h3,
+.news-reminder-settings p {
+  margin: 0;
+}
+
+.news-reminder-settings-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
 .market-news-toast {
   display: flex;
   align-items: flex-start;

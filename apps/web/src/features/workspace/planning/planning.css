@@ -5,6 +5,42 @@
   gap: 0.6rem 0.85rem;
   margin-bottom: 0.85rem;
 }
+.thought-view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.thought-view-tabs button[aria-selected="true"] {
+  border-color: var(--section-accent);
+  background: color-mix(in srgb, var(--section-accent) 13%, var(--surface));
+}
+.session-preparation {
+  display: grid;
+  gap: 0.65rem;
+}
+.session-preparation :is(h3, blockquote, ol) {
+  margin: 0;
+}
+.session-preparation blockquote {
+  padding: 0.7rem 0.85rem;
+  border-inline-start: 3px solid var(--section-accent);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--section-accent) 8%, var(--surface));
+  line-height: 1.55;
+}
+.session-preparation ol {
+  display: grid;
+  gap: 0.35rem;
+  padding-inline-start: 1.4rem;
+  line-height: 1.5;
+}
+.session-preparation li::marker {
+  color: var(--section-accent);
+  font-weight: 650;
+}
 .thought-notes dt {
   color: var(--text);
   font-weight: 650;

@@ -31,6 +31,16 @@ export function LearningDetail({ entry }: { entry: LearningEntry }) {
           </p>
         </div>
         <div className="workspace-actions">
+          {entry.link && (
+            <a
+              className="record-link"
+              href={entry.link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {m.source} ↗
+            </a>
+          )}
           <DeleteRecord
             kind={TRASH_KIND.LEARNING}
             recordKey={entry.id}
@@ -44,16 +54,6 @@ export function LearningDetail({ entry }: { entry: LearningEntry }) {
             label={m.edit}
             href={learningHref(entry.kind, entry.id, true)}
           />
-          {entry.link && (
-            <a
-              className="record-link"
-              href={entry.link}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {m.source} ↗
-            </a>
-          )}
         </div>
       </div>
       <article className="panel">

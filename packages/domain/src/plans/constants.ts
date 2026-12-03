@@ -39,6 +39,7 @@ export const PLAN_SCENARIO_RESULT = {
 export const PLAN_FORECAST = {
   CONFIRMED: "confirmed",
   REFUTED: "refuted",
+  WRONG_DIRECTION: "wrong-direction",
 } as const;
 export const PLAN_EXECUTION = {
   FOLLOWED: "followed",

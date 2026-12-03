@@ -22,6 +22,7 @@ import { WORKSPACE_SAVE } from "../constants.ts";
 import { useWorkspaceMessages } from "../messages.ts";
 import { PeriodSwitcher } from "../period-switcher.tsx";
 import { useWorkspaceSave } from "../use-workspace-save.ts";
+import { DailyThoughtTabs } from "./daily-thought-tabs.tsx";
 import { usePlanningMessages } from "./messages.ts";
 import { PeriodThoughtsEditor } from "./period-thoughts-editor.tsx";
 import { thoughtContent } from "./thought-content.ts";
@@ -108,93 +109,99 @@ export function PeriodThoughtsPanel({
           </label>
         )}
       </div>
-      {editing ? (
-        <PeriodThoughtsEditor
-          period={period}
-          start={start}
-          preparation={preparation}
-          legacy={legacy}
-          onClose={() => setEditing(false)}
-        />
-      ) : (
-        <>
-          <dl className="workspace-notes thought-notes">
-            {PREPARATION_FIELDS.map(
-              (field) =>
-                content[field] && (
-                  <div key={field}>
-                    <dt>{m[field]}</dt>
-                    <dd>
-                      <ThoughtExcerpt text={content[field]} />
-                    </dd>
-                  </div>
-                ),
+      <DailyThoughtTabs available={daily && !onDayChange}>
+        {editing ? (
+          <PeriodThoughtsEditor
+            period={period}
+            start={start}
+            preparation={preparation}
+            legacy={legacy}
+            onClose={() => setEditing(false)}
+          />
+        ) : (
+          <>
+            <dl className="workspace-notes thought-notes">
+              {PREPARATION_FIELDS.map(
+                (field) =>
+                  content[field] && (
+                    <div key={field}>
+                      <dt>{m[field]}</dt>
+                      <dd>
+                        <ThoughtExcerpt text={content[field]} />
+                      </dd>
+                    </div>
+                  ),
+              )}
+            </dl>
+            <ScreenshotGallery ids={content.screenshotIds} />
+            {preparation?.tasks.length ? (
+              <div className="thought-tasks" aria-busy={saving || undefined}>
+                <h3>{m.tasks}</h3>
+                <ul className="thought-task-list">
+                  {preparation.tasks.map(({ id, text, done }) => (
+                    <li key={id}>
+                      <CheckboxField
+                        checked={
+                          pendingTask?.id === id ? pendingTask.done : done
+                        }
+                        disabled={saving}
+                        onChange={(event) =>
+                          void toggleTask(id, event.currentTarget.checked)
+                        }
+                      >
+                        {text}
+                      </CheckboxField>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {status === WORKSPACE_SAVE.CONFLICT && (
+              <p className="error" role="alert">
+                {m.conflict}
+              </p>
             )}
-          </dl>
-          <ScreenshotGallery ids={content.screenshotIds} />
-          {preparation?.tasks.length ? (
-            <div className="thought-tasks" aria-busy={saving || undefined}>
-              <h3>{m.tasks}</h3>
-              <ul className="thought-task-list">
-                {preparation.tasks.map(({ id, text, done }) => (
-                  <li key={id}>
-                    <CheckboxField
-                      checked={pendingTask?.id === id ? pendingTask.done : done}
-                      disabled={saving}
-                      onChange={(event) =>
-                        void toggleTask(id, event.currentTarget.checked)
-                      }
-                    >
-                      {text}
-                    </CheckboxField>
-                  </li>
-                ))}
-              </ul>
+            {status === WORKSPACE_SAVE.ERROR && (
+              <p className="error" role="alert">
+                {p.taskUpdateError}
+              </p>
+            )}
+            {!entry && <p>{p.noThought}</p>}
+            <div className="workspace-actions">
+              {entry ? (
+                <IconAction
+                  icon={ICON_ACTION.EDIT}
+                  label={p.editThought}
+                  disabled={saving}
+                  onClick={() => setEditing(true)}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={saving}
+                  onClick={() => setEditing(true)}
+                >
+                  {p.writeThought}
+                </button>
+              )}
+              {entry && (
+                <DeleteRecord
+                  kind={
+                    preparation ? TRASH_KIND.PREPARATION : TRASH_KIND.THOUGHT
+                  }
+                  recordKey={trashRecordKey(entry)}
+                  revision={entry.revision}
+                  legacyThoughtRevision={
+                    preparation ? legacy?.revision : undefined
+                  }
+                  disabled={saving}
+                />
+              )}
             </div>
-          ) : null}
-          {status === WORKSPACE_SAVE.CONFLICT && (
-            <p className="error" role="alert">
-              {m.conflict}
-            </p>
-          )}
-          {status === WORKSPACE_SAVE.ERROR && (
-            <p className="error" role="alert">
-              {p.taskUpdateError}
-            </p>
-          )}
-          {!entry && <p>{p.noThought}</p>}
-          <div className="workspace-actions">
-            {entry ? (
-              <IconAction
-                icon={ICON_ACTION.EDIT}
-                label={p.editThought}
-                disabled={saving}
-                onClick={() => setEditing(true)}
-              />
-            ) : (
-              <button
-                type="button"
-                className="secondary"
-                disabled={saving}
-                onClick={() => setEditing(true)}
-              >
-                {p.writeThought}
-              </button>
-            )}
-            {entry && (
-              <DeleteRecord
-                kind={preparation ? TRASH_KIND.PREPARATION : TRASH_KIND.THOUGHT}
-                recordKey={trashRecordKey(entry)}
-                revision={entry.revision}
-                legacyThoughtRevision={
-                  preparation ? legacy?.revision : undefined
-                }
-                disabled={saving}
-              />
-            )}
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </DailyThoughtTabs>
     </Panel>
   );
 }

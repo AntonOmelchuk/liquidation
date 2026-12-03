@@ -266,12 +266,6 @@ export function TradeDetailsDialog({
             >
               {record.breakeven ? a.restoreRisk : a.moveToBe}
             </button>
-            <IconAction
-              icon={ICON_ACTION.EDIT}
-              label={t.editPosition}
-              href={positionEditHref(record.id, PAGE_VIEW.EDIT)}
-              onClick={onClose}
-            />
             <a
               className="action-link"
               href={positionEditHref(record.id, PAGE_VIEW.CLOSE)}
@@ -279,6 +273,12 @@ export function TradeDetailsDialog({
             >
               {t.closePosition}
             </a>
+            <IconAction
+              icon={ICON_ACTION.EDIT}
+              label={t.editPosition}
+              href={positionEditHref(record.id, PAGE_VIEW.EDIT)}
+              onClick={onClose}
+            />
           </>
         )}
         <DeleteRecord

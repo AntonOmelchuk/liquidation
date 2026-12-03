@@ -1,7 +1,6 @@
 import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
-import { PLAN_STATUS } from "@liquidation/domain/plans/constants";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
 import { PAGE_VIEW } from "../../../app/constants.ts";
 import type { PlanRowProps, PlansTableProps } from "./types.ts";
@@ -12,10 +11,11 @@ import { numericTone } from "../../../shared/format.ts";
 import { useLocale } from "../../../shared/messages.ts";
 import { TradeSideBadge } from "../../../shared/ui/direction-badge.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
+import { RecordRow } from "../../../shared/ui/record-row.tsx";
 import { usePlaybookMessages } from "../../playbooks/messages.ts";
 import {
   PlanNarrativeLabel,
-  PlanScenarioValue,
+  PlanOutcomeValue,
   PlanSpan,
   PlanStatusChip,
 } from "../details/plan-facts.tsx";
@@ -26,12 +26,13 @@ function PlanRow({ plan, actual }: PlanRowProps) {
   const p = usePlanMessages();
   const { format } = useLocale();
   const { id, setup, review } = plan;
+  const href = planHref(id);
   const count = (number: number) => format.integer.format(number);
   const totalR = actual?.totalR ?? null;
   return (
-    <tr className="plan-row">
+    <RecordRow className="plan-row" openRecord={href}>
       <th scope="row" className="plan-name">
-        <a href={planHref(id)}>{setup.title}</a>
+        <a href={href}>{setup.title}</a>
         <small className="plan-row-market">
           <span className="instrument-label">
             <InstrumentIcons symbol={setup.symbol} />
@@ -79,11 +80,7 @@ function PlanRow({ plan, actual }: PlanRowProps) {
         )}
       </td>
       <td>
-        {review.status === PLAN_STATUS.ACTIVATED ? (
-          <PlanScenarioValue scenario={review.scenario} />
-        ) : (
-          EMPTY_VALUE
-        )}
+        <PlanOutcomeValue review={review} />
       </td>
       <td
         className="plan-table-result"
@@ -116,7 +113,7 @@ function PlanRow({ plan, actual }: PlanRowProps) {
           />
         </div>
       </td>
-    </tr>
+    </RecordRow>
   );
 }
 
@@ -142,7 +139,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
             <th scope="col">{p.status}</th>
             <th scope="col">{b.link}</th>
             <th scope="col">{p.linked}</th>
-            <th scope="col">{p.scenarioResult}</th>
+            <th scope="col">{p.planOutcome}</th>
             <th scope="col">{p.result}</th>
             <th scope="col" className="plan-table-actions">
               {p.actions}

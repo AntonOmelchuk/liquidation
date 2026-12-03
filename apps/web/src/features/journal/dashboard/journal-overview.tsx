@@ -11,6 +11,7 @@ import { Panel } from "../../../shared/ui/layout.tsx";
 import { CalendarPanel } from "../../market/calendar-panel.tsx";
 import { FedWatchPanel } from "../../market/fed-watch-panel.tsx";
 import { PlanStatusChip } from "../../plans/details/plan-facts.tsx";
+import { prioritizePlansInProgress } from "../../plans/list/filters.ts";
 import { useWorkspaceMessages } from "../../workspace/messages.ts";
 import { PeriodThoughtsPanel } from "../../workspace/planning/period-thoughts-panel.tsx";
 import { WeeklyWatchlistPanel } from "../../workspace/planning/weekly-watchlist-panel.tsx";
@@ -23,7 +24,7 @@ export function JournalOverview({ today }: { today: string }) {
   const m = useWorkspaceMessages();
   const { start } = periodBounds(period, today);
   const plans = useJournal((state) => state.plans);
-  const active = plans.filter(isOpenPlan);
+  const active = prioritizePlansInProgress(plans.filter(isOpenPlan));
   return (
     <div className="dashboard-split">
       <div className="layout">
@@ -34,31 +35,37 @@ export function JournalOverview({ today }: { today: string }) {
           onPeriodChange={setPeriod}
         />
         <ReviewPanel today={today} />
+        <FedWatchPanel />
         <CalendarPanel />
       </div>
       <div className="layout">
         <WeeklyWatchlistPanel today={today} />
-        <FedWatchPanel />
         <Panel title={m.activePlans} detail={active.length}>
           {active.length ? (
             <ul className="dashboard-plan-list">
               {active.slice(0, 8).map((plan) => (
                 <li key={plan.id}>
-                  <div className="dashboard-plan-heading">
-                    <div className="dashboard-plan-identity">
-                      <a className="record-link" href={planHref(plan.id)}>
-                        {plan.setup.title}
-                      </a>
-                      <span className="instrument-label">
-                        <InstrumentIcons symbol={plan.setup.symbol} />
-                        {plan.setup.symbol}
-                      </span>
+                  <a
+                    className="dashboard-plan-link"
+                    href={planHref(plan.id)}
+                    aria-label={plan.setup.title}
+                  >
+                    <div className="dashboard-plan-heading">
+                      <div className="dashboard-plan-identity">
+                        <span className="record-link">{plan.setup.title}</span>
+                        <span className="instrument-label">
+                          <InstrumentIcons symbol={plan.setup.symbol} />
+                          {plan.setup.symbol}
+                        </span>
+                      </div>
+                      <PlanStatusChip plan={plan} compact />
                     </div>
-                    <PlanStatusChip plan={plan} compact />
-                  </div>
-                  {plan.setup.entryCondition && (
-                    <p className="record-prose">{plan.setup.entryCondition}</p>
-                  )}
+                    {plan.setup.entryCondition && (
+                      <p className="record-prose">
+                        {plan.setup.entryCondition}
+                      </p>
+                    )}
+                  </a>
                 </li>
               ))}
             </ul>

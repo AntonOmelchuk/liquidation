@@ -9,6 +9,10 @@ export const KEYBOARD_KEY = {
   ENTER: "Enter",
   DOWN: "ArrowDown",
   UP: "ArrowUp",
+  LEFT: "ArrowLeft",
+  RIGHT: "ArrowRight",
+  HOME: "Home",
+  END: "End",
 } as const;
 
 export const FLAG_EMOJI = /^\p{Regional_Indicator}{2}$/u;

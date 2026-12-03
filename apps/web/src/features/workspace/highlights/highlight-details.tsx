@@ -38,6 +38,11 @@ export function HighlightDetailsPage({
           {tradeInTrash && <small>{d.deleted}</small>}
         </div>
         <div className="workspace-actions">
+          {trade && !tradeInTrash && (
+            <a className="record-link" href={tradeLinksHref(trade.id)}>
+              {h.viewJournalTrade} ↗
+            </a>
+          )}
           <DeleteRecord
             kind={TRASH_KIND.HIGHLIGHT}
             recordKey={entry.id}
@@ -51,11 +56,6 @@ export function HighlightDetailsPage({
             label={m.edit}
             href={highlightHref(entry.id, true)}
           />
-          {trade && !tradeInTrash && (
-            <a className="record-link" href={tradeLinksHref(trade.id)}>
-              {h.viewJournalTrade} ↗
-            </a>
-          )}
         </div>
       </div>
       <div className="layout">

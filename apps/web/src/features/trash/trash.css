@@ -1,3 +1,17 @@
+.trash-dialog {
+  inline-size: min(40rem, calc(100% - 2rem));
+  padding: clamp(1.15rem, 4vw, 2rem);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.trash-dialog p {
+  margin: 0.8rem 0 1rem;
+  line-height: 1.5;
+}
+.trash-dialog .workspace-actions {
+  justify-content: center;
+}
 .trash-confirm {
   background: #a92d3d;
   color: #fff;

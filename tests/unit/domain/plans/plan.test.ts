@@ -1,6 +1,12 @@
 import { comparePlanPerformance } from "@liquidation/domain/analytics/plan-performance";
 import { summarizePlanReviews } from "@liquidation/domain/analytics/plan-review-summary";
 import {
+  PLAN_ACTIVATION_REASON,
+  PLAN_FORECAST,
+  PLAN_SCENARIO_RESULT,
+  PLAN_STATUS,
+} from "@liquidation/domain/plans/constants";
+import {
   planReviewSchema,
   planSetupSchema,
 } from "@liquidation/domain/plans/plan";
@@ -289,6 +295,39 @@ test("reports unknowns separately and excludes voided plans from review rates", 
     activation: { activated: 1, unclear: 1, assessed: 1, rate: 1 },
     scenario: { win: 0, unknown: 1, assessed: 0, winRate: null },
     execution: { deviated: 1, adherence: 0, mistakes: 1 },
+  });
+});
+
+test("scores a wrong direction as a refuted forecast without adding a scenario loss or realized R", () => {
+  const noEntry = {
+    status: PLAN_STATUS.NOT_ACTIVATED,
+    activationReason: PLAN_ACTIVATION_REASON.NO_TRIGGER,
+  } as const;
+  const wrongDirection = {
+    ...noEntry,
+    forecast: PLAN_FORECAST.WRONG_DIRECTION,
+  };
+  expect(planReviewSchema.parse(wrongDirection)).toEqual(wrongDirection);
+
+  const plans = [
+    plan(1, wrongDirection),
+    plan(2, noEntry),
+    plan(3, {
+      status: PLAN_STATUS.ACTIVATED,
+      scenario: { result: PLAN_SCENARIO_RESULT.LOSS, netR: -1 },
+    }),
+    plan(4, { ...noEntry, forecast: PLAN_FORECAST.CONFIRMED }),
+  ];
+  expect(summarizePlanReviews(plans)).toMatchObject({
+    activation: { activated: 1, notActivated: 3 },
+    forecast: { confirmed: 1, refuted: 1, assessed: 2, accuracy: 0.5 },
+    scenario: { loss: 1, assessed: 1, winRate: 0 },
+  });
+  expect(
+    comparePlanPerformance({ plans, positions: [], trades: [] }),
+  ).toMatchObject({
+    realized: 0,
+    cash: { realized: 0 },
   });
 });
 

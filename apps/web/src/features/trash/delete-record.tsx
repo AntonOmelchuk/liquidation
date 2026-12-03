@@ -22,6 +22,7 @@ export function DeleteRecord({
   const update = useJournal((state) => state.updateTrash);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
+  const description = heading + "-description";
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
@@ -68,14 +69,16 @@ export function DeleteRecord({
       {open && (
         <dialog
           ref={dialog}
+          className="trash-dialog"
           aria-labelledby={heading}
+          aria-describedby={description}
           onClose={() => setOpen(false)}
           onCancel={(event) => {
             if (saving) event.preventDefault();
           }}
         >
           <h2 id={heading}>{m.confirm}</h2>
-          <p>
+          <p id={description}>
             {m[kind]} · {m.explanation}
           </p>
           {error && (

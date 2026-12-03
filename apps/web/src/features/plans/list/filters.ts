@@ -1,5 +1,6 @@
 import {
   PLAN_PERIOD,
+  PLAN_STATUS,
   PLAN_STATUSES,
 } from "@liquidation/domain/plans/constants";
 import type { Plan } from "@liquidation/domain/plans/types";
@@ -51,7 +52,24 @@ export function planTableGroups(plans: readonly Plan[]) {
   return ([PLAN_PERIOD.CURRENT, PLAN_PERIOD.PAST] as const).flatMap(
     (period) => {
       const rows = grouped.get(period);
-      return rows?.length ? [{ period, plans: rows }] : [];
+      if (!rows?.length) return [];
+      return [
+        {
+          period,
+          plans:
+            period === PLAN_PERIOD.CURRENT
+              ? prioritizePlansInProgress(rows)
+              : rows,
+        },
+      ];
     },
+  );
+}
+
+export function prioritizePlansInProgress(plans: readonly Plan[]) {
+  return plans.toSorted(
+    (left, right) =>
+      Number(right.review.status === PLAN_STATUS.IN_PROGRESS) -
+      Number(left.review.status === PLAN_STATUS.IN_PROGRESS),
   );
 }

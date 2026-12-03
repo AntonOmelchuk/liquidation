@@ -9,6 +9,7 @@ import { BackupSettings } from "../features/backup/backup-settings.tsx";
 import { DailyQuote } from "../features/inspiration/daily-quote.tsx";
 import { QuoteSettings } from "../features/market/quote-settings.tsx";
 import { useNewsReactionMessages } from "../features/market/history/messages.ts";
+import { NewsReminderSettings } from "../features/market/news-reminder-settings.tsx";
 import {
   LANGUAGE,
   TEXT_SIZE,
@@ -164,6 +165,7 @@ export function Header({ page }: HeaderProps) {
           </SelectField>
         </div>
         <QuoteSettings />
+        <NewsReminderSettings />
         <BackupSettings />
       </dialog>
     </header>
