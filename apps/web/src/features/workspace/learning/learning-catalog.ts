@@ -1,6 +1,10 @@
-import { LECTURE_BLOCK } from "@liquidation/domain/workspace/constants";
+import {
+  LECTURE_BLOCK,
+  WORKSPACE_TEXT_LIMIT,
+} from "@liquidation/domain/workspace/constants";
 import type { LearningEntry } from "@liquidation/domain/workspace/types";
 import { LEARNING_DATE_ORDER } from "./constants.ts";
+import { lectureMarkdownBody } from "./lecture-markdown-source.ts";
 import type { LearningListFilters, LearningTopicLabels } from "./types.ts";
 
 export function learningNameKey(name?: string) {
@@ -17,6 +21,18 @@ export function learningNameOptions(values: readonly (string | undefined)[]) {
   return [...names]
     .map(([key, label]) => ({ key, label }))
     .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+export function noteExcerpt(entry: LearningEntry) {
+  if (entry.body) return entry.body;
+  const block = entry.blocks?.find(
+    (block) => block.type === LECTURE_BLOCK.MARKDOWN,
+  );
+  return block
+    ? lectureMarkdownBody(block.text, entry.title)
+        .trimStart()
+        .slice(0, WORKSPACE_TEXT_LIMIT)
+    : "";
 }
 
 function searchableContent(entry: LearningEntry, topics: LearningTopicLabels) {

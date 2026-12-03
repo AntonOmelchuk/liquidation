@@ -22,6 +22,7 @@ import {
   filterLearningEntries,
   learningNameKey,
   learningNameOptions,
+  noteExcerpt,
 } from "./learning-catalog.ts";
 import { LearningDetail } from "./learning-detail.tsx";
 import { LearningEditor } from "./learning-editor.tsx";
@@ -186,30 +187,33 @@ function LearningList({
         </div>
       ) : (
         <div className="record-card-grid note-card-grid">
-          {visible.map((entry) => (
-            <article key={entry.id} className="panel learning-entry">
-              <div className="panel-heading">
-                <h2>
-                  <a
-                    className="record-link"
-                    href={learningHref(kind, entry.id)}
-                    title={entry.title}
-                  >
-                    {entry.title}
-                  </a>
-                </h2>
-                <DateText
-                  value={entry.updatedAt}
-                  className="note-card-date"
-                  withTime
-                />
-              </div>
-              <LearningTags entry={entry} />
-              {entry.body && (
-                <p className="record-prose note-excerpt">{entry.body}</p>
-              )}
-            </article>
-          ))}
+          {visible.map((entry) => {
+            const excerpt = noteExcerpt(entry);
+            return (
+              <article key={entry.id} className="panel learning-entry">
+                <div className="panel-heading">
+                  <h2>
+                    <a
+                      className="record-link"
+                      href={learningHref(kind, entry.id)}
+                      title={entry.title}
+                    >
+                      {entry.title}
+                    </a>
+                  </h2>
+                  <DateText
+                    value={entry.updatedAt}
+                    className="note-card-date"
+                    withTime
+                  />
+                </div>
+                <LearningTags entry={entry} />
+                {excerpt && (
+                  <p className="record-prose note-excerpt">{excerpt}</p>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </main>

@@ -91,10 +91,14 @@ export const learningSchema = z
     completed: z.boolean().default(false),
   })
   .refine(
-    ({ kind, group, blocks }) =>
+    ({ kind, group }) => kind === LEARNING_KIND.LESSON || group === undefined,
+    "Only lectures have groups.",
+  )
+  .refine(
+    ({ kind, blocks }) =>
       kind === LEARNING_KIND.LESSON ||
-      (group === undefined && blocks === undefined),
-    "Only lectures have groups and content blocks.",
+      !blocks?.some((block) => block.type !== LECTURE_BLOCK.MARKDOWN),
+    "Note content blocks must be Markdown.",
   )
   .refine(
     ({ kind, screenshotIds }) =>

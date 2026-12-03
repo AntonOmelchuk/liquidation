@@ -3,12 +3,12 @@ export const LEARNING_DATE_ORDER = {
   OLDEST: "oldest",
 } as const;
 
-export const LECTURE_IMPORT_ERROR = {
+export const MARKDOWN_IMPORT_ERROR = {
   FILE_TYPE: "fileType",
   READ: "read",
   EMPTY: "empty",
   TOO_LONG: "tooLong",
 } as const;
 
-export const LECTURE_MARKDOWN_FILE = /\.(?:md|markdown)$/iu;
-export const LECTURE_MARKDOWN_ACCEPT = ".md,.markdown";
+export const MARKDOWN_FILE = /\.(?:md|markdown)$/iu;
+export const MARKDOWN_ACCEPT = ".md,.markdown";

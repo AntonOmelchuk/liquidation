@@ -1,6 +1,6 @@
 import { WORKSPACE_TITLE_LIMIT } from "@liquidation/domain/workspace/constants";
-import { LECTURE_MARKDOWN_FILE } from "./constants.ts";
-import type { ImportedLectureMarkdown } from "./types.ts";
+import { MARKDOWN_FILE } from "./constants.ts";
+import type { ImportedMarkdown } from "./types.ts";
 
 const LEADING_H1 = /^(?:[ \t]*\r?\n)* {0,3}#[ \t]+([^\r\n]*)(?:\r?\n|$)/u;
 const CLOSING_HEADING_MARKERS = /[ \t]#+$/u;
@@ -17,11 +17,11 @@ function leadingHeading(source: string) {
 export function parseLectureMarkdown(
   markdown: string,
   filename?: string,
-): ImportedLectureMarkdown {
+): ImportedMarkdown {
   const source = markdown.replace(/^\uFEFF/u, "");
   const title =
     leadingHeading(source)?.title ||
-    filename?.replace(LECTURE_MARKDOWN_FILE, "").trim() ||
+    filename?.replace(MARKDOWN_FILE, "").trim() ||
     "";
   return { title: title.slice(0, WORKSPACE_TITLE_LIMIT).trimEnd(), source };
 }

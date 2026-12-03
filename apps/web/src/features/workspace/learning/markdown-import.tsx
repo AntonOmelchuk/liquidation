@@ -1,36 +1,37 @@
 import { useId, useState } from "react";
 import { useLocale } from "../../../shared/messages.ts";
 import {
-  LECTURE_IMPORT_ERROR,
-  LECTURE_MARKDOWN_ACCEPT,
-  LECTURE_MARKDOWN_FILE,
+  MARKDOWN_ACCEPT,
+  MARKDOWN_FILE,
+  MARKDOWN_IMPORT_ERROR,
 } from "./constants.ts";
 import { parseLectureMarkdown } from "./lecture-markdown-source.ts";
 import { useLearningMessages } from "./messages.ts";
-import type { LectureImportError, LectureImportProps } from "./types.ts";
+import type { MarkdownImportError, MarkdownImportProps } from "./types.ts";
 
-export function LectureImport({
+export function MarkdownImport({
+  addLabel,
   remainingCharacters,
   full,
   reading,
   onReadingChange,
   onImport,
-}: LectureImportProps) {
+}: MarkdownImportProps) {
   const { t } = useLocale();
   const l = useLearningMessages();
   const pasteId = useId();
   const [pasting, setPasting] = useState(false);
   const [markdown, setMarkdown] = useState("");
-  const [error, setError] = useState<LectureImportError>();
+  const [error, setError] = useState<MarkdownImportError>();
 
   function add(source: string, filename?: string) {
     const imported = parseLectureMarkdown(source, filename);
     if (imported.source.length > remainingCharacters) {
-      setError(LECTURE_IMPORT_ERROR.TOO_LONG);
+      setError(MARKDOWN_IMPORT_ERROR.TOO_LONG);
       return false;
     }
     if (!imported.source.trim()) {
-      setError(LECTURE_IMPORT_ERROR.EMPTY);
+      setError(MARKDOWN_IMPORT_ERROR.EMPTY);
       return false;
     }
     onImport(imported);
@@ -39,13 +40,13 @@ export function LectureImport({
   }
 
   async function upload(file: File) {
-    if (!LECTURE_MARKDOWN_FILE.test(file.name)) {
-      setError(LECTURE_IMPORT_ERROR.FILE_TYPE);
+    if (!MARKDOWN_FILE.test(file.name)) {
+      setError(MARKDOWN_IMPORT_ERROR.FILE_TYPE);
       return;
     }
     // UTF-8 uses at most three bytes per UTF-16 code unit, plus an optional BOM.
     if (file.size > remainingCharacters * 3 + 3) {
-      setError(LECTURE_IMPORT_ERROR.TOO_LONG);
+      setError(MARKDOWN_IMPORT_ERROR.TOO_LONG);
       return;
     }
 
@@ -56,7 +57,7 @@ export function LectureImport({
       );
       add(source, file.name);
     } catch {
-      setError(LECTURE_IMPORT_ERROR.READ);
+      setError(MARKDOWN_IMPORT_ERROR.READ);
     } finally {
       onReadingChange(false);
     }
@@ -70,7 +71,7 @@ export function LectureImport({
           <input
             type="file"
             className="visually-hidden"
-            accept={LECTURE_MARKDOWN_ACCEPT}
+            accept={MARKDOWN_ACCEPT}
             disabled={full || reading}
             onChange={(event) => {
               const file = event.currentTarget.files?.[0];
@@ -115,7 +116,7 @@ export function LectureImport({
                 }
               }}
             >
-              {l.addMarkdown}
+              {addLabel}
             </button>
             <button
               className="secondary"
