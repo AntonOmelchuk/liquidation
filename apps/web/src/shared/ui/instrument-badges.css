@@ -1,0 +1,207 @@
+.instrument-icons > .instrument-badge {
+  --badge-highlight: color-mix(in srgb, var(--badge-accent) 76%, white);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--badge-accent) 33%, #1d2531),
+    color-mix(in srgb, var(--badge-accent) 13%, #151a24)
+  );
+  border-color: color-mix(in srgb, var(--badge-accent) 53%, #303742);
+  color: var(--badge-highlight);
+  font-size: calc(var(--instrument-icon-size) * var(--badge-glyph-scale, 0.35));
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.instrument-badge[data-instrument-badge="gold"] {
+  --badge-accent: #f1b950;
+}
+.instrument-badge[data-instrument-badge="silver"] {
+  --badge-accent: #b1c1d4;
+}
+.instrument-badge[data-instrument-badge="platinum"] {
+  --badge-accent: #72d5e7;
+}
+.instrument-badge[data-instrument-badge="palladium"] {
+  --badge-accent: #c3a4ed;
+}
+.instrument-badge[data-instrument-badge="nasdaq"] {
+  --badge-accent: #78aaff;
+}
+.instrument-badge[data-instrument-badge="sp500"] {
+  --badge-accent: #ff7eab;
+}
+.instrument-badge[data-instrument-badge="dow"] {
+  --badge-accent: #ba9bff;
+}
+.instrument-badge[data-instrument-badge="dxy"] {
+  --badge-accent: #91d6a4;
+  --badge-glyph-scale: 0.55;
+}
+.instrument-badge[data-instrument-badge="dax"] {
+  --badge-accent: #ffc87d;
+}
+.instrument-badge[data-instrument-badge="ftse"] {
+  --badge-accent: #63d2b1;
+}
+.instrument-badge[data-instrument-badge="nikkei"] {
+  --badge-accent: #fc8587;
+}
+.instrument-badge[data-instrument-badge="euro-stoxx"] {
+  --badge-accent: #9fbcf1;
+}
+.instrument-badge[data-instrument-badge="wti"] {
+  --badge-accent: #ffa16f;
+}
+.instrument-badge[data-instrument-badge="brent"] {
+  --badge-accent: #5dd2ca;
+}
+.instrument-badge[data-instrument-badge="bitcoin"] {
+  --badge-accent: #ffb260;
+  --badge-glyph-scale: 0.55;
+}
+.instrument-badge[data-instrument-badge="ethereum"] {
+  --badge-accent: #b0a0ff;
+}
+.instrument-badge[data-instrument-badge="solana"] {
+  --badge-accent: #83decd;
+}
+.instrument-badge[data-instrument-badge="apple"] {
+  --badge-accent: #d1deed;
+}
+.instrument-badge[data-instrument-badge="microsoft"] {
+  --badge-accent: #78c6ff;
+}
+.instrument-badge[data-instrument-badge="nvidia"] {
+  --badge-accent: #a0df70;
+  --badge-glyph-scale: 0.29;
+}
+.instrument-badge[data-instrument-badge="tesla"] {
+  --badge-accent: #ff8a80;
+}
+
+.instrument-badge::before,
+.instrument-badge::after {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.instrument-badge:not([data-shape="text"])::before {
+  content: "";
+  background: currentColor;
+}
+
+.instrument-badge[data-shape="ingots"]::before,
+.instrument-badge[data-shape="ingots"]::after {
+  content: "";
+  width: 45%;
+  height: 24%;
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    160deg,
+    currentColor 55%,
+    var(--badge-accent) 56%
+  );
+}
+.instrument-badge[data-shape="ingots"]::before {
+  transform: translate(-18%, -53%);
+}
+.instrument-badge[data-shape="ingots"]::after {
+  transform: translate(18%, 53%);
+}
+.instrument-badge[data-shape="drop"]::before {
+  width: 37%;
+  height: 37%;
+  border-radius: 64% 8% 64% 64%;
+  transform: translateY(9%) rotate(-45deg);
+}
+.instrument-badge[data-shape="drop"]::after {
+  content: "";
+  width: 12%;
+  height: 16%;
+  border-inline-start: 1px solid var(--badge-accent);
+  border-radius: 50%;
+  transform: translate(-35%, 43%) rotate(-24deg);
+}
+.instrument-badge[data-shape="diamond"]::before {
+  width: 43%;
+  height: 45%;
+  clip-path: polygon(50% 0, 100% 74%, 50% 100%, 0 74%);
+  background: linear-gradient(90deg, currentColor 50%, var(--badge-accent) 50%);
+  transform: translateY(-24%);
+}
+.instrument-badge[data-shape="diamond"]::after {
+  content: "";
+  width: 43%;
+  height: 25%;
+  clip-path: polygon(0 0, 50% 37%, 100% 0, 50% 100%);
+  background: var(--badge-accent);
+  transform: translateY(78%);
+}
+.instrument-badge[data-shape="bands"]::before {
+  width: 49%;
+  height: 37%;
+  background: linear-gradient(135deg, #c9aeff, var(--badge-accent) 74%);
+  mask-image: repeating-linear-gradient(
+    to bottom,
+    black 0 22%,
+    transparent 22% 39%
+  );
+  transform: skewX(-16deg);
+}
+.instrument-badge[data-shape="apple"]::before {
+  width: 34%;
+  height: 42%;
+  border-radius: 45% 50% 47% 48%;
+  box-shadow: 0.24em 0 currentColor;
+  transform: translate(-16%, 12%) rotate(-8deg);
+}
+.instrument-badge[data-shape="apple"]::after {
+  content: "";
+  width: 17%;
+  height: 12%;
+  border-radius: 95% 0;
+  background: var(--badge-accent);
+  transform: translate(42%, -167%) rotate(-15deg);
+}
+.instrument-badge[data-shape="tiles"]::before {
+  width: 49%;
+  height: 49%;
+  background:
+    linear-gradient(currentColor 0 0) top left,
+    linear-gradient(var(--badge-accent) 0 0) top right,
+    linear-gradient(var(--badge-accent) 0 0) bottom left,
+    linear-gradient(currentColor 0 0) bottom right;
+  background-size: 43% 43%;
+  background-repeat: no-repeat;
+}
+.instrument-badge[data-shape="chip"]::before {
+  width: 51%;
+  height: 51%;
+  border: 1px solid var(--badge-accent);
+  border-radius: 19%;
+  background: transparent;
+}
+.instrument-badge[data-shape="chip"]::after {
+  content: "";
+  width: 68%;
+  height: 34%;
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        var(--badge-accent) 0 12%,
+        transparent 12% 44%
+      )
+      left / 12% 100% no-repeat,
+    repeating-linear-gradient(
+        to bottom,
+        var(--badge-accent) 0 12%,
+        transparent 12% 44%
+      )
+      right / 12% 100% no-repeat;
+}
+.instrument-badge[data-shape="bolt"]::before {
+  width: 47%;
+  height: 59%;
+  clip-path: polygon(54% 0, 94% 0, 68% 38%, 96% 38%, 26% 100%, 40% 55%, 5% 55%);
+}

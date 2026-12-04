@@ -177,7 +177,7 @@ test("rejects lectures whose Markdown blocks exceed the total content capacity",
   });
 });
 
-test("uploads note images and preserves them through edits and Trash", async () => {
+test("imports Markdown into a saved note and keeps its text and images through Trash", async () => {
   await withJournal(async (baseUrl, journal) => {
     const id = crypto.randomUUID();
     const image = crypto.randomUUID();
@@ -194,12 +194,19 @@ test("uploads note images and preserves them through edits and Trash", async () 
     expect((await post(baseUrl, command)).status).toBe(422);
     expect((await post(baseUrl, command, image)).status).toBe(200);
 
+    const blocks = [
+      {
+        id: crypto.randomUUID(),
+        type: LECTURE_BLOCK.MARKDOWN,
+        text: "# Both sessions\r\n\r\n- **Check** the chart.  \r\n  Keep the indent.\r\n",
+      },
+    ];
     const amended = await post(baseUrl, {
       ...command,
       revision: 1,
       input: {
         ...command.input,
-        body: "Compare both sessions",
+        blocks,
         topic: LEARNING_TOPIC.BACKTESTING,
         author: "Study desk",
       },
@@ -225,6 +232,8 @@ test("uploads note images and preserves them through edits and Trash", async () 
     });
     const note = restored.workspace.learning[0];
     expect(note).toMatchObject({
+      body: command.input.body,
+      blocks,
       completed: false,
       topic: LEARNING_TOPIC.BACKTESTING,
       author: "Study desk",

@@ -28,16 +28,16 @@ import {
   WorkspaceFeedback,
   WorkspaceSaveButton,
 } from "../workspace-feedback.tsx";
-import { LectureBlocks } from "./lecture-blocks.tsx";
+import { LearningBlocks } from "./learning-blocks.tsx";
 import { learningNameKey } from "./learning-catalog.ts";
 import {
-  lectureBlocksToSave,
-  lectureDraft,
-  withoutEmptyLectureText,
-} from "./lecture-content.ts";
-import { LectureImport } from "./lecture-import.tsx";
+  learningBlocksDraft,
+  learningBlocksToSave,
+  withoutEmptyTextBlocks,
+} from "./learning-draft.ts";
+import { MarkdownImport } from "./markdown-import.tsx";
 import { useLearningMessages } from "./messages.ts";
-import type { ImportedLectureMarkdown, LearningEditorProps } from "./types.ts";
+import type { ImportedMarkdown, LearningEditorProps } from "./types.ts";
 
 export function LearningEditor({
   entry,
@@ -56,32 +56,30 @@ export function LearningEditor({
   const [images, setImages] = useState(() =>
     existingScreenshots(entry?.screenshotIds),
   );
-  const [blocks, setBlocks] = useState(() =>
-    kind === LEARNING_KIND.LESSON ? lectureDraft(entry) : [],
-  );
+  const [blocks, setBlocks] = useState(() => learningBlocksDraft(kind, entry));
   const groupList = useId();
   const authorList = useId();
   const lecture = kind === LEARNING_KIND.LESSON;
   const backHref = entry ? learningHref(kind, entry.id) : learningHref(kind);
   const section = lecture ? m.lectures : m.notesPage;
-  const populatedBlocks = withoutEmptyLectureText(blocks);
+  const populatedBlocks = withoutEmptyTextBlocks(blocks);
   const remainingCharacters =
     LECTURE_CONTENT_LIMIT - lectureContentLength(populatedBlocks);
-  const lectureTooLong = remainingCharacters < 0;
+  const contentTooLong = remainingCharacters < 0;
 
-  function importMarkdown({ title: heading, source }: ImportedLectureMarkdown) {
+  function importMarkdown({ title: heading, source }: ImportedMarkdown) {
     const block = {
       id: crypto.randomUUID(),
       type: LECTURE_BLOCK.MARKDOWN,
       text: source,
     };
-    setBlocks((current) => [...withoutEmptyLectureText(current), block]);
+    setBlocks((current) => [...withoutEmptyTextBlocks(current), block]);
     setTitle((current) => (current.trim() ? current : heading));
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readingMarkdown || lectureTooLong) return;
+    if (readingMarkdown || contentTooLong) return;
     const data = new FormData(event.currentTarget);
     const enteredGroup = formText(data, "group");
     const group =
@@ -91,6 +89,7 @@ export function LearningEditor({
     const author =
       authors.find(({ key }) => key === learningNameKey(enteredAuthor))
         ?.label ?? enteredAuthor;
+    const content = learningBlocksToSave(blocks);
     const input = {
       title: formText(data, "title"),
       kind,
@@ -98,7 +97,7 @@ export function LearningEditor({
       group: lecture ? group || undefined : undefined,
       topic: formText(data, "topic") || undefined,
       author: author || undefined,
-      blocks: lecture ? lectureBlocksToSave(blocks) : undefined,
+      blocks: lecture || content.length > 0 ? content : undefined,
       screenshotIds: lecture ? undefined : images.map(({ id }) => id),
       link: formText(data, "link") || undefined,
       completed: lecture ? data.has("completed") : entry?.completed,
@@ -210,50 +209,51 @@ export function LearningEditor({
               </CheckboxField>
             )}
           </div>
-          {lecture ? (
-            <Panel title={l.content}>
-              <LectureImport
-                remainingCharacters={remainingCharacters}
-                full={
-                  populatedBlocks.length >= LECTURE_BLOCK_LIMIT ||
-                  remainingCharacters <= 0
-                }
-                reading={readingMarkdown}
-                onReadingChange={setReadingMarkdown}
-                onImport={importMarkdown}
-              />
-              <LectureBlocks
+          <Panel title={lecture ? l.content : l.noteContent}>
+            <MarkdownImport
+              addLabel={lecture ? l.addMarkdown : l.addNoteMarkdown}
+              remainingCharacters={remainingCharacters}
+              full={
+                populatedBlocks.length >= LECTURE_BLOCK_LIMIT ||
+                remainingCharacters <= 0
+              }
+              reading={readingMarkdown}
+              onReadingChange={setReadingMarkdown}
+              onImport={importMarkdown}
+            />
+            {!lecture && (
+              <label className="learning-note-body">
+                {l.text}
+                <textarea
+                  name="body"
+                  defaultValue={entry?.body}
+                  rows={12}
+                  maxLength={WORKSPACE_TEXT_LIMIT}
+                />
+              </label>
+            )}
+            {(lecture || blocks.length > 0) && (
+              <LearningBlocks
+                kind={kind}
                 blocks={blocks}
                 onChange={setBlocks}
                 disabled={saving}
               />
-              {lectureTooLong && (
-                <p className="error" role="alert">
-                  {l.lectureTooLong}
-                </p>
-              )}
+            )}
+            {contentTooLong && (
+              <p className="error" role="alert">
+                {l.contentTooLong}
+              </p>
+            )}
+          </Panel>
+          {!lecture && (
+            <Panel title={l.image}>
+              <ScreenshotField
+                value={images}
+                onChange={setImages}
+                disabled={saving}
+              />
             </Panel>
-          ) : (
-            <>
-              <div className="panel">
-                <label>
-                  {t.notes}
-                  <textarea
-                    name="body"
-                    defaultValue={entry?.body}
-                    rows={12}
-                    maxLength={WORKSPACE_TEXT_LIMIT}
-                  />
-                </label>
-              </div>
-              <Panel title={l.image}>
-                <ScreenshotField
-                  value={images}
-                  onChange={setImages}
-                  disabled={saving}
-                />
-              </Panel>
-            </>
           )}
         </fieldset>
         <WorkspaceFeedback status={status} />
@@ -269,7 +269,7 @@ export function LearningEditor({
           )}
           <WorkspaceSaveButton
             saving={saving}
-            disabled={readingMarkdown || lectureTooLong}
+            disabled={readingMarkdown || contentTooLong}
           />
         </div>
       </form>

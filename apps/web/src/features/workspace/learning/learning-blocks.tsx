@@ -1,6 +1,7 @@
 import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import {
+  LEARNING_KIND,
   LECTURE_BLOCK,
   LECTURE_BLOCK_LIMIT,
   LECTURE_CAPTION_LIMIT,
@@ -9,21 +10,22 @@ import {
 import type { LearningEntry } from "@liquidation/domain/workspace/types";
 import { ScreenshotField } from "../../../shared/screenshots/screenshot-field.tsx";
 import { ScreenshotGallery } from "../../../shared/screenshots/screenshot-gallery.tsx";
-import { textDraft } from "./lecture-content.ts";
+import { textDraft } from "./learning-draft.ts";
 import { LectureMarkdownEditor } from "./lecture-markdown-editor.tsx";
 import { lectureMarkdownBody } from "./lecture-markdown-source.ts";
 import { LectureMarkdown } from "./lecture-markdown.tsx";
 import { useLearningMessages } from "./messages.ts";
-import type { LectureBlocksProps, LectureDraft } from "./types.ts";
+import type { LearningBlockDraft, LearningBlocksProps } from "./types.ts";
 
-export function LectureBlocks({
+export function LearningBlocks({
+  kind,
   blocks,
   onChange,
   disabled,
-}: LectureBlocksProps) {
+}: LearningBlocksProps) {
   const l = useLearningMessages();
 
-  function replace(block: LectureDraft) {
+  function replace(block: LearningBlockDraft) {
     onChange((current) =>
       current.map((item) => (item.id === block.id ? block : item)),
     );
@@ -41,7 +43,7 @@ export function LectureBlocks({
     });
   }
 
-  function add(block: LectureDraft) {
+  function add(block: LearningBlockDraft) {
     onChange((current) =>
       current.length < LECTURE_BLOCK_LIMIT ? [...current, block] : current,
     );
@@ -120,36 +122,38 @@ export function LectureBlocks({
           )}
         </section>
       ))}
-      <div className="workspace-actions">
-        <button
-          className="secondary"
-          type="button"
-          disabled={blocks.length >= LECTURE_BLOCK_LIMIT}
-          onClick={() => add(textDraft())}
-        >
-          ＋ {l.addText}
-        </button>
-        <button
-          className="secondary"
-          type="button"
-          disabled={blocks.length >= LECTURE_BLOCK_LIMIT}
-          onClick={() =>
-            add({
-              id: crypto.randomUUID(),
-              type: LECTURE_BLOCK.IMAGE,
-              images: [],
-              caption: "",
-            })
-          }
-        >
-          ＋ {l.addImage}
-        </button>
-      </div>
+      {kind === LEARNING_KIND.LESSON && (
+        <div className="workspace-actions">
+          <button
+            className="secondary"
+            type="button"
+            disabled={blocks.length >= LECTURE_BLOCK_LIMIT}
+            onClick={() => add(textDraft())}
+          >
+            ＋ {l.addText}
+          </button>
+          <button
+            className="secondary"
+            type="button"
+            disabled={blocks.length >= LECTURE_BLOCK_LIMIT}
+            onClick={() =>
+              add({
+                id: crypto.randomUUID(),
+                type: LECTURE_BLOCK.IMAGE,
+                images: [],
+                caption: "",
+              })
+            }
+          >
+            ＋ {l.addImage}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
-export function LectureDocument({ entry }: { entry: LearningEntry }) {
+export function LearningDocument({ entry }: { entry: LearningEntry }) {
   return (
     <div className="lecture-document">
       {entry.body && <p className="record-prose">{entry.body}</p>}
@@ -173,6 +177,7 @@ export function LectureDocument({ entry }: { entry: LearningEntry }) {
           </figure>
         ),
       )}
+      <ScreenshotGallery ids={entry.screenshotIds} />
     </div>
   );
 }

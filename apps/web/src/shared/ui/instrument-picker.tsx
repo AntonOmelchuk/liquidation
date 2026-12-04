@@ -5,20 +5,36 @@ import {
 import type { KeyboardEvent } from "react";
 import { useId, useState } from "react";
 import { useLocale } from "../messages.ts";
-import { FLAG_EMOJI, KEYBOARD_KEY } from "./constants.ts";
+import {
+  FLAG_EMOJI,
+  INSTRUMENT_BADGE_VISUALS,
+  KEYBOARD_KEY,
+} from "./constants.ts";
 import type { InstrumentIconsProps, InstrumentPickerProps } from "./types.ts";
+import "./instrument-badges.css";
 
 export function InstrumentIcons({ symbol }: InstrumentIconsProps) {
   return (
     <span className="instrument-icons" aria-hidden="true">
-      {instrumentIcons(symbol).map((icon, index) => (
-        <span
-          key={index}
-          className={FLAG_EMOJI.test(icon) ? "instrument-flag" : undefined}
-        >
-          {icon}
-        </span>
-      ))}
+      {instrumentIcons(symbol).map((icon, index) => {
+        const visual = INSTRUMENT_BADGE_VISUALS.get(icon);
+        return (
+          <span
+            key={index}
+            className={
+              visual
+                ? "instrument-badge"
+                : FLAG_EMOJI.test(icon)
+                  ? "instrument-flag"
+                  : undefined
+            }
+            data-instrument-badge={visual && icon}
+            data-shape={visual?.[0]}
+          >
+            {visual ? visual[1] : icon}
+          </span>
+        );
+      })}
     </span>
   );
 }

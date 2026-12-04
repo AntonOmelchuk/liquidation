@@ -5,11 +5,10 @@ import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
 import { LEARNING_KIND } from "@liquidation/domain/workspace/constants";
 import type { LearningEntry } from "@liquidation/domain/workspace/types";
 import { learningHref } from "../../../app/page.ts";
-import { ScreenshotGallery } from "../../../shared/screenshots/screenshot-gallery.tsx";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
 import { useWorkspaceMessages } from "../messages.ts";
 import { LearningTags } from "./learning-tags.tsx";
-import { LectureDocument } from "./lecture-blocks.tsx";
+import { LearningDocument } from "./learning-blocks.tsx";
 
 export function LearningDetail({ entry }: { entry: LearningEntry }) {
   const m = useWorkspaceMessages();
@@ -57,14 +56,7 @@ export function LearningDetail({ entry }: { entry: LearningEntry }) {
         </div>
       </div>
       <article className="panel">
-        {lecture ? (
-          <LectureDocument entry={entry} />
-        ) : (
-          <>
-            {entry.body && <p className="record-prose">{entry.body}</p>}
-            <ScreenshotGallery ids={entry.screenshotIds} />
-          </>
-        )}
+        <LearningDocument entry={entry} />
       </article>
     </main>
   );

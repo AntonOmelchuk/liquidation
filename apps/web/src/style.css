@@ -303,6 +303,8 @@ dialog::backdrop {
 .instrument-icons {
   --instrument-icon-size: 2.4rem;
   --instrument-icon-font: 0.975rem;
+  --instrument-icon-background: var(--surface-raised);
+  --instrument-icon-color: var(--accent);
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -316,8 +318,8 @@ dialog::backdrop {
   height: var(--instrument-icon-size);
   border-radius: 50%;
   border: 1px solid var(--border);
-  background: var(--surface-raised);
-  color: var(--accent);
+  background: var(--instrument-icon-background);
+  color: var(--instrument-icon-color);
   font-size: var(--instrument-icon-font);
   font-weight: 700;
 }
@@ -394,9 +396,9 @@ dialog::backdrop {
 [data-theme="light"] .instrument-picker li[aria-selected="true"] {
   background: #e4edf9;
 }
-[data-theme="light"] .instrument-icons > span:not(.instrument-flag) {
-  background: #ddeae6;
-  color: #12644d;
+[data-theme="light"] .instrument-icons {
+  --instrument-icon-background: #ddeae6;
+  --instrument-icon-color: #12644d;
 }
 
 .journal-filters {

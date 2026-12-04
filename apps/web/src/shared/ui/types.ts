@@ -6,7 +6,7 @@ import type {
   ReactNode,
 } from "react";
 import type { METRIC_ICON, METRIC_TONE } from "./metric-constants.ts";
-import type { ICON_ACTION } from "./constants.ts";
+import type { ICON_ACTION, INSTRUMENT_BADGE_SHAPE } from "./constants.ts";
 
 export type DirectionBadgeProps = {
   direction: TradeDirection | NonNullable<PlanSetup["narrative"]>;
@@ -20,6 +20,10 @@ export type TradeSideFieldProps = {
 };
 
 export type InstrumentIconsProps = { symbol: string };
+export type InstrumentBadgeVisual = readonly [
+  shape: (typeof INSTRUMENT_BADGE_SHAPE)[keyof typeof INSTRUMENT_BADGE_SHAPE],
+  glyph?: string,
+];
 
 export type InstrumentPickerProps = {
   value: string;
