@@ -106,7 +106,10 @@ export type DateTextProps = {
   value: string;
   withTime?: boolean;
   className?: string;
+  label?: string;
 };
+
+export type SkeletonProps = { className?: string };
 
 export type IconActionProps = {
   icon: (typeof ICON_ACTION)[keyof typeof ICON_ACTION];

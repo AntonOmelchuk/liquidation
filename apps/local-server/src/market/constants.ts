@@ -6,14 +6,36 @@ export const FOREX_FACTORY_CACHE_MS = 60 * 60_000;
 export const FOREX_FACTORY_RETRY_MS = 5 * 60_000;
 export const PROVIDER_TIMEOUT_MS = 8_000;
 
-export const CME_FEDWATCH_BASE_URL =
-  "https://markets.api.cmegroup.com/fedwatch/v1";
-export const CME_TOKEN_URL = "https://auth.cmegroup.com/as/token.oauth2";
-export const CME_CLIENT_NAME = "Liquidation";
-export const CME_CLIENT_VERSION = "1.0";
-export const CME_REFRESH_OFFSET_MS = 2 * 60 * MINUTE_MS;
-export const CME_RETRY_MS = 30 * MINUTE_MS;
-export const CME_PROBABILITY_TOLERANCE = 0.001;
+export const MACRO_DAILY_CACHE_MS = 30 * MINUTE_MS;
+export const MACRO_ODDS_CACHE_MS = MINUTE_MS;
+export const MACRO_RETRY_MS = MINUTE_MS;
+export const MACRO_LOOKBACK_DAYS = 35;
+export const MACRO_SPREAD_SESSIONS = 5;
+export const FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv";
+export const FRED_RATE_SERIES = {
+  LOWER: "DFEDTARL",
+  UPPER: "DFEDTARU",
+  ECB_DEPOSIT: "ECBDFR",
+} as const;
+export const TREASURY_CSV_BASE =
+  "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/";
+export const BUNDESBANK_TWO_YEAR_URL =
+  "https://api.statistiken.bundesbank.de/rest/data/BBSSY/D.REN.EUR.A610.000000WT0202.A";
+export const ECB_DEPOSIT_RATE_URL =
+  "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV";
+export const POLYMARKET_SEARCH_URL =
+  "https://gamma-api.polymarket.com/public-search";
+export const POLYMARKET_SEARCH_LIMIT = "20";
+export const POLYMARKET_MARKETS = {
+  CUT_50: "50+ bps decrease",
+  CUT_25: "25 bps decrease",
+  PAUSE: "No change",
+  HIKE_25: "25 bps increase",
+  HIKE_50: "50+ bps increase",
+} as const;
+export const POLYMARKET_YES = "Yes";
+export const POLYMARKET_NO = "No";
+export const POLYMARKET_DATE_TOLERANCE_MS = 2 * 24 * 60 * MINUTE_MS;
 
 export const BIQUOTE_API_URL = "https://biquote.io/api/";
 export const BIQUOTE_CALENDAR_URL = BIQUOTE_API_URL + "calendar";

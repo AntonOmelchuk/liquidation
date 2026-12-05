@@ -1,13 +1,10 @@
 .daily-quote {
   display: flex;
-  flex: 1 0 100%;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.3rem 0.65rem;
   min-width: 0;
   margin: 0;
-  padding-block-start: 0.55rem;
-  border-block-start: 1px solid var(--border);
   font-size: 0.86rem;
 }
 

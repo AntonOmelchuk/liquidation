@@ -3,7 +3,6 @@ import {
   CALENDAR_SOURCE,
   CALENDAR_STATE,
   CANDLE_INTERVAL,
-  FED_WATCH_STATE,
   MARKET_IMPACT,
   MARKET_ROUTES,
   MAX_QUOTE_SYMBOLS,
@@ -45,20 +44,56 @@ export const calendarFeedSchema = z.object({
   events: z.array(eventSchema),
 });
 
-export const fedWatchSnapshotSchema = z.discriminatedUnion("state", [
-  z.object({
-    state: z.literal(FED_WATCH_STATE.READY),
+const datedMacroValue = z.object({
+  day: z.iso.date(),
+  stale: z.boolean(),
+});
+
+const dailyYieldSchema = datedMacroValue.extend({
+  value: z.number(),
+  dailyChangeBps: z.number().int().nullable(),
+});
+
+export const polymarketSlugSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+const fedOddsSchema = z
+  .object({
     meetingDay: z.iso.date(),
-    asOf: z.iso.date(),
+    observedAt: z.iso.datetime(),
+    eventSlug: polymarketSlugSchema,
     hikeProbability: z.number().min(0).max(1),
-  }),
-  z.object({
-    state: z.enum([
-      FED_WATCH_STATE.NOT_CONFIGURED,
-      FED_WATCH_STATE.UNAVAILABLE,
-    ]),
-  }),
-]);
+    hike25Probability: z.number().min(0).max(1),
+    dailyChange: z.number().min(-1).max(1).nullable(),
+    stale: z.boolean(),
+  })
+  .refine(
+    ({ hike25Probability, hikeProbability }) =>
+      hike25Probability <= hikeProbability,
+  );
+
+export const macroSnapshotSchema = z.object({
+  us10y: dailyYieldSchema.nullable(),
+  spread2y: dailyYieldSchema
+    .extend({
+      value: z.number().int(),
+      us: z.number(),
+      germany: z.number(),
+      weeklyChangeBps: z.number().int().nullable(),
+    })
+    .nullable(),
+  fedRate: datedMacroValue
+    .extend({
+      lower: z.number(),
+      upper: z.number(),
+    })
+    .refine(({ lower, upper }) => lower <= upper)
+    .nullable(),
+  ecbRate: datedMacroValue.extend({ value: z.number() }).nullable(),
+  fedOdds: fedOddsSchema.nullable(),
+});
 
 export const quoteSchema = z.object({
   symbol: quoteSymbolSchema,
@@ -112,6 +147,6 @@ export function isMarketRoute(path?: string) {
     path === MARKET_ROUTES.quotes ||
     path === MARKET_ROUTES.reaction ||
     path === MARKET_ROUTES.reactions ||
-    path === MARKET_ROUTES.fedWatch
+    path === MARKET_ROUTES.macro
   );
 }

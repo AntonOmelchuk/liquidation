@@ -1,25 +1,23 @@
 import {
   CALENDAR_SOURCE,
   CALENDAR_STATE,
-  FED_WATCH_STATE,
   MARKET_ROUTES,
 } from "@liquidation/domain/market/constants";
 import {
   calendarFeedSchema,
-  fedWatchSnapshotSchema,
+  macroSnapshotSchema,
   quoteSnapshotSchema,
   releaseHistorySchema,
   releaseReactionSchema,
 } from "@liquidation/domain/market/contracts";
 import type {
   CalendarFeed,
-  FedWatchSnapshot,
   ReleaseReactionQuery,
 } from "@liquidation/domain/market/types";
 import { useEffect, useState } from "react";
 import {
   CALENDAR_POLL_MS,
-  FED_WATCH_POLL_MS,
+  MACRO_POLL_MS,
   QUOTE_POLL_MS,
   REACTION_POLL_MS,
 } from "./constants.ts";
@@ -111,17 +109,8 @@ export function useQuoteFeed(selection: string) {
   };
 }
 
-export function useFedWatchFeed(
-  day: string | undefined,
-): FedWatchSnapshot | undefined {
-  const result = useMarketFeed(
-    day
-      ? MARKET_ROUTES.fedWatch + "?" + new URLSearchParams({ day })
-      : undefined,
-    fedWatchSnapshotSchema,
-    FED_WATCH_POLL_MS,
-  );
-  return result?.failed ? { state: FED_WATCH_STATE.UNAVAILABLE } : result?.data;
+export function useMacroFeed() {
+  return useMarketFeed(MARKET_ROUTES.macro, macroSnapshotSchema, MACRO_POLL_MS);
 }
 
 export function useReleaseReaction(

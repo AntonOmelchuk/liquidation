@@ -11,6 +11,11 @@ import { localApiHandler } from "../../../apps/local-server/src/http/local-api.t
 import {
   BIQUOTE_CALENDAR_URL,
   BIQUOTE_QUOTES_URL,
+  BUNDESBANK_TWO_YEAR_URL,
+  ECB_DEPOSIT_RATE_URL,
+  FRED_CSV_URL,
+  POLYMARKET_SEARCH_URL,
+  TREASURY_CSV_BASE,
 } from "../../../apps/local-server/src/market/constants.ts";
 
 it("serves the market panels and release reaction through the loopback-only API without keys", async () => {
@@ -51,6 +56,16 @@ it("serves the market panels and release reaction through the loopback-only API 
           ),
         );
       }
+      if (
+        [
+          TREASURY_CSV_BASE,
+          BUNDESBANK_TWO_YEAR_URL,
+          ECB_DEPOSIT_RATE_URL,
+          FRED_CSV_URL,
+          POLYMARKET_SEARCH_URL,
+        ].some((source) => String(url).startsWith(source))
+      )
+        return Promise.resolve(new Response(null, { status: 503 }));
       return request(url, options);
     });
   const { handle } = localApiHandler();
@@ -101,6 +116,23 @@ it("serves the market panels and release reaction through the loopback-only API 
     });
     expect(crossSite.status).toBe(403);
     expect(upstream).toHaveBeenCalledTimes(3);
+
+    const macro = await request(base + MARKET_ROUTES.macro);
+    expect(macro.status).toBe(200);
+    expect(await macro.json()).toEqual({
+      us10y: null,
+      spread2y: null,
+      fedRate: null,
+      ecbRate: null,
+      fedOdds: null,
+    });
+
+    const before = upstream.mock.calls.length;
+    const blockedMacro = await request(base + MARKET_ROUTES.macro, {
+      headers: { "Sec-Fetch-Site": "cross-site" },
+    });
+    expect(blockedMacro.status).toBe(403);
+    expect(upstream).toHaveBeenCalledTimes(before);
   } finally {
     upstream.mockRestore();
     server.close();

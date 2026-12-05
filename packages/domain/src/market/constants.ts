@@ -5,13 +5,7 @@ export const MARKET_ROUTES = {
   quotes: "/api/market/quotes",
   reaction: "/api/market/reaction",
   reactions: "/api/market/reactions",
-  fedWatch: "/api/market/fedwatch",
-} as const;
-
-export const FED_WATCH_STATE = {
-  READY: "ready",
-  NOT_CONFIGURED: "not-configured",
-  UNAVAILABLE: "unavailable",
+  macro: "/api/market/macro",
 } as const;
 
 // Scheduled policy announcements, 2 p.m. New York time on the decision day.
@@ -26,6 +20,19 @@ export const FOMC_DECISIONS_UTC = [
   "2027-09-15T18:00:00Z",
   "2027-11-17T19:00:00Z",
   "2028-01-26T19:00:00Z",
+] as const;
+
+// Scheduled ECB releases at 14:15 Frankfurt local time.
+export const ECB_DECISIONS_UTC = [
+  "2026-12-17T13:15:00Z",
+  "2027-02-04T13:15:00Z",
+  "2027-03-18T13:15:00Z",
+  "2027-04-29T12:15:00Z",
+  "2027-06-10T12:15:00Z",
+  "2027-07-22T12:15:00Z",
+  "2027-09-09T12:15:00Z",
+  "2027-10-28T12:15:00Z",
+  "2027-12-16T13:15:00Z",
 ] as const;
 
 export const CALENDAR_STATE = {
@@ -57,6 +64,7 @@ export const NEWS_REMINDER_WINDOW_MS = NEWS_REMINDER_MINUTES * MINUTE_MS;
 export const CANDLE_INTERVAL = { MINUTE: "1m", FIVE_MINUTES: "5m" } as const;
 
 export const EURUSD = "EURUSD";
+export const PERCENT_TO_BASIS_POINTS = 100;
 export const CHINESE_YUAN = "CNY";
 export const OFFSHORE_YUAN_PAIR = "USDCNH";
 export const RELEASE_SYMBOLS = new Map([

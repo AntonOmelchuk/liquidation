@@ -88,11 +88,15 @@ The Journal ticker shows the instrument, latest price and daily percentage chang
 
 The calendar and ticker work without API keys. The external services receive the public market-data requests and selected ticker symbols. Trading records, account details and screenshots stay in the local journal.
 
-### CME FedWatch
+### EUR/USD macro
 
-The dashboard counts down to the next scheduled Fed policy announcement and displays the time in the browser's time zone. The bundled schedule runs through January 2028. Check the [FOMC calendar](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) and the [revised 2027 schedule](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm) for changes.
+The strip below the ticker shows the next high-impact USD or EUR release in the calendar feed, with the forecast and previous reading. It also shows today's latest published high-impact USD or EUR reading and its difference from the forecast when the reported units are comparable.
 
-To show the hike probability in the journal, subscribe to the [CME FedWatch End-of-Day API](https://www.cmegroup.com/market-data/market-data-api/fedwatch-api.html) and supply `CME_FEDWATCH_API_ID` and `CME_FEDWATCH_API_PASSWORD` as server environment variables before starting `pnpm dev` or `pnpm start`. The server sends the credentials to CME and keeps them out of the browser. Liquidation adds the probabilities of all target ranges above the current rate range. It displays CME's reporting date beside the estimate. The countdown and link to the public FedWatch page work without a subscription.
+The US–DE two-year spread uses the latest observation date that [U.S. Treasury](https://home.treasury.gov/resource-center/data-chart-center/interest-rates) and [Bundesbank](https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields/daily-yields-of-current-federal-securities-772220) share, with changes over one and five common sessions. The U.S. 10-year yield has its own observation date and one-session change. FRED provides the [Fed target range](https://fred.stlouisfed.org/series/DFEDTARU), and the ECB Data Portal provides the [ECB deposit rate](https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV), with FRED as a fallback. Each series refreshes at most every 30 minutes when the Journal is open.
+
+The dashboard shows the next policy releases from the bundled [FOMC](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) and [ECB](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) schedules, through January 2028 and December 2027 respectively. Times use the browser's time zone.
+
+The public [Polymarket Gamma API](https://docs.polymarket.com/api-reference/search/search-markets-events-and-profiles) supplies the market estimate for the next FOMC decision. Liquidation checks the meeting date and the complete set of active outcomes, then adds the Yes prices of the +25 bp and ≥50 bp contracts. It shows the +25 bp contract separately, the 24-hour change when available, and the retrieval time. Odds refresh every minute while the Journal is visible. A missing matching market leaves that meeting's odds unavailable. The strip uses public requests without API keys.
 
 The header shows a quote of the day. In English the local server fetches the [ZenQuotes daily quote](https://docs.zenquotes.io/zenquotes-documentation/) and caches the result for its local day. Ukrainian uses a local rotation, which also supplies an English reflection when the service is unavailable.
 
@@ -485,6 +489,8 @@ The current release supports multiple accounts in one journal currency. Trading 
 - `apps/web/src/shared` contains shared configuration, translations, formatters and UI components.
 
 The Settings dialog lets you switch between English and Ukrainian, dark and light themes, and normal and large text. The journal filters by symbol, side, account and local dates. The closed-trade table, metrics and cumulative P&L use closing dates. The calendar filters open positions by entry date. Trade records are saved by the local server.
+
+Use **Hide header** beneath the navigation to make more room for the journal. **Show header** restores the navigation, Settings and Quote of the day. The browser remembers your choice.
 
 ## Verification and troubleshooting
 
