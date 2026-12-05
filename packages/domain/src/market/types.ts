@@ -2,7 +2,7 @@ import type { z } from "zod";
 import type { FORECAST_RESULT } from "./constants.ts";
 import type {
   calendarFeedSchema,
-  fedWatchSnapshotSchema,
+  macroSnapshotSchema,
   measuredReactionSchema,
   quoteSchema,
   quoteSnapshotSchema,
@@ -13,7 +13,8 @@ import type {
 
 export type CalendarFeed = z.infer<typeof calendarFeedSchema>;
 export type CalendarEvent = CalendarFeed["events"][number];
-export type FedWatchSnapshot = z.infer<typeof fedWatchSnapshotSchema>;
+export type MacroSnapshot = z.infer<typeof macroSnapshotSchema>;
+export type FedOdds = NonNullable<MacroSnapshot["fedOdds"]>;
 export type Quote = z.infer<typeof quoteSchema>;
 export type QuoteSnapshot = z.infer<typeof quoteSnapshotSchema>;
 

@@ -4,6 +4,8 @@ import { createFormatters } from "./format.ts";
 
 const en = {
   settings: "Settings",
+  hideHeader: "Hide header",
+  showHeader: "Show header",
   dailyQuote: "Quote of the day",
   navigation: "Main navigation",
   journalNav: "Journal",
@@ -107,6 +109,8 @@ const en = {
 
 const uk: Record<keyof typeof en, string> = {
   settings: "Налаштування",
+  hideHeader: "Приховати шапку",
+  showHeader: "Показати шапку",
   dailyQuote: "Цитата дня",
   navigation: "Головна навігація",
   journalNav: "Журнал",

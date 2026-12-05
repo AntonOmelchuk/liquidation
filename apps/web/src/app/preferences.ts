@@ -18,6 +18,7 @@ export const usePreferences = create<
       language: LANGUAGE.ENGLISH,
       theme: THEME.DARK,
       textSize: TEXT_SIZE.NORMAL,
+      headerCollapsed: false,
       update: (preferences) => set(preferences),
     }),
     { name: PREFERENCES_KEY },

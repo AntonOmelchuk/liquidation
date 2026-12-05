@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   NEW_PLAN_HREF,
   NEW_PLAYBOOK_HREF,
+  PAGE,
   PAGE_VIEW,
 } from "../../../../apps/web/src/app/constants.ts";
 import {
@@ -18,6 +19,7 @@ import {
   tradeLinksHref,
   watchlistHref,
 } from "../../../../apps/web/src/app/page.ts";
+import { MACRO_GUIDE_HREF } from "../../../../apps/web/src/features/market/constants.ts";
 
 test("addresses plan creation, editing and review as independent page routes", () => {
   const id = "0a047d28-0555-4dfb-b1fb-acfea3c1e577";
@@ -59,6 +61,10 @@ test("addresses plan creation, editing and review as independent page routes", (
 
 test("opens the AI trade review at its own route", () => {
   expect(routeFor("#review")).toEqual({ page: "review" });
+});
+
+test("opens the macro explanations in the guide", () => {
+  expect(routeFor(MACRO_GUIDE_HREF)).toEqual({ page: PAGE.GUIDE });
 });
 
 test("addresses the best trade list, new example and saved example independently", () => {

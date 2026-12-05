@@ -3,7 +3,7 @@ import { formatCompactDay } from "../format.ts";
 import { useLocale } from "../messages.ts";
 import type { DateTextProps } from "./types.ts";
 
-export function DateText({ value, withTime, className }: DateTextProps) {
+export function DateText({ value, withTime, className, label }: DateTextProps) {
   const { format } = useLocale();
   const hasTime = value.length > 10;
   const full = hasTime ? format.date.format(Date.parse(value)) : undefined;
@@ -12,9 +12,9 @@ export function DateText({ value, withTime, className }: DateTextProps) {
     <time
       className={className ? "date-text " + className : "date-text"}
       dateTime={value}
-      title={withTime ? undefined : full}
+      title={withTime && label === undefined ? undefined : full}
     >
-      {withTime && full ? full : formatCompactDay(day)}
+      {label ?? (withTime && full ? full : formatCompactDay(day))}
     </time>
   );
 }

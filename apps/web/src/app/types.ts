@@ -117,4 +117,5 @@ export type Preferences = {
   language: keyof typeof LOCALES;
   theme: (typeof THEMES)[number];
   textSize: (typeof TEXT_SIZES)[number];
+  headerCollapsed: boolean;
 };

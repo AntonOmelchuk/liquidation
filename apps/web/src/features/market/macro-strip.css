@@ -1,0 +1,172 @@
+.macro-strip {
+  container-type: inline-size;
+  min-width: 0;
+  margin-block: 0.65rem 0.85rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.macro-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  padding: 0.55rem 0.82rem;
+  font-size: 1.23rem;
+}
+.macro-heading h2 {
+  margin: 0;
+  color: var(--section-accent);
+  font-size: 1.5rem;
+}
+.macro-heading-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+}
+.macro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  border-block-start: 1px solid var(--border);
+  background: var(--border);
+}
+.macro-cell {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.65rem 0.82rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+@container (36rem <= width < 53rem) {
+  .macro-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .macro-release {
+    grid-column: 1 / -1;
+  }
+}
+@container (53rem <= width < 67rem) {
+  .macro-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .macro-cell {
+    grid-column: span 2;
+  }
+  .macro-cell:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@container (min-width: 67rem) {
+  .macro-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+.macro-cell-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.3rem;
+}
+.macro-cell-heading .info-tip {
+  margin-inline-start: 0;
+}
+.macro-cell h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.17rem;
+  font-weight: 650;
+}
+.macro-release {
+  background: color-mix(in srgb, var(--section-accent) 5%, var(--surface));
+}
+.macro-release-name,
+.macro-meta,
+.macro-policy-value,
+.macro-odds-value,
+.macro-latest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.12rem 0.5rem;
+}
+.macro-release-name {
+  align-items: center;
+  font-size: 1.305rem;
+}
+.macro-currency {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  --instrument-icon-size: 1.5rem;
+  color: var(--section-accent);
+}
+.macro-value {
+  font-size: 1.875rem;
+  line-height: 1.2;
+}
+.macro-meta,
+.macro-latest,
+.macro-odds-value span {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.14rem;
+}
+.macro-meta b,
+.macro-latest b,
+.macro-odds-value b {
+  color: var(--text);
+}
+.macro-rates {
+  display: grid;
+  gap: 0.25rem;
+}
+.macro-policy-value {
+  justify-content: space-between;
+  font-size: 1.185rem;
+}
+.macro-cell a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+.macro-odds {
+  background: color-mix(in srgb, var(--chart-flat) 6%, var(--surface));
+}
+.macro-odds .macro-value,
+.macro-odds .macro-meta a {
+  color: var(--chart-flat);
+}
+.macro-stale {
+  color: var(--chart-caution);
+  font-size: 1.08rem;
+}
+.macro-latest {
+  gap: 0.2rem 0.7rem;
+  padding: 0.5rem 0.82rem;
+  border-block-start: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.macro-loading {
+  display: grid;
+  gap: 0.44rem;
+  padding-block: 0.15rem;
+  font-size: 1.14rem;
+}
+.macro-loading > .macro-value {
+  inline-size: 44%;
+}
+.macro-loading > :nth-child(2) {
+  inline-size: 76%;
+}
+.macro-loading > :nth-child(3) {
+  inline-size: 58%;
+}
+.macro-rate-placeholder {
+  inline-size: 5ch;
+  align-self: center;
+}

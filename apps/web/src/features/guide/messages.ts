@@ -10,6 +10,8 @@ const en = {
   factors: "Trade grouping and filters",
   calculations: "Performance metrics",
   statistics: "Working with statistics",
+  macroUnits:
+    "One basis point (bp) is 0.01 percentage points. A yield rising from 4.20% to 4.30% rose by 10 bp.",
   statisticsSteps: [
     "Choose the closing-date range and account. Open any filter category to restrict the selection further. Remove a filter using its chip, or reset the entire selection.",
     "Use Overview to compare the main dimensions. Check any rows for a unique-trade subtotal. The month table combines each calendar month across all years. Click a table header to change sorting. Select a group name to inspect the trades behind its numbers.",
@@ -59,6 +61,8 @@ const uk: typeof en = {
   factors: "Групування й фільтри угод",
   calculations: "Показники результативності",
   statistics: "Робота зі статистикою",
+  macroUnits:
+    "Один базисний пункт (б.п.) дорівнює 0,01 відсоткового пункта. Зростання дохідності з 4,20% до 4,30% становить 10 б.п.",
   statisticsSteps: [
     "Обери дати закриття та рахунок. Відкрий категорію фільтрів для уточнення вибірки. Зніми окремий фільтр натисканням на його позначку або скинь усі разом.",
     "В огляді порівнюй основні фактори в окремих таблицях. Позначай рядки для підсумку вибраних угод. Таблиця місяців об’єднує однойменні місяці всіх років. Натисни на заголовок колонки для зміни сортування. Натисни на назву групи, щоб побачити угоди, з яких отримано цифри.",

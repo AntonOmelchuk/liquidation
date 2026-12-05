@@ -1,5 +1,8 @@
+import { useEffect } from "react";
 import { PAGE_HASHES } from "../../app/constants.ts";
 import { Panel } from "../../shared/ui/layout.tsx";
+import { MACRO_GUIDE_HREF, MACRO_GUIDE_ID } from "../market/constants.ts";
+import { useMarketMessages } from "../market/messages.ts";
 import { FACTOR_SECTIONS } from "../statistics/constants.ts";
 import { useStatisticsHelp } from "../statistics/help-messages.ts";
 import { useStatisticsMessages } from "../statistics/messages.ts";
@@ -10,8 +13,13 @@ import "./guide.css";
 
 export default function GuidePage() {
   const m = useGuideMessages();
+  const market = useMarketMessages();
   const s = useStatisticsMessages();
   const { factors: help } = useStatisticsHelp();
+  useEffect(() => {
+    if (window.location.hash === MACRO_GUIDE_HREF)
+      document.getElementById(MACRO_GUIDE_ID)?.scrollIntoView();
+  }, []);
   return (
     <main className="guide-page">
       <header className="page-heading">
@@ -36,6 +44,21 @@ export default function GuidePage() {
               </section>
             ))}
           </div>
+        </Panel>
+        <Panel
+          id={MACRO_GUIDE_ID}
+          title={market.macroTitle}
+          detail={<a href={PAGE_HASHES.journal}>{m.journal} →</a>}
+        >
+          <p>{m.macroUnits}</p>
+          <dl className="statistics-metric-glossary">
+            {Object.values(market.macroHelp).map(({ label, text }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
         </Panel>
         <Panel
           title={m.statistics}

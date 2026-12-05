@@ -1,17 +1,23 @@
 import { isOpenPlan } from "@liquidation/domain/plans/plan-lifecycle";
 import { PERIOD } from "@liquidation/domain/workspace/constants";
-import { periodBounds } from "@liquidation/domain/workspace/period";
+import {
+  localDay,
+  periodBounds,
+  shiftDay,
+} from "@liquidation/domain/workspace/period";
 import type { PreparationPeriod } from "@liquidation/domain/workspace/types";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { PAGE_HASHES } from "../../../app/constants.ts";
 import { planHref } from "../../../app/page.ts";
+import { formatCompactDay } from "../../../shared/format.ts";
 import { useLocale } from "../../../shared/messages.ts";
+import { DateText } from "../../../shared/ui/date-text.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { CalendarPanel } from "../../market/calendar-panel.tsx";
-import { FedWatchPanel } from "../../market/fed-watch-panel.tsx";
 import { PlanStatusChip } from "../../plans/details/plan-facts.tsx";
 import { prioritizePlansInProgress } from "../../plans/list/filters.ts";
+import { usePlanMessages } from "../../plans/messages.ts";
 import { useWorkspaceMessages } from "../../workspace/messages.ts";
 import { PeriodThoughtsPanel } from "../../workspace/planning/period-thoughts-panel.tsx";
 import { WeeklyWatchlistPanel } from "../../workspace/planning/weekly-watchlist-panel.tsx";
@@ -22,7 +28,10 @@ export function JournalOverview({ today }: { today: string }) {
   const [period, setPeriod] = useState<PreparationPeriod>(PERIOD.DAY);
   const { t } = useLocale();
   const m = useWorkspaceMessages();
+  const p = usePlanMessages();
+  const updateId = useId();
   const { start } = periodBounds(period, today);
+  const yesterday = shiftDay(today, -1);
   const plans = useJournal((state) => state.plans);
   const active = prioritizePlansInProgress(plans.filter(isOpenPlan));
   return (
@@ -35,7 +44,6 @@ export function JournalOverview({ today }: { today: string }) {
           onPeriodChange={setPeriod}
         />
         <ReviewPanel today={today} />
-        <FedWatchPanel />
         <CalendarPanel />
       </div>
       <div className="layout">
@@ -43,31 +51,54 @@ export function JournalOverview({ today }: { today: string }) {
         <Panel title={m.activePlans} detail={active.length}>
           {active.length ? (
             <ul className="dashboard-plan-list">
-              {active.slice(0, 8).map((plan) => (
-                <li key={plan.id}>
-                  <a
-                    className="dashboard-plan-link"
-                    href={planHref(plan.id)}
-                    aria-label={plan.setup.title}
-                  >
-                    <div className="dashboard-plan-heading">
-                      <div className="dashboard-plan-identity">
-                        <span className="record-link">{plan.setup.title}</span>
-                        <span className="instrument-label">
-                          <InstrumentIcons symbol={plan.setup.symbol} />
-                          {plan.setup.symbol}
-                        </span>
+              {active.slice(0, 8).map((plan) => {
+                const updatedDay = localDay(plan.updatedAt);
+                const updatedToday = updatedDay === today;
+                const label = updatedToday
+                  ? p.updatedToday
+                  : updatedDay === yesterday
+                    ? p.updatedYesterday
+                    : p.updated + " " + formatCompactDay(updatedDay);
+                const badgeId = updateId + plan.id;
+
+                return (
+                  <li key={plan.id}>
+                    <a
+                      className="dashboard-plan-link"
+                      href={planHref(plan.id)}
+                      aria-label={plan.setup.title}
+                      aria-describedby={badgeId}
+                    >
+                      <div className="dashboard-plan-heading">
+                        <div className="dashboard-plan-identity">
+                          <span className="record-link">
+                            {plan.setup.title}
+                          </span>
+                          <div className="dashboard-plan-meta">
+                            <span className="instrument-label">
+                              <InstrumentIcons symbol={plan.setup.symbol} />
+                              {plan.setup.symbol}
+                            </span>
+                            <span
+                              className="dashboard-plan-updated"
+                              data-today={updatedToday || undefined}
+                              id={badgeId}
+                            >
+                              <DateText value={plan.updatedAt} label={label} />
+                            </span>
+                          </div>
+                        </div>
+                        <PlanStatusChip plan={plan} compact />
                       </div>
-                      <PlanStatusChip plan={plan} compact />
-                    </div>
-                    {plan.setup.entryCondition && (
-                      <p className="record-prose">
-                        {plan.setup.entryCondition}
-                      </p>
-                    )}
-                  </a>
-                </li>
-              ))}
+                      {plan.setup.entryCondition && (
+                        <p className="record-prose">
+                          {plan.setup.entryCondition}
+                        </p>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p>{m.noActivePlans}</p>

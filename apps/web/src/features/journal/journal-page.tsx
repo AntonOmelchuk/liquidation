@@ -17,7 +17,9 @@ import { FILTER_ALL } from "../../shared/constants.ts";
 import { useLocale } from "../../shared/messages.ts";
 import { Panel } from "../../shared/ui/layout.tsx";
 import { SelectField } from "../../shared/ui/select-field.tsx";
+import { useMarketCalendar } from "../market/calendar-context.tsx";
 import { QuotePanel } from "../market/quote-panel.tsx";
+import { MacroStrip } from "../market/macro-strip.tsx";
 import "../market/market.css";
 import { useWorkspaceMessages } from "../workspace/messages.ts";
 import {
@@ -73,7 +75,7 @@ export function JournalPage() {
   }, [trades, positions, query, side, from, through, account]);
   const metrics = useMemo(() => tradeStatistics(filtered), [filtered]);
   const netValues = useTradeCashSeries(filtered);
-  const today = localDay(new Date().toISOString());
+  const { today } = useMarketCalendar();
   const initialMonth = useMemo(() => {
     let latest = -Infinity;
     for (const trade of filtered)
@@ -107,6 +109,7 @@ export function JournalPage() {
         </div>
       </div>
       <QuotePanel />
+      <MacroStrip />
       {status === JOURNAL_STATUS.READY && <DashboardAccounts />}
       <div className="journal-filters">
         <label>

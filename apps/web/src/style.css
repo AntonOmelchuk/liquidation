@@ -31,13 +31,40 @@ body {
   min-height: 100dvh;
 }
 .topbar {
-  display: flex;
+  display: grid;
+  gap: 0.75rem;
   min-height: 4.4rem;
-  align-items: center;
-  justify-content: space-between;
   background: var(--topbar);
   border-bottom: 1px solid var(--border);
   padding: 0.85rem clamp(1rem, 3vw, 3rem);
+}
+.topbar-main:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.topbar-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem 0.85rem;
+  padding-block-start: 0.55rem;
+  border-block-start: 1px solid var(--border);
+}
+.topbar-quote {
+  flex: 1 1 min(28rem, 100%);
+  min-width: 0;
+}
+.topbar[data-collapsed="true"] {
+  min-height: 0;
+  padding-block: 0.35rem;
+}
+.topbar[data-collapsed="true"] .topbar-footer {
+  padding-block-start: 0;
+  border-block-start: 0;
 }
 .brand {
   display: flex;
@@ -354,10 +381,6 @@ dialog::backdrop {
 .preferences select {
   width: auto;
 }
-.topbar {
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
 :root[data-text-size="large"] {
   font-size: 112.5%;
 }
@@ -436,6 +459,19 @@ dialog::backdrop {
 .settings-trigger svg {
   width: 1.15rem;
   height: 1.15rem;
+}
+.header-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.55rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.header-toggle:hover {
+  background: var(--surface-raised);
+  color: var(--text);
 }
 .settings-fields {
   display: grid;

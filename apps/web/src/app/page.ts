@@ -11,7 +11,10 @@ import type {
 } from "@liquidation/domain/workspace/types";
 import { workspaceDaySchema } from "@liquidation/domain/workspace/workspace";
 import { useSyncExternalStore } from "react";
-import { MARKET_CALENDAR_HREF } from "../features/market/constants.ts";
+import {
+  MACRO_GUIDE_HREF,
+  MARKET_CALENDAR_HREF,
+} from "../features/market/constants.ts";
 import {
   LEGACY_LEARNING_HREF,
   NEW_BACKTEST_HREF,
@@ -139,7 +142,8 @@ export function routeFor(hash: string): Route {
     return { page: PAGE.JOURNAL, view: PAGE_VIEW.NEW };
   if (hash === OPEN_POSITION_HREF)
     return { page: PAGE.JOURNAL, view: PAGE_VIEW.OPEN };
-  if (hash === PAGE_HASHES.guide) return { page: PAGE.GUIDE };
+  if (hash === PAGE_HASHES.guide || hash === MACRO_GUIDE_HREF)
+    return { page: PAGE.GUIDE };
   if (hash === PAGE_HASHES.trash) return { page: PAGE.TRASH };
   if (hash === PAGE_HASHES.statistics) return { page: PAGE.STATISTICS };
   if (hash === PAGE_HASHES.review) return { page: PAGE.REVIEW };

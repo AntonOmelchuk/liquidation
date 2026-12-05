@@ -1,5 +1,5 @@
 import { useMistakeMessages } from "../features/mistakes/messages.ts";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useGuideMessages } from "../features/guide/messages.ts";
 import { useWorkspaceMessages } from "../features/workspace/messages.ts";
 import { usePlanningMessages } from "../features/workspace/planning/messages.ts";
@@ -34,7 +34,10 @@ export function Header({ page }: HeaderProps) {
   const mistakes = useMistakeMessages();
   const news = useNewsReactionMessages();
   const dialog = useRef<HTMLDialogElement>(null);
-  const { language, theme, textSize, update } = usePreferences();
+  const navigationId = useId();
+  const quoteId = useId();
+  const { language, theme, textSize, headerCollapsed, update } =
+    usePreferences();
   const navigation = [
     [PAGE.JOURNAL, t.journalNav],
     [PAGE.THOUGHTS, planning.thoughts],
@@ -64,48 +67,64 @@ export function Header({ page }: HeaderProps) {
   }, [language, theme, textSize]);
 
   return (
-    <header className="topbar">
-      <a className="brand" href={PAGE_HASHES.journal} aria-label={t.home}>
-        <img
-          src={import.meta.env.BASE_URL + "liquidation.svg"}
-          alt=""
-          width={36}
-          height={36}
-        />
-        Liquidation
-      </a>
-      <nav className="primary-nav" aria-label={t.navigation}>
-        {navigation.map(([target, label]) => (
-          <a
-            key={target}
-            href={PAGE_HASHES[target]}
-            aria-current={page === target ? "page" : undefined}
+    <header className="topbar" data-collapsed={headerCollapsed}>
+      <div className="topbar-main" id={navigationId} hidden={headerCollapsed}>
+        <a className="brand" href={PAGE_HASHES.journal} aria-label={t.home}>
+          <img
+            src={import.meta.env.BASE_URL + "liquidation.svg"}
+            alt=""
+            width={36}
+            height={36}
+          />
+          Liquidation
+        </a>
+        <nav className="primary-nav" aria-label={t.navigation}>
+          {navigation.map(([target, label]) => (
+            <a
+              key={target}
+              href={PAGE_HASHES[target]}
+              aria-current={page === target ? "page" : undefined}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="preferences">
+          <button
+            className="secondary settings-trigger"
+            onClick={() => dialog.current?.showModal()}
           >
-            {label}
-          </a>
-        ))}
-      </nav>
-      <div className="preferences">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            >
+              <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
+              <circle cx="13" cy="7" r="2" />
+              <circle cx="9" cy="17" r="2" />
+            </svg>
+            {t.settings}
+          </button>
+        </div>
+      </div>
+      <div className="topbar-footer">
+        <div className="topbar-quote" id={quoteId} hidden={headerCollapsed}>
+          <DailyQuote />
+        </div>
         <button
-          className="secondary settings-trigger"
-          onClick={() => dialog.current?.showModal()}
+          className="secondary header-toggle"
+          type="button"
+          aria-controls={navigationId + " " + quoteId}
+          aria-expanded={!headerCollapsed}
+          onClick={() => update({ headerCollapsed: !headerCollapsed })}
         >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          >
-            <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
-            <circle cx="13" cy="7" r="2" />
-            <circle cx="9" cy="17" r="2" />
-          </svg>
-          {t.settings}
+          <span aria-hidden="true">{headerCollapsed ? "▾" : "▴"}</span>
+          {headerCollapsed ? t.showHeader : t.hideHeader}
         </button>
       </div>
-      <DailyQuote />
       <dialog ref={dialog} aria-labelledby="settings-title">
         <div className="panel-heading">
           <h2 id="settings-title">{t.settings}</h2>

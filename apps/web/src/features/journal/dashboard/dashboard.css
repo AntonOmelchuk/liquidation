@@ -358,6 +358,26 @@ table.pnl-calendar {
   color: var(--muted);
   font-size: 0.85rem;
 }
+.dashboard-plan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.55rem;
+}
+.dashboard-plan-updated {
+  display: inline-block;
+  padding: 0.14rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.dashboard-plan-updated[data-today] {
+  border-color: color-mix(in srgb, var(--section-accent) 32%, var(--border));
+  background: color-mix(in srgb, var(--section-accent) 9%, var(--surface));
+  color: var(--section-accent);
+}
 .dashboard-review-badge {
   display: inline-flex;
   align-items: center;

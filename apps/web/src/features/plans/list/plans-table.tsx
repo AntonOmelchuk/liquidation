@@ -9,6 +9,7 @@ import { planHref } from "../../../app/page.ts";
 import { EMPTY_VALUE } from "../../../shared/constants.ts";
 import { numericTone } from "../../../shared/format.ts";
 import { useLocale } from "../../../shared/messages.ts";
+import { DateText } from "../../../shared/ui/date-text.tsx";
 import { TradeSideBadge } from "../../../shared/ui/direction-badge.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { RecordRow } from "../../../shared/ui/record-row.tsx";
@@ -48,6 +49,9 @@ function PlanRow({ plan, actual }: PlanRowProps) {
       </td>
       <td>
         <PlanSpan setup={setup} compact />
+      </td>
+      <td>
+        <DateText value={plan.updatedAt} />
       </td>
       <td>
         <a
@@ -136,6 +140,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
             <th scope="col">{p.narrativeColumn}</th>
             <th scope="col">{t.side}</th>
             <th scope="col">{p.period}</th>
+            <th scope="col">{p.updated}</th>
             <th scope="col">{p.status}</th>
             <th scope="col">{b.link}</th>
             <th scope="col">{p.linked}</th>
@@ -149,7 +154,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
         {groups.map(({ period, plans }) => (
           <tbody key={period}>
             <tr className="plan-table-group" data-period={period}>
-              <th scope="rowgroup" colSpan={10}>
+              <th scope="rowgroup" colSpan={11}>
                 <div className="plan-group-heading">
                   <span>{p[period]}</span>
                   <span className="plan-group-count">
