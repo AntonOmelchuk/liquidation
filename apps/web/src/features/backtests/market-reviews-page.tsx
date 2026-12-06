@@ -2,6 +2,10 @@ import { executedPlanIds } from "@liquidation/domain/analytics/plan-performance"
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
 import { PERIOD } from "@liquidation/domain/workspace/constants";
 import {
+  MARKET_REVIEW_OUTCOMES,
+  marketReviewOutcomeStats,
+} from "@liquidation/domain/workspace/market-review";
+import {
   calendarDate,
   localDay,
   periodBounds,
@@ -17,6 +21,7 @@ import {
 } from "../../app/constants.ts";
 import { marketReviewHref } from "../../app/page.ts";
 import type { Route } from "../../app/types.ts";
+import { EMPTY_VALUE } from "../../shared/constants.ts";
 import { useLocale } from "../../shared/messages.ts";
 import { ScreenshotGallery } from "../../shared/screenshots/screenshot-gallery.tsx";
 import { ICON_ACTION } from "../../shared/ui/constants.ts";
@@ -24,6 +29,8 @@ import { DateText } from "../../shared/ui/date-text.tsx";
 import { IconAction } from "../../shared/ui/icon-action.tsx";
 import { InstrumentLabel } from "../../shared/ui/instrument-label.tsx";
 import { Panel, RecordHeading } from "../../shared/ui/layout.tsx";
+import { MetricCard, MetricGrid } from "../../shared/ui/metric-card.tsx";
+import { METRIC_TONE } from "../../shared/ui/metric-constants.ts";
 import { RecordRow } from "../../shared/ui/record-row.tsx";
 import { RecordTable } from "../../shared/ui/record-table.tsx";
 import { SelectField } from "../../shared/ui/select-field.tsx";
@@ -37,6 +44,52 @@ import { MissedEditor } from "../workspace/planning/missed-editor.tsx";
 import { MissedTradesTable } from "../workspace/planning/missed-trades-table.tsx";
 import { MarketReviewEditor } from "./market-review-editor.tsx";
 import { useBacktestMessages } from "./messages.ts";
+
+const outcomeTone = {
+  tp: METRIC_TONE.POSITIVE,
+  sl: METRIC_TONE.NEGATIVE,
+  be: METRIC_TONE.NEUTRAL,
+} as const;
+
+function ReviewOutcomes({ outcomes }: Pick<MarketReview, "outcomes">) {
+  const b = useBacktestMessages();
+  const { format } = useLocale();
+  if (!outcomes)
+    return (
+      <Panel title={b.reviewPotentialTrades}>
+        <p>{b.reviewOutcomesEmpty}</p>
+      </Panel>
+    );
+  const { total, winRate } = marketReviewOutcomeStats(outcomes);
+  return (
+    <Panel title={b.reviewPotentialTrades}>
+      <MetricGrid compact>
+        <MetricCard
+          label={b.reviewTotal}
+          value={format.integer.format(total)}
+        />
+        <MetricCard
+          label={b.reviewWinRate}
+          value={
+            winRate === null ? EMPTY_VALUE : format.percentage.format(winRate)
+          }
+          detail={b.reviewWinRateHint}
+        />
+        {MARKET_REVIEW_OUTCOMES.map((outcome) => (
+          <MetricCard
+            key={outcome}
+            label={b[outcome]}
+            value={format.integer.format(outcomes[outcome])}
+            tone={outcomeTone[outcome]}
+            detail={
+              total > 0 && format.percentage.format(outcomes[outcome] / total)
+            }
+          />
+        ))}
+      </MetricGrid>
+    </Panel>
+  );
+}
 
 function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
   const { t, format } = useLocale();
@@ -114,6 +167,10 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
                 <th scope="col">{t.symbol}</th>
                 <th scope="col">{b.reviewWeek}</th>
                 <th scope="col">{t.timeframe}</th>
+                <th scope="col">{b.reviewPotentialTrades}</th>
+                <th scope="col" title={b.reviewWinRateHint}>
+                  {b.reviewWinRate}
+                </th>
                 <th scope="col">{m.missedTrades}</th>
               </tr>
             </thead>
@@ -121,6 +178,8 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
               {rows.map((review) => {
                 const href = marketReviewHref(review.id);
                 const { through } = periodBounds(PERIOD.WEEK, review.start);
+                const stats =
+                  review.outcomes && marketReviewOutcomeStats(review.outcomes);
                 return (
                   <RecordRow key={review.id} openRecord={href}>
                     <th scope="row">
@@ -135,6 +194,14 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
                       )}
                     </td>
                     <td>{review.timeframe}</td>
+                    <td>
+                      {stats ? format.integer.format(stats.total) : EMPTY_VALUE}
+                    </td>
+                    <td>
+                      {stats?.winRate == null
+                        ? EMPTY_VALUE
+                        : format.percentage.format(stats.winRate)}
+                    </td>
                     <td>
                       {format.integer.format(
                         misses.filter(
@@ -196,6 +263,7 @@ function ReviewDetails({ review }: { review: MarketReview }) {
           </>
         }
       />
+      <ReviewOutcomes outcomes={review.outcomes} />
       {review.screenshotIds.length > 0 && (
         <Panel title={b.marketReview}>
           <ScreenshotGallery ids={review.screenshotIds} />

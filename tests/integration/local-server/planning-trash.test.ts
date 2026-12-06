@@ -489,7 +489,7 @@ test("updates a legacy missed trade with strategy context and preserves its hist
   });
 });
 
-test("preserves a weekly market review, its chart and linked missed trades through trash", async () => {
+test("preserves a weekly market review, its outcomes, chart and linked missed trades through trash", async () => {
   await withJournal(async (journal, baseUrl) => {
     const work = baseUrl + JOURNAL_ROUTES.workspace;
     const trash = baseUrl + JOURNAL_ROUTES.trash;
@@ -502,6 +502,7 @@ test("preserves a weekly market review, its chart and linked missed trades throu
       days: ["Sweep", "", "Confirmation", "", "Continuation", "", ""],
       summary: "Weekly structure",
       question: "Compare PDL tests",
+      outcomes: { tp: 6, sl: 3, be: 1 },
       screenshotIds: [chart],
     };
     const review = { record: "market-review", id: reviewId, input };
@@ -522,6 +523,7 @@ test("preserves a weekly market review, its chart and linked missed trades throu
       symbol: "XAUUSD",
       timeframe: "H1",
       days: input.days,
+      outcomes: input.outcomes,
       revision: 1,
     });
 
@@ -579,6 +581,7 @@ test("preserves a weekly market review, its chart and linked missed trades throu
     expect((await journal.read()).workspace.marketReviews[0]).toMatchObject({
       id: reviewId,
       revision: 2,
+      outcomes: input.outcomes,
     });
     expect(Buffer.from((await journal.readScreenshot(chart))!.bytes)).toEqual(
       png,

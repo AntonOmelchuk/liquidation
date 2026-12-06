@@ -5,6 +5,11 @@ import {
   WORKSPACE_TEXT_LIMIT,
 } from "@liquidation/domain/workspace/constants";
 import {
+  MARKET_REVIEW_OUTCOMES,
+  marketReviewOutcomeStats,
+  marketReviewOutcomesSchema,
+} from "@liquidation/domain/workspace/market-review";
+import {
   calendarDate,
   periodBounds,
   shiftDay,
@@ -14,7 +19,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { MARKET_REVIEWS_HREF, PAGE_VIEW } from "../../app/constants.ts";
 import { marketReviewHref } from "../../app/page.ts";
-import { LOCALES } from "../../shared/constants.ts";
+import { EMPTY_VALUE, LOCALES } from "../../shared/constants.ts";
 import { useLocale } from "../../shared/messages.ts";
 import {
   collectScreenshots,
@@ -49,6 +54,18 @@ export function MarketReviewEditor({
   const [images, setImages] = useState(() =>
     existingScreenshots(entry?.screenshotIds),
   );
+  const [counts, setCounts] = useState(() => ({
+    tp: entry?.outcomes?.tp.toString() ?? "",
+    sl: entry?.outcomes?.sl.toString() ?? "",
+    be: entry?.outcomes?.be.toString() ?? "",
+  }));
+  const outcomes = Object.values(counts).some(Boolean)
+    ? { tp: Number(counts.tp), sl: Number(counts.sl), be: Number(counts.be) }
+    : undefined;
+  const checkedOutcomes = marketReviewOutcomesSchema.safeParse(outcomes);
+  const stats = checkedOutcomes.success
+    ? marketReviewOutcomeStats(checkedOutcomes.data)
+    : undefined;
   const { save, status, saving } = useWorkspaceSave();
   const { start, through } = periodBounds(PERIOD.WEEK, day || today);
   const weekday = new Intl.DateTimeFormat(LOCALES[language], {
@@ -66,6 +83,7 @@ export function MarketReviewEditor({
       symbol,
       start,
       timeframe: formText(form, "timeframe"),
+      outcomes,
       days: Array.from({ length: WEEK_LENGTH }, (_, index) =>
         formText(form, "day-" + index),
       ),
@@ -112,6 +130,49 @@ export function MarketReviewEditor({
             </small>
           </label>
         </div>
+        <section className="layout">
+          <h3>{b.reviewPotentialTrades}</h3>
+          <div className="record-field-grid">
+            {MARKET_REVIEW_OUTCOMES.map((outcome) => (
+              <label key={outcome}>
+                {b[outcome]}
+                <input
+                  type="number"
+                  name={outcome}
+                  min={0}
+                  max={Number.MAX_SAFE_INTEGER}
+                  step={1}
+                  placeholder="0"
+                  value={counts[outcome]}
+                  onChange={(event) => {
+                    const { value } = event.currentTarget;
+                    setCounts((previous) => ({
+                      ...previous,
+                      [outcome]: value,
+                    }));
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          <output className="workspace-actions">
+            <span>
+              {b.reviewTotal} ·{" "}
+              <strong>
+                {stats ? format.integer.format(stats.total) : EMPTY_VALUE}
+              </strong>
+            </span>
+            <span>
+              {b.reviewWinRate} ·{" "}
+              <strong>
+                {stats?.winRate == null
+                  ? EMPTY_VALUE
+                  : format.percentage.format(stats.winRate)}
+              </strong>
+            </span>
+          </output>
+          <small>{b.reviewWinRateHint}</small>
+        </section>
         <ScreenshotField
           value={images}
           onChange={setImages}
