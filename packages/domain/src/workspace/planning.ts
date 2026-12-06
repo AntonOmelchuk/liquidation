@@ -14,12 +14,14 @@ import {
   PERIOD,
   REPORT_GRADES,
   WATCH_OUTCOMES,
+  WATCH_PRIORITIES,
+  WATCH_PRIORITY,
   WATCHLIST_LIMIT,
   WEEK_LENGTH,
   WORKSPACE_TEXT_LIMIT,
 } from "./constants.ts";
 import { periodBounds, shiftDay } from "./period.ts";
-import type { MissedReason, WeeklyWatchlist } from "./types.ts";
+import type { MissedReason, WatchItem, WeeklyWatchlist } from "./types.ts";
 
 const text = z.string().trim().max(WORKSPACE_TEXT_LIMIT);
 const revision = z.number().int().positive();
@@ -36,6 +38,7 @@ export const thoughtInputSchema = z
 
 const watchItemSchema = z.object({
   symbol: instrumentSymbolSchema,
+  priority: z.enum(WATCH_PRIORITIES).default(WATCH_PRIORITY.MEDIUM),
   narrative: z.enum(PLAN_NARRATIVES),
   notes: text,
   planIds: z
@@ -60,6 +63,14 @@ export const watchlistInputSchema = z.object({
       "A symbol can appear once per week.",
     ),
 });
+
+export function prioritizeWatchItems(items: readonly WatchItem[]) {
+  return items.toSorted(
+    (a, b) =>
+      WATCH_PRIORITIES.indexOf(a.priority) -
+      WATCH_PRIORITIES.indexOf(b.priority),
+  );
+}
 
 export function watchlistWeeks(
   entries: readonly WeeklyWatchlist[],

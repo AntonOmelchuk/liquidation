@@ -1,5 +1,6 @@
 import { deletedPlan } from "@liquidation/domain/journal/trash/trash";
 import { netCents } from "@liquidation/domain/trades/trade";
+import { prioritizeWatchItems } from "@liquidation/domain/workspace/planning";
 import type { WeeklyWatchlist } from "@liquidation/domain/workspace/types";
 import { watchlistSummary } from "@liquidation/domain/workspace/watchlist-analytics";
 import { planHref } from "../../../app/page.ts";
@@ -54,7 +55,7 @@ export function WatchlistContent({
       )}
       {totalAssets ? (
         <ul className="watch-summary-list">
-          {entry.items.map((item) => {
+          {prioritizeWatchItems(entry.items).map((item) => {
             const closed = closedBySymbol.get(item.symbol) ?? [];
             const open = openBySymbol.get(item.symbol)?.length ?? 0;
             const missed = missedBySymbol.get(item.symbol)?.length ?? 0;
@@ -65,10 +66,21 @@ export function WatchlistContent({
             return (
               <li key={item.symbol}>
                 <div className="panel-heading">
-                  <strong className="instrument-label">
-                    <InstrumentIcons symbol={item.symbol} />
-                    {item.symbol}
-                  </strong>
+                  <div className="watch-asset-identity">
+                    <strong className="instrument-label">
+                      <InstrumentIcons symbol={item.symbol} />
+                      {item.symbol}
+                    </strong>
+                    <span
+                      className="watch-priority"
+                      data-priority={item.priority}
+                    >
+                      <span className="visually-hidden">
+                        {m.assetPriority}{" "}
+                      </span>
+                      {m.watchPriorities[item.priority]}
+                    </span>
+                  </div>
                   <span className="watch-asset-result subdued">
                     <DirectionBadge direction={item.narrative}>
                       {p[item.narrative]}

@@ -192,6 +192,7 @@ test("summarizes linked decisions and active journal records for only the watche
     items: [
       {
         symbol: "EURUSD",
+        priority: "medium",
         narrative: "bullish",
         notes: "",
         planIds: [worked.id, failed.id, voided.id],

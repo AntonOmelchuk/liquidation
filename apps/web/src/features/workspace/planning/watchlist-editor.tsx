@@ -4,6 +4,7 @@ import {
   REPORT_GRADES,
   WATCHLIST_LIMIT,
   WATCH_OUTCOME,
+  WATCH_PRIORITY,
   WORKSPACE_RECORD,
   WORKSPACE_TEXT_LIMIT,
 } from "@liquidation/domain/workspace/constants";
@@ -34,6 +35,7 @@ export function WatchlistEditor({
   const { t } = useLocale();
   const m = usePlanningMessages();
   const [symbol, setSymbol] = useState("");
+  const [newestSymbol, setNewestSymbol] = useState<string>();
   const [revision] = useState(entry?.revision);
   const [items, setItems] = useState<WatchDraft[]>(() =>
     (entry?.items ?? []).map(({ screenshotIds, ...item }) => ({
@@ -81,7 +83,7 @@ export function WatchlistEditor({
             defaultValue={entry?.outlook}
           />
         </label>
-        <div className="journal-filters">
+        <div className="watchlist-add-asset">
           <InstrumentPicker
             value={symbol}
             onChange={setSymbol}
@@ -94,9 +96,9 @@ export function WatchlistEditor({
             onClick={() => {
               if (!canAdd) return;
               setItems((current) => [
-                ...current,
                 {
                   symbol: candidate.data,
+                  priority: WATCH_PRIORITY.MEDIUM,
                   narrative: PLAN_NARRATIVE.NEUTRAL,
                   notes: "",
                   planIds: [],
@@ -104,7 +106,9 @@ export function WatchlistEditor({
                   review: "",
                   images: [],
                 },
+                ...current,
               ]);
+              setNewestSymbol(candidate.data);
               setSymbol("");
             }}
           >
@@ -117,6 +121,7 @@ export function WatchlistEditor({
               key={item.symbol}
               week={week}
               item={item}
+              focusNotes={item.symbol === newestSymbol}
               disabled={saving}
               onChange={(next) =>
                 setItems((current) =>

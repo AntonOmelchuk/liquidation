@@ -43,6 +43,7 @@ export type WatchlistEditorProps = {
 export type WatchItemEditorProps = {
   week: string;
   item: WatchDraft;
+  focusNotes: boolean;
   onChange: (next: WatchDraft) => void;
   onRemove: () => void;
   disabled: boolean;

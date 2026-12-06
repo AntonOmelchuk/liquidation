@@ -1,3 +1,4 @@
+import { WATCH_PRIORITY } from "@liquidation/domain/workspace/constants";
 import { LANGUAGE } from "../../../shared/constants.ts";
 import { useLocale } from "../../../shared/messages.ts";
 
@@ -42,6 +43,12 @@ const en = {
   previousWeek: "Previous week",
   noWatchlist: "Choose the markets you want to track for this week.",
   addAsset: "Add asset",
+  assetPriority: "Priority",
+  watchPriorities: {
+    [WATCH_PRIORITY.HIGH]: "High",
+    [WATCH_PRIORITY.MEDIUM]: "Medium",
+    [WATCH_PRIORITY.LOW]: "Low",
+  },
   assetNotes: "Market context, levels and conditions",
   weekOutlook: "Weekly outlook",
   weekReview: "Weekly review",
@@ -167,6 +174,12 @@ const uk: typeof en = {
   previousWeek: "Попередній тиждень",
   noWatchlist: "Обери ринки, за якими хочеш стежити цього тижня.",
   addAsset: "Додати актив",
+  assetPriority: "Пріоритет",
+  watchPriorities: {
+    [WATCH_PRIORITY.HIGH]: "Високий",
+    [WATCH_PRIORITY.MEDIUM]: "Середній",
+    [WATCH_PRIORITY.LOW]: "Низький",
+  },
   assetNotes: "Контекст ринку, рівні й умови",
   weekOutlook: "Огляд тижня",
   weekReview: "Рев’ю тижня",
