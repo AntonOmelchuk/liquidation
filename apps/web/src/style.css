@@ -641,6 +641,19 @@ button:not(:disabled):hover {
 .timeline-form h3 {
   margin: 0;
 }
+.trade-financial-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.85rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.trade-financial-preview > span {
+  color: var(--muted);
+}
 .statistics-facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));

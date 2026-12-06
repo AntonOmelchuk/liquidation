@@ -1,6 +1,7 @@
 import {
   backtestCommand,
   backtestResults,
+  samplePriceResult,
   sampleResult,
 } from "@liquidation/domain/backtests/backtest";
 import { randomUUID } from "node:crypto";
@@ -9,6 +10,29 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { createJournal } from "../../../apps/local-server/src/journal.ts";
+
+test("prices set the initial risk and optional costs reduce only the net R", () => {
+  const sample = {
+    direction: "long",
+    entry: 1.29333,
+    stop: 1.29184,
+    exit: 1.30005,
+    costsR: 1,
+  } as const;
+  expect(samplePriceResult(sample)).toBeCloseTo(4.510067);
+  expect(sampleResult(sample)).toBeCloseTo(3.510067);
+  expect(sampleResult({ ...sample, costsR: 0 })).toBe(
+    samplePriceResult(sample),
+  );
+  expect(
+    samplePriceResult({
+      ...sample,
+      direction: "short",
+      stop: 1.29482,
+      exit: sample.entry,
+    }),
+  ).toBe(0);
+});
 
 test("validates the initial stop, stores evidence and keeps simulated records outside real trades", async () => {
   const directory = await mkdtemp(join(tmpdir(), "liquidation-backtest-"));

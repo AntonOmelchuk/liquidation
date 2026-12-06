@@ -6,6 +6,12 @@ export const calendarDate = (day: string) => new Date(day + "T12:00:00Z");
 export const weekIndex = (date: Date) =>
   (date.getUTCDay() + WEEK_LENGTH - 1) % WEEK_LENGTH;
 
+export function defaultPreparationPeriod(day: string) {
+  return weekIndex(calendarDate(day)) >= WEEK_LENGTH - 2
+    ? PERIOD.WEEK
+    : PERIOD.DAY;
+}
+
 export function localDay(iso: string) {
   const date = new Date(iso);
   return dateKey(new Date(date.getTime() - date.getTimezoneOffset() * 60_000));

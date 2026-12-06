@@ -9,7 +9,7 @@ import {
 } from "@liquidation/domain/journal/trash/trash";
 import { TRADE_SESSION } from "@liquidation/domain/trades/constants";
 import { TradeTestBadge } from "./trade-test-badge.tsx";
-import type { TradeLinks } from "@liquidation/domain/trades/types";
+import type { TradeAssociationsProps } from "./types.ts";
 import { accountHref, planHref, playbookHref } from "../../../app/page.ts";
 import { EMPTY_VALUE } from "../../../shared/constants.ts";
 import { useLocale } from "../../../shared/messages.ts";
@@ -17,6 +17,7 @@ import { usePlaybookMessages } from "../../playbooks/messages.ts";
 import { useJournal } from "../data/store.ts";
 import { useTrashMessages } from "../../trash/messages.ts";
 import { useTradeRecordMessages } from "./messages.ts";
+import "./trade-records.css";
 
 export function TradeAssociations({
   planId,
@@ -31,7 +32,8 @@ export function TradeAssociations({
   mistakes,
   criticalMistakes,
   mistakesReviewed,
-}: TradeLinks) {
+  hideMistakes = false,
+}: TradeAssociationsProps) {
   const { t, language } = useLocale();
   const mistake = useMistakeMessages();
   const critical = new Set((criticalMistakes ?? []).map(tradeTagKey));
@@ -146,28 +148,31 @@ export function TradeAssociations({
               : rules.setupName || b.onlySetup}
           </dd>
         </div>
-        <div className="wide">
-          <dt>{t.mistakes}</dt>
-          <dd>
-            {mistakes?.length
-              ? mistakes.map((tag) => (
-                  <span
-                    className={
-                      critical.has(tradeTagKey(tag))
-                        ? "trade-tag trade-tag-critical"
-                        : "trade-tag"
-                    }
-                    key={tag}
-                  >
-                    {mistakeLabel(tag, language)}
-                    {critical.has(tradeTagKey(tag)) && " · " + mistake.critical}
-                  </span>
-                ))
-              : reviewedMistakes({ mistakes, mistakesReviewed })
-                ? mistake.noMistakes
-                : mistake.unreviewed}
-          </dd>
-        </div>
+        {!hideMistakes && (
+          <div className="wide">
+            <dt>{t.mistakes}</dt>
+            <dd>
+              {mistakes?.length
+                ? mistakes.map((tag) => (
+                    <span
+                      className={
+                        critical.has(tradeTagKey(tag))
+                          ? "trade-tag trade-tag-critical"
+                          : "trade-tag"
+                      }
+                      key={tag}
+                    >
+                      {mistakeLabel(tag, language)}
+                      {critical.has(tradeTagKey(tag)) &&
+                        " · " + mistake.critical}
+                    </span>
+                  ))
+                : reviewedMistakes({ mistakes, mistakesReviewed })
+                  ? mistake.noMistakes
+                  : mistake.unreviewed}
+            </dd>
+          </div>
+        )}
       </dl>
       {checks.some((check) => check.answers?.length) && (
         <div className="trade-checklists">

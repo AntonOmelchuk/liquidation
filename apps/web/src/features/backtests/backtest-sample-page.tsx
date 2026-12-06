@@ -1,4 +1,7 @@
-import { sampleResult } from "@liquidation/domain/backtests/backtest";
+import {
+  samplePriceResult,
+  sampleResult,
+} from "@liquidation/domain/backtests/backtest";
 import { backtestHref, backtestSampleHref } from "../../app/page.ts";
 import { EMPTY_VALUE } from "../../shared/constants.ts";
 import { numericTone } from "../../shared/format.ts";
@@ -61,7 +64,8 @@ export default function BacktestSamplePage({
     );
   }
   if (!sample) return null;
-  const r = sampleResult(sample);
+  const grossR = samplePriceResult(sample);
+  const netR = sampleResult(sample);
   return (
     <main className="layout">
       <RecordHeading
@@ -85,11 +89,26 @@ export default function BacktestSamplePage({
       />
       <MetricGrid compact>
         <MetricCard
-          label={t.result}
-          value={format.money.format(r) + " R"}
+          label={b.priceResult}
+          value={format.money.format(grossR) + " R"}
           icon="TREND"
-          tone={numericTone(r)}
+          tone={numericTone(grossR)}
         />
+        {sample.costsR > 0 && (
+          <>
+            <MetricCard
+              label={b.netResult}
+              value={format.money.format(netR) + " R"}
+              icon="TREND"
+              tone={numericTone(netR)}
+            />
+            <MetricCard
+              label={b.costsR}
+              value={format.money.format(sample.costsR) + " R"}
+              icon="WALLET"
+            />
+          </>
+        )}
         <MetricCard
           label={b.entryPrice}
           value={format.price.format(sample.entry)}
@@ -105,11 +124,6 @@ export default function BacktestSamplePage({
           value={format.price.format(sample.exit)}
           icon="CLOCK"
           detail={<DateText value={sample.closedAt} withTime />}
-        />
-        <MetricCard
-          label={b.costsR}
-          value={format.money.format(sample.costsR) + " R"}
-          icon="WALLET"
         />
       </MetricGrid>
       <Panel title={t.notes}>

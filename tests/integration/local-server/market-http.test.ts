@@ -13,8 +13,8 @@ import {
   BIQUOTE_QUOTES_URL,
   BUNDESBANK_TWO_YEAR_URL,
   ECB_DEPOSIT_RATE_URL,
+  FED_ODDS_API_URL,
   FRED_CSV_URL,
-  POLYMARKET_SEARCH_URL,
   TREASURY_CSV_BASE,
 } from "../../../apps/local-server/src/market/constants.ts";
 
@@ -61,8 +61,8 @@ it("serves the market panels and release reaction through the loopback-only API 
           TREASURY_CSV_BASE,
           BUNDESBANK_TWO_YEAR_URL,
           ECB_DEPOSIT_RATE_URL,
+          FED_ODDS_API_URL,
           FRED_CSV_URL,
-          POLYMARKET_SEARCH_URL,
         ].some((source) => String(url).startsWith(source))
       )
         return Promise.resolve(new Response(null, { status: 503 }));

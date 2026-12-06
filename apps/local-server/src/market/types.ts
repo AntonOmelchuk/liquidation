@@ -19,11 +19,10 @@ export type CalendarReader = () => Promise<CalendarFeed>;
 export type MacroReader = () => Promise<MacroSnapshot>;
 export type MacroSourceSnapshot<Value> = {
   value: Value;
-  observedAt: string;
   stale: boolean;
 };
 export type DailySeries = ReadonlyMap<string, number>;
-export type PolymarketFedQuote = Omit<FedOdds, "observedAt" | "stale">;
+export type FedOddsSnapshot = Omit<FedOdds, "stale">;
 export type QuoteReader = (
   symbols: readonly string[],
 ) => Promise<QuoteSnapshot | null>;

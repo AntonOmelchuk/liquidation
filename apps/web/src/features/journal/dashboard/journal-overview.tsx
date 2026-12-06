@@ -1,6 +1,6 @@
 import { isOpenPlan } from "@liquidation/domain/plans/plan-lifecycle";
-import { PERIOD } from "@liquidation/domain/workspace/constants";
 import {
+  defaultPreparationPeriod,
   localDay,
   periodBounds,
   shiftDay,
@@ -25,7 +25,12 @@ import { useJournal } from "../data/store.ts";
 import { ReviewPanel } from "./review-panel.tsx";
 
 export function JournalOverview({ today }: { today: string }) {
-  const [period, setPeriod] = useState<PreparationPeriod>(PERIOD.DAY);
+  const [choice, setChoice] = useState<{
+    day: string;
+    period: PreparationPeriod;
+  }>();
+  const period =
+    choice?.day === today ? choice.period : defaultPreparationPeriod(today);
   const { t } = useLocale();
   const m = useWorkspaceMessages();
   const p = usePlanMessages();
@@ -41,9 +46,9 @@ export function JournalOverview({ today }: { today: string }) {
           key={period + ":" + start}
           day={today}
           period={period}
-          onPeriodChange={setPeriod}
+          onPeriodChange={(next) => setChoice({ day: today, period: next })}
         />
-        <ReviewPanel today={today} />
+        <ReviewPanel key={today} today={today} />
         <CalendarPanel />
       </div>
       <div className="layout">

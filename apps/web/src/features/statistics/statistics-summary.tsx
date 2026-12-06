@@ -6,11 +6,27 @@ import { useLocale } from "../../shared/messages.ts";
 import { InfoTip } from "../../shared/ui/info-tip.tsx";
 import { useStatisticsMessages } from "./messages.ts";
 import type { StatisticsSummaryProps } from "./types.ts";
+import type { TradeStatistics } from "@liquidation/domain/analytics/types";
 
 export function StatisticsSummary({ metrics, trades }: StatisticsSummaryProps) {
+  const values = useTradeCashSeries(trades);
+  return (
+    <>
+      <TradeMetricCards stats={metrics} values={values} />
+      <StatisticsFacts metrics={metrics} />
+    </>
+  );
+}
+
+export function StatisticsFacts({
+  metrics,
+  assessedLabel,
+}: {
+  metrics: TradeStatistics;
+  assessedLabel?: string;
+}) {
   const { t, format } = useLocale();
   const s = useStatisticsMessages();
-  const values = useTradeCashSeries(trades);
   const decimal = (value: number | null) =>
     value === null ? EMPTY_VALUE : format.money.format(value);
   const facts = [
@@ -27,7 +43,7 @@ export function StatisticsSummary({ metrics, trades }: StatisticsSummaryProps) {
     ],
     [
       s.lowest,
-      metrics.count ? decimal(metrics.lowestPnl) : EMPTY_VALUE,
+      metrics.countWithValue ? decimal(metrics.lowestPnl) : EMPTY_VALUE,
       numericTone(metrics.lowestPnl),
     ],
     [
@@ -49,14 +65,15 @@ export function StatisticsSummary({ metrics, trades }: StatisticsSummaryProps) {
 
   return (
     <>
-      <TradeMetricCards stats={metrics} values={values} />
       <details className="panel analytics-more statistics-summary">
         <summary>{t.statistics}</summary>
         <dl className="statistics-facts">
           <div>
             <dt>
-              {s.sample}{" "}
-              <InfoTip label={s.sample} text={s.initialRiskCountHint} />
+              {assessedLabel ?? s.sample}{" "}
+              {!assessedLabel && (
+                <InfoTip label={s.sample} text={s.initialRiskCountHint} />
+              )}
             </dt>
             <dd>{format.integer.format(metrics.countWithRisk)}</dd>
           </div>

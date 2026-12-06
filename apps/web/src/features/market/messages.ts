@@ -38,8 +38,8 @@ const en = {
   macroFed: "Fed",
   macroEcb: "ECB deposit rate",
   macroHike25: "Exactly +25 bp",
-  macroOddsChange: "24h change",
-  macroObserved: "Retrieved",
+  macroOddsChange: "Since previous snapshot",
+  macroOddsDay: "As of",
   macroStale: "Last available data",
   macroUnavailable: "Data unavailable",
   macroOddsUnavailable: "Odds for this meeting are unavailable",
@@ -66,7 +66,7 @@ const en = {
     },
     odds: {
       label: "Chance of a Fed hike",
-      text: "A market estimate based on Polymarket contracts for the next Fed decision. It adds the prices for a 25 bp hike and a hike of 50 bp or more. The estimate moves with contract prices and can be more volatile when trading is thin.",
+      text: "A daily estimate for the next Fed decision based on Fed Funds futures. The main figure covers any increase. The card shows a 25 bp hike separately. The change compares the two latest daily snapshots.",
     },
   },
   macroCountdown: (days: number, hours: number, minutes: number) =>
@@ -144,8 +144,8 @@ const uk: typeof en = {
   macroFed: "ФРС",
   macroEcb: "Депозитна ставка ЄЦБ",
   macroHike25: "Рівно +25 б.п.",
-  macroOddsChange: "Зміна за 24 год.",
-  macroObserved: "Отримано",
+  macroOddsChange: "Від попереднього зрізу",
+  macroOddsDay: "Станом на",
   macroStale: "Останні доступні дані",
   macroUnavailable: "Дані недоступні",
   macroOddsUnavailable: "Оцінка для цього засідання недоступна",
@@ -172,7 +172,7 @@ const uk: typeof en = {
     },
     odds: {
       label: "Імовірність підвищення ставки ФРС",
-      text: "Ринкова оцінка за контрактами Polymarket для наступного рішення ФРС. Вона складається з цін сценаріїв +25 б.п. і +50 б.п. або більше. Оцінка змінюється разом із цінами контрактів і може коливатися сильніше за низької ліквідності.",
+      text: "Денна оцінка для найближчого рішення ФРС за цінами ф’ючерсів Fed Funds. Основне число охоплює всі сценарії підвищення. Картка окремо показує оцінку підвищення рівно на 25 б.п. Зміна порівнює два останні денні зрізи.",
     },
   },
   macroCountdown: (days, hours, minutes) =>

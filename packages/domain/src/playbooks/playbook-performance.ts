@@ -26,7 +26,10 @@ export function playbookResults(trades: readonly Trade[]) {
   };
 }
 
-export function adherence(trades: readonly Trade[], phase: ChecklistPhase) {
+export function adherence(
+  trades: readonly Pick<Trade, "playbook">[],
+  phase: ChecklistPhase,
+) {
   const answers = trades.flatMap((trade) =>
     trade.playbook?.[phase] ? [trade.playbook[phase]] : [],
   );
@@ -47,7 +50,10 @@ export function playbookReviewProgress(book: Playbook, closed: number) {
   };
 }
 
-export function ruleOutcomes(book: Playbook, linked: readonly Trade[]) {
+export function recordedRuleExceptions<Item extends Pick<Trade, "playbook">>(
+  book: Playbook,
+  linked: readonly Item[],
+) {
   const assessed = linked.filter(
     ({ playbook }) =>
       playbook &&
@@ -80,15 +86,26 @@ export function ruleOutcomes(book: Playbook, linked: readonly Trade[]) {
           {
             rule,
             misses,
-            results: playbookResults(misses.map(({ trade }) => trade)),
           },
         ]
       : [];
   });
+  return { rows, assessed };
+}
+
+export function ruleOutcomes(book: Playbook, linked: readonly Trade[]) {
+  const { rows, assessed } = recordedRuleExceptions(book, linked);
   const allKept = assessed.filter(
     ({ playbook }) =>
       (playbook?.entry === undefined || allMet(playbook.entry)) &&
       (playbook?.management === undefined || allMet(playbook.management)),
   );
-  return { rows, assessed: assessed.length, allKept: playbookResults(allKept) };
+  return {
+    rows: rows.map((row) => ({
+      ...row,
+      results: playbookResults(row.misses.map(({ trade }) => trade)),
+    })),
+    assessed: assessed.length,
+    allKept: playbookResults(allKept),
+  };
 }

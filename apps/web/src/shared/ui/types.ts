@@ -17,6 +17,7 @@ export type TradeSideBadgeProps = { side: TradeDirection };
 export type TradeSideFieldProps = {
   value?: TradeDirection;
   optional?: boolean;
+  onChange?: ComponentProps<"select">["onChange"];
 };
 
 export type InstrumentIconsProps = { symbol: string };

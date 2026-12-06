@@ -1,6 +1,10 @@
 import { selectedGroupTrades } from "@liquidation/domain/analytics/group-selection";
 import { tradeStatistics } from "@liquidation/domain/analytics/trade-statistics";
-import type { TradeGroupRecords } from "@liquidation/domain/analytics/types";
+import type {
+  GroupRecords,
+  TradeGroupRecords,
+  TradeStatistics,
+} from "@liquidation/domain/analytics/types";
 import { useState } from "react";
 import { EMPTY_VALUE } from "../../shared/constants.ts";
 import { numericTone } from "../../shared/format.ts";
@@ -10,6 +14,13 @@ import { useStatisticsMessages } from "./messages.ts";
 import type { GroupCheckboxProps, GroupSelectionProps } from "./types.ts";
 
 export function useTradeGroupSelection(groups: readonly TradeGroupRecords[]) {
+  return useResultGroupSelection(groups, tradeStatistics);
+}
+
+export function useResultGroupSelection<Record extends { id: string }>(
+  groups: readonly GroupRecords<Record>[],
+  measure: (records: readonly Record[]) => TradeStatistics,
+) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -23,7 +34,7 @@ export function useTradeGroupSelection(groups: readonly TradeGroupRecords[]) {
     all,
     partial: Boolean(keys.size && !all),
     records,
-    metrics: tradeStatistics(records),
+    metrics: measure(records),
     toggle(key: string) {
       setSelected((previous) => {
         const next = new Set(previous);
@@ -72,7 +83,10 @@ export function GroupCheckbox({
   );
 }
 
-export function GroupSelectionSummary({ selection }: GroupSelectionProps) {
+export function GroupSelectionSummary({
+  selection,
+  resultLabel,
+}: GroupSelectionProps) {
   const { t, format } = useLocale();
   const s = useStatisticsMessages();
   const { metrics, keys } = selection;
@@ -96,8 +110,10 @@ export function GroupSelectionSummary({ selection }: GroupSelectionProps) {
         </b>
       </span>
       <span>
-        {t.pnl}{" "}
-        <b className={numericTone(metrics.net)}>{amount(metrics.net)}</b>
+        {resultLabel ?? t.pnl}{" "}
+        <b className={numericTone(metrics.net)}>
+          {amount(metrics.countWithValue ? metrics.net : null)}
+        </b>
       </span>
       <span>
         PF <b>{amount(metrics.profitFactor)}</b>

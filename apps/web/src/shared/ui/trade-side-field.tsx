@@ -6,6 +6,7 @@ import type { TradeSideFieldProps } from "./types.ts";
 export function TradeSideField({
   value,
   optional = false,
+  onChange,
 }: TradeSideFieldProps) {
   const { t } = useLocale();
   return (
@@ -13,6 +14,7 @@ export function TradeSideField({
       label={t.side}
       name="direction"
       defaultValue={value ?? (optional ? "" : TRADE_SIDE.LONG)}
+      onChange={onChange}
     >
       {optional && <option value="">{t.unspecified}</option>}
       <option value={TRADE_SIDE.LONG}>{t.long}</option>

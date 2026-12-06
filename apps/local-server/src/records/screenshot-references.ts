@@ -56,6 +56,8 @@ export function journalScreenshotIds({
     ...trashedRecords(trash, TRASH_KIND.THOUGHT),
     ...workspace.missedTrades,
     ...trashedRecords(trash, TRASH_KIND.MISSED),
+    ...workspace.marketReviews,
+    ...trashedRecords(trash, TRASH_KIND.MARKET_REVIEW),
   ])
     add(item.screenshotIds);
   for (const list of [

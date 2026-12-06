@@ -43,8 +43,14 @@ export type StatisticsSummaryProps = {
 
 export type TradeAnalysisProps = { trades: readonly Trade[] };
 
-export type GroupSelection = ReturnType<typeof useTradeGroupSelection>;
-export type GroupSelectionProps = { selection: GroupSelection };
+export type GroupSelection = Omit<
+  ReturnType<typeof useTradeGroupSelection>,
+  "records"
+>;
+export type GroupSelectionProps = {
+  selection: GroupSelection;
+  resultLabel?: string;
+};
 export type GroupCheckboxProps = GroupSelectionProps & {
   groupKey: string;
   label: string;

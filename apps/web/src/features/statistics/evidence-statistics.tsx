@@ -4,6 +4,7 @@ import {
   GroupSelectionSummary,
   useTradeGroupSelection,
 } from "./group-selection.tsx";
+import type { Trade } from "@liquidation/domain/trades/types";
 import { summarizePrices } from "@liquidation/domain/analytics/trade-risk";
 import { tradeStatistics } from "@liquidation/domain/analytics/trade-statistics";
 import { ruleOutcomes } from "@liquidation/domain/playbooks/playbook-performance";
@@ -20,7 +21,6 @@ export function EvidenceStatistics({ trades }: TradeAnalysisProps) {
   const { t, format } = useLocale();
   const a = useAdvancedStatisticsMessages();
   const books = useAllKnownPlaybooks();
-  const prices = summarizePrices(trades);
   const money = (value: number | null) =>
     value === null ? EMPTY_VALUE : format.money.format(value);
   const be = [
@@ -59,31 +59,7 @@ export function EvidenceStatistics({ trades }: TradeAnalysisProps) {
   return (
     <>
       <div className="analysis-chart-grid">
-        <Panel title={a.prices}>
-          <div className="table compact-record-table">
-            <table aria-label={a.prices}>
-              <thead>
-                <tr>
-                  <th>{a.prices}</th>
-                  <th>R</th>
-                  <th>{a.priceSample}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PRICE_METRIC_KEYS.map((key) => (
-                  <tr key={key}>
-                    <th scope="row">{a[key]}</th>
-                    <td>{money(prices[key].average)}</td>
-                    <td>{prices[key].count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {PRICE_METRIC_KEYS.every((key) => !prices[key].count) && (
-            <p>{a.noPrice}</p>
-          )}
-        </Panel>
+        <PriceEvidenceStatistics trades={trades} />
         <Panel title={a.breakeven}>
           <div className="table compact-record-table">
             <table aria-label={a.breakeven}>
@@ -171,5 +147,44 @@ export function EvidenceStatistics({ trades }: TradeAnalysisProps) {
         <GroupSelectionSummary selection={ruleSelection} />
       </Panel>
     </>
+  );
+}
+
+export function PriceEvidenceStatistics({
+  trades,
+}: {
+  trades: readonly Pick<Trade, "prices" | "direction">[];
+}) {
+  const { format } = useLocale();
+  const a = useAdvancedStatisticsMessages();
+  const prices = summarizePrices(trades);
+  const money = (value: number | null) =>
+    value === null ? EMPTY_VALUE : format.money.format(value);
+  return (
+    <Panel title={a.prices}>
+      <div className="table compact-record-table">
+        <table aria-label={a.prices}>
+          <thead>
+            <tr>
+              <th>{a.prices}</th>
+              <th>R</th>
+              <th>{a.priceSample}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRICE_METRIC_KEYS.map((key) => (
+              <tr key={key}>
+                <th scope="row">{a[key]}</th>
+                <td>{money(prices[key].average)}</td>
+                <td>{prices[key].count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {PRICE_METRIC_KEYS.every((key) => !prices[key].count) && (
+        <p>{a.noPrice}</p>
+      )}
+    </Panel>
   );
 }

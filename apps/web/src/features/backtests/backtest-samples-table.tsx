@@ -29,7 +29,7 @@ export function BacktestSamplesTable({ run }: { run: Backtest }) {
           <th scope="col">{t.timeframe}</th>
           <th scope="col">{t.opened}</th>
           <th scope="col">{t.closed}</th>
-          <th scope="col">{t.result}</th>
+          <th scope="col">{b.netResult}</th>
           <th scope="col">{t.notes}</th>
           <th scope="col" className="record-table-actions" />
         </tr>

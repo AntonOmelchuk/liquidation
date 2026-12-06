@@ -96,7 +96,7 @@ The US–DE two-year spread uses the latest observation date that [U.S. Treasury
 
 The dashboard shows the next policy releases from the bundled [FOMC](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) and [ECB](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) schedules, through January 2028 and December 2027 respectively. Times use the browser's time zone.
 
-The public [Polymarket Gamma API](https://docs.polymarket.com/api-reference/search/search-markets-events-and-profiles) supplies the market estimate for the next FOMC decision. Liquidation checks the meeting date and the complete set of active outcomes, then adds the Yes prices of the +25 bp and ≥50 bp contracts. It shows the +25 bp contract separately, the 24-hour change when available, and the retrieval time. Odds refresh every minute while the Journal is visible. A missing matching market leaves that meeting's odds unavailable. The strip uses public requests without API keys.
+The public feed from [PredictionMarketsPicks](https://predictionmarketspicks.com/tools/fed-rate-tracker/divergence) provides daily estimates for the next FOMC decision from CME Fed Funds futures. The dashboard shows the estimate for any hike and for a hike of exactly 25 bp, with the snapshot date and the change since the previous daily snapshot when available. The local server caches successful responses for five minutes and keeps the last available snapshot for the same meeting during a source outage. The strip uses public requests without API keys.
 
 The header shows a quote of the day. In English the local server fetches the [ZenQuotes daily quote](https://docs.zenquotes.io/zenquotes-documentation/) and caches the result for its local day. Ukrainian uses a local rotation, which also supplies an English reflection when the service is unavailable.
 
@@ -158,6 +158,8 @@ The P&L calendar opens on the month of the most recent trade close or open-posit
 2. Save the entry. Each checkbox saves directly from the dashboard or the entry page.
 3. Open **Thoughts and tasks** in the navigation to choose a date and view daily or weekly history.
 
+On Saturday and Sunday the dashboard and the thoughts index open the current week's entry. The period switcher also lets you open the daily entry.
+
 ### Weekly watchlist
 
 1. Use **Create watchlist** from the journal or **Weekly watchlist** page. When this week's list already exists, the main action starts the week after the latest saved list. To select a particular empty week, move to it with the date field and use its creation action. Each week runs Monday through Sunday in the browser's local calendar.
@@ -194,7 +196,7 @@ Open **Plans** to create a market narrative and an execution plan for a day or a
 ### Recording a missed trade
 
 1. Select **Missed trades** at the top of Journal or in a DRC/WRC and choose **Add missed trade**. The report shows missed entries within its calendar dates. The Journal lists the full history.
-2. Enter the market, direction, missed entry time, reason and context. Choose a reason such as fear, distraction, timing, hesitation, execution or other. Attach a chart if useful. Link an existing plan for the same symbol and direction if the missed trade belongs to that plan. One active missed entry can be linked to each plan.
+2. Enter the market, direction, missed entry time and reason. Under **Trading context**, add the playbook, setup, trading style, timeframe, session, intended order type and entry test as applicable. A linked plan can suggest the playbook for a new entry. Attach a chart if useful. One active missed entry can be linked to a plan for the same symbol and direction.
 3. Leave the hypothetical outcome pending until you can assess the setup. Edit the saved entry, enable **Reviewed hypothetical outcome**, and enter its hypothetical exit time and estimated net R, including trading costs if applicable. Negative and zero outcomes are supported. Optionally enter the initial monetary risk you intended to use.
 4. The panel shows the recorded opportunities, reviewed net R and monetary estimate. With an estimated risk of 25 and a net result of 2R, the hypothetical P&L is 50 in the journal currency. An assessed entry without a monetary risk value contributes to the R total and has an unavailable monetary estimate. Edit or delete each entry independently of its report card.
 
@@ -210,7 +212,15 @@ Open **Plans → Plan performance** and choose a breakdown by instrument, playbo
 
 Each row shows the plan count, win rate among decided plans, linked closed trades and actual R. The **With initial risk** count shows how many trades contribute to actual R when the figures differ. **Missed opportunities** counts plans marked **Missed opportunity** or **Worked without my entry**. **Missed result (R)** sums eligible assessed misses for those plans, including their linked missed-entry records when present. Date filtering chooses plans. Their actual result uses all linked closed trades.
 
-Open **Missed trades** from the journal to see recorded opportunities with their estimated R and potential P&L grouped by instrument and reason. Click a ticker to see the full notes and screenshots. Opportunities with actual execution through a linked plan are kept in the list and excluded from the potential result. Break-even reviews have their own summary.
+Open **Missed trades** from the Journal for the overview, factor breakdown, trade list and insights. Filter by missed entry date, instrument, account, trading context or linked market review. Select a group name to see its entries, or check groups to calculate their combined results. Pick R or money for the totals, profit factor, expectancy and drawdown. The win rate divides positive-R estimates by all eligible reviewed outcomes, including zero. Monetary metrics use entries with an estimated cash risk. Entries linked to an executed plan stay in the list. The hypothetical metrics use unexecuted, reviewed opportunities.
+
+The page shows cumulative curves by hypothetical close time, breakdowns by entry period, price excursions, entry checklist results and break-even reviews. Add planned prices and checklist answers in the trade editor to populate evidence metrics. Insights use measured outcomes in the selected unit and provide a what-if comparison for keeping or excluding groups.
+
+### Weekly market reviews
+
+Open **Backtests → Market reviews**. Record the instrument, week and timeframe, then add charts, day-by-day observations, a weekly conclusion and a question to test. The archive filters by instrument, week and timeframe.
+
+Use **Add missed trade** in a saved review or **Save and add a missed trade** while editing. The form starts with the review's instrument, timeframe and a date in the review week. The saved entry appears in both the review and the journal's missed trades, and its details link back to the review.
 
 ## Playbooks
 

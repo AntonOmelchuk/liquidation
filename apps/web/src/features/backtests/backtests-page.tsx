@@ -8,7 +8,11 @@ import {
   sampleResult,
 } from "@liquidation/domain/backtests/backtest";
 import { realizedR } from "@liquidation/domain/trades/trade";
-import { NEW_BACKTEST_HREF, PAGE_HASHES } from "../../app/constants.ts";
+import {
+  MARKET_REVIEWS_HREF,
+  NEW_BACKTEST_HREF,
+  PAGE_HASHES,
+} from "../../app/constants.ts";
 import {
   backtestHref,
   backtestSampleHref,
@@ -72,7 +76,7 @@ function BacktestMetrics({ samples }: BacktestMetricsProps) {
         }
       />
       <MetricCard
-        label={t.result}
+        label={b.netResult}
         value={
           result.totalR === null
             ? EMPTY_VALUE
@@ -111,9 +115,14 @@ export function BacktestsPage() {
     <main>
       <header className="page-heading">
         <h1>{b.title}</h1>
-        <a className="action-link" href={NEW_BACKTEST_HREF}>
-          ＋ {b.new}
-        </a>
+        <div className="workspace-actions">
+          <a className="action-link secondary" href={MARKET_REVIEWS_HREF}>
+            {b.marketReviews}
+          </a>
+          <a className="action-link" href={NEW_BACKTEST_HREF}>
+            ＋ {b.new}
+          </a>
+        </div>
       </header>
       {entries.length ? (
         <div className="record-card-grid">
@@ -180,7 +189,7 @@ function BacktestComparison({ run, trades }: BacktestComparisonProps) {
               <th scope="col">{b.source}</th>
               <th scope="col">{t.count}</th>
               <th scope="col">{b.measured}</th>
-              <th scope="col">{t.result}</th>
+              <th scope="col">{b.netResult}</th>
               <th scope="col">{b.expectancy}</th>
             </tr>
           </thead>

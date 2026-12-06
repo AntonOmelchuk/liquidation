@@ -19,6 +19,12 @@ export function TradeMetricCards({
   currency,
   ready = true,
   overviewOnly,
+  resultLabel,
+  countLabel,
+  winLabel,
+  expectancyLabel,
+  drawdownLabel,
+  unit,
 }: TradeMetricCardsProps) {
   const { t, format, language } = useLocale();
   const m = useTradeMetricMessages();
@@ -31,6 +37,9 @@ export function TradeMetricCards({
     signDisplay: "exceptZero",
   });
   const count = format.integer.format(stats.count);
+  const measured = !resultLabel || stats.countWithValue > 0;
+  const display = (value: number, signedValue = true) =>
+    (signedValue ? signed : money).format(value) + (unit ?? "");
   const outcomes = metricParts(format.integer, [
     [METRIC_TONE.POSITIVE, m.wins, stats.wins],
     [METRIC_TONE.NEUTRAL, m.flat, stats.flat],
@@ -49,24 +58,24 @@ export function TradeMetricCards({
     peak = Math.max(peak, value);
     return value - peak;
   });
-  const chartUnit = currency ? " " + currency : undefined;
+  const chartUnit = currency ? " " + currency : unit;
 
   return (
     <MetricGrid label={t.statistics}>
       <MetricCard
-        label={t.pnl}
-        value={ready ? signed.format(stats.net) : EMPTY_VALUE}
+        label={resultLabel ?? t.pnl}
+        value={ready && measured ? display(stats.net) : EMPTY_VALUE}
         tone={numericTone(stats.net) ?? METRIC_TONE.NEUTRAL}
         icon="TREND"
         featured
-        detail={ready ? t.count + " · " + count : undefined}
+        detail={ready ? (countLabel ?? t.count) + " · " + count : undefined}
       >
         <SeriesChart
           compact
           signed
           values={values}
           unit={chartUnit}
-          label={t.cumulative}
+          label={resultLabel ?? t.cumulative}
         />
       </MetricCard>
       <MetricCard
@@ -89,7 +98,7 @@ export function TradeMetricCards({
         <MetricGauge parts={gains} />
       </MetricCard>
       <MetricCard
-        label={t.win}
+        label={winLabel ?? t.win}
         value={
           stats.winRate === null
             ? EMPTY_VALUE
@@ -103,16 +112,16 @@ export function TradeMetricCards({
       {!overviewOnly && (
         <>
           <MetricCard
-            label={m.expectancy}
+            label={expectancyLabel ?? m.expectancy}
             value={
               stats.expectancy === null
                 ? EMPTY_VALUE
-                : signed.format(stats.expectancy)
+                : display(stats.expectancy)
             }
             tone={numericTone(stats.expectancy ?? 0)}
             icon="ACTIVITY"
             detail={
-              stats.count > 0 && (
+              stats.expectancy !== null && (
                 <>
                   <span>{m.averageTrade}</span>
                   <MetricDistribution parts={averages} />
@@ -122,18 +131,22 @@ export function TradeMetricCards({
             }
           />
           <MetricCard
-            label={m.maxDrawdown}
-            value={stats.count ? money.format(stats.maxDrawdown) : EMPTY_VALUE}
+            label={drawdownLabel ?? m.maxDrawdown}
+            value={
+              stats.count && measured
+                ? display(stats.maxDrawdown, false)
+                : EMPTY_VALUE
+            }
             tone={numericTone(-stats.maxDrawdown) ?? METRIC_TONE.NEUTRAL}
             icon="DRAWDOWN"
-            detail={stats.count ? m.peakToTrough : undefined}
+            detail={stats.count && measured ? m.peakToTrough : undefined}
           >
             <SeriesChart
               compact
               signed
               values={drawdowns}
               unit={chartUnit}
-              label={m.drawdown}
+              label={drawdownLabel ?? m.drawdown}
             />
           </MetricCard>
         </>

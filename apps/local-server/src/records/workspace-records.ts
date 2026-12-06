@@ -10,7 +10,7 @@ import { learningScreenshotIds } from "@liquidation/domain/workspace/learning";
 import { isBreakevenReviewReason } from "@liquidation/domain/workspace/planning";
 import type { WorkspaceCommand } from "@liquidation/domain/workspace/types";
 import { InvalidJournalInput, JournalConflict } from "../errors.ts";
-import { assertPlaybookLink } from "./playbook-records.ts";
+import { assertPlaybookLink, recordTradePlaybook } from "./playbook-records.ts";
 import { assertScreenshotAttachments } from "./screenshot-attachments.ts";
 import { assertNewIdentity, latestTrashedRevision } from "./trash-records.ts";
 
@@ -103,6 +103,26 @@ export function mutateWorkspace(
         (item) => item.id === id,
         revision,
         (next, previous) => {
+          if (
+            input.marketReviewId &&
+            input.marketReviewId !== previous?.marketReviewId &&
+            !workspace.marketReviews.some(
+              ({ id }) => id === input.marketReviewId,
+            )
+          )
+            throw new InvalidJournalInput(
+              "The linked market review is unavailable.",
+            );
+          if (
+            input.accountId &&
+            input.accountId !== previous?.accountId &&
+            !journal.accounts.some(
+              ({ id, archived }) => id === input.accountId && !archived,
+            )
+          )
+            throw new InvalidJournalInput(
+              "The linked trading account is unavailable.",
+            );
           if (input.planId) {
             const plan =
               journal.plans.find(({ id }) => id === input.planId) ??
@@ -137,7 +157,36 @@ export function mutateWorkspace(
             new Set(input.screenshotIds),
             uploads,
           );
-          return { ...input, id, revision: next };
+          const playbook = recordTradePlaybook(
+            journal,
+            input.playbook,
+            previous?.playbook,
+          );
+          return { ...input, playbook, id, revision: next };
+        },
+      );
+      break;
+    }
+    case WORKSPACE_RECORD.MARKET_REVIEW: {
+      const { id, input, revision } = command;
+      if (revision === undefined)
+        assertNewIdentity(journal, TRASH_KIND.MARKET_REVIEW, id);
+      upsert(
+        workspace.marketReviews,
+        (item) => item.id === id,
+        revision,
+        (next, previous) => {
+          assertScreenshotAttachments(
+            new Set(previous?.screenshotIds),
+            new Set(input.screenshotIds),
+            uploads,
+          );
+          return {
+            ...input,
+            id,
+            revision: next,
+            updatedAt: new Date().toISOString(),
+          };
         },
       );
       break;

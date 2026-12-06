@@ -58,4 +58,10 @@ export type TradeMetricCardsProps = {
   currency?: string;
   ready?: boolean;
   overviewOnly?: boolean;
+  resultLabel?: string;
+  countLabel?: string;
+  winLabel?: string;
+  expectancyLabel?: string;
+  drawdownLabel?: string;
+  unit?: string;
 };

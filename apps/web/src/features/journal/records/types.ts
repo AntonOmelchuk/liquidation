@@ -74,7 +74,8 @@ export type TradeEvidenceFieldsProps = {
 
 export type OpenPositionsProps = { ready: boolean; account?: string };
 
-export type TradeTagFieldsProps = { initial?: TradeLinks };
+export type TradeTagFieldsProps = { initial?: TradeLinks; expanded?: boolean };
+export type TradeAssociationsProps = TradeLinks & { hideMistakes?: boolean };
 export type TradePriceFieldsProps = {
   initial?: TradeLinks;
   closed: boolean;
@@ -99,14 +100,24 @@ export type TradeRiskFieldsProps = {
   currency: string;
 };
 
-export type LinkedPlaybookRulesProps = {
-  book: Playbook;
-  initial?: PlaybookLink;
+export type PlaybookReviewProps = {
   historic: boolean;
+  optional?: boolean;
   closed: boolean;
   closing: boolean;
   context: EntryContext;
 };
+
+export type TradePlaybookFieldsProps = {
+  initial?: PlaybookLink;
+  suggestedId?: string;
+  review?: PlaybookReviewProps;
+};
+
+export type LinkedPlaybookRulesProps = Pick<
+  TradePlaybookFieldsProps,
+  "initial" | "review"
+> & { book: Playbook };
 
 export type TradeLinkFieldsProps = {
   openedAt: string;

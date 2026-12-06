@@ -1,8 +1,11 @@
 import { missedTradeEstimate } from "@liquidation/domain/analytics/plan-performance";
 import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
-import { deletedPlan } from "@liquidation/domain/journal/trash/trash";
 import { PAGE, PAGE_HASHES, PAGE_VIEW } from "../../../app/constants.ts";
-import { missedTradeHref, planHref } from "../../../app/page.ts";
+import {
+  marketReviewHref,
+  missedTradeHref,
+  newMissedTradeHref,
+} from "../../../app/page.ts";
 import type { Route } from "../../../app/types.ts";
 import { EMPTY_VALUE } from "../../../shared/constants.ts";
 import { numericTone } from "../../../shared/format.ts";
@@ -16,14 +19,16 @@ import { InstrumentLabel } from "../../../shared/ui/instrument-label.tsx";
 import { Panel, RecordHeading } from "../../../shared/ui/layout.tsx";
 import { MetricCard, MetricGrid } from "../../../shared/ui/metric-card.tsx";
 import { JOURNAL_STATUS } from "../../journal/data/constants.ts";
+import { useBacktestMessages } from "../../backtests/messages.ts";
 import { useJournal } from "../../journal/data/store.ts";
 import { JournalUnavailable } from "../../journal/journal-unavailable.tsx";
+import { useTradeRecordMessages } from "../../journal/records/messages.ts";
+import { TradeAssociations } from "../../journal/records/trade-associations.tsx";
 import { DeleteRecord } from "../../trash/delete-record.tsx";
-import { useTrashMessages } from "../../trash/messages.ts";
 import { useWorkspaceMessages } from "../messages.ts";
 import { usePlanningMessages } from "./messages.ts";
 import { MissedEditor } from "./missed-editor.tsx";
-import { MissedTradesPanel } from "./missed-trades-panel.tsx";
+import { MissedAnalytics } from "./missed-analytics.tsx";
 
 const listHref = PAGE_HASHES[PAGE.MISSED_TRADES];
 
@@ -33,17 +38,17 @@ export default function MissedTradesPage(
   const { t, format } = useLocale();
   const m = usePlanningMessages();
   const w = useWorkspaceMessages();
-  const d = useTrashMessages();
+  const b = useBacktestMessages();
+  const trade = useTradeRecordMessages();
   const id = "id" in route ? route.id : undefined;
   const status = useJournal((state) => state.status);
   const entry = useJournal((state) =>
     state.workspace.missedTrades.find((record) => record.id === id),
   );
-  const plan = useJournal((state) =>
-    state.plans.find((item) => item.id === entry?.planId),
-  );
-  const oldPlan = useJournal((state) =>
-    deletedPlan(state.trash, entry?.planId),
+  const review = useJournal((state) =>
+    state.workspace.marketReviews.find(
+      (item) => item.id === entry?.marketReviewId,
+    ),
   );
   if (status !== JOURNAL_STATUS.READY || (id && !entry))
     return (
@@ -55,13 +60,18 @@ export default function MissedTradesPage(
     );
   if (route.view === PAGE_VIEW.LIST)
     return (
-      <main>
+      <main className="layout statistics-page">
         <RecordHeading
           title={m.missedAnalytics}
           backHref={PAGE_HASHES.journal}
           backLabel={t.backJournal}
+          actions={
+            <a className="action-link" href={newMissedTradeHref()}>
+              ＋ {m.newMissed}
+            </a>
+          }
         />
-        <MissedTradesPanel showBreakdown />
+        <MissedAnalytics />
       </main>
     );
   if (route.view === PAGE_VIEW.EDIT || route.view === PAGE_VIEW.NEW) {
@@ -97,6 +107,11 @@ export default function MissedTradesPage(
           <>
             <TradeSideBadge side={entry.direction} />
             <DateText value={entry.missedAt} withTime />
+            {review && (
+              <a className="record-link" href={marketReviewHref(review.id)}>
+                {b.marketReview}
+              </a>
+            )}
           </>
         }
         actions={
@@ -139,19 +154,9 @@ export default function MissedTradesPage(
           tone={numericTone(cash ?? 0)}
         />
       </MetricGrid>
-      {(plan || oldPlan) && (
-        <Panel title={t.linkedPlan}>
-          {plan ? (
-            <a className="record-link" href={planHref(plan.id)}>
-              {plan.setup.title}
-            </a>
-          ) : (
-            <p>
-              {oldPlan?.setup.title} · {d.deleted}
-            </p>
-          )}
-        </Panel>
-      )}
+      <Panel title={trade.context}>
+        <TradeAssociations {...entry} hideMistakes />
+      </Panel>
       <Panel title={t.notes}>
         <p className="record-prose">{entry.notes || EMPTY_VALUE}</p>
         <ScreenshotGallery ids={entry.screenshotIds} />

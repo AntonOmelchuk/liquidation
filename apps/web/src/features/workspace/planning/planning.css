@@ -125,9 +125,18 @@
   width: 100%;
   line-height: 1.6;
 }
+.watchlist-add-asset {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) max-content;
+  align-items: end;
+  gap: 0.6rem;
+}
 .watch-assets {
   display: grid;
   gap: 1rem;
+}
+.watch-assets:empty {
+  display: none;
 }
 .watch-asset {
   display: grid;
@@ -138,6 +147,71 @@
 }
 .watch-asset h3 {
   margin: 0;
+}
+.watch-priority-field {
+  display: block;
+}
+.watch-priority-field legend {
+  margin-block-end: 0.35rem;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.watch-priority-options,
+.watch-asset-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+.watch-priority-options label {
+  position: relative;
+}
+.watch-priority {
+  --watch-priority-ink: var(--muted);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid
+    color-mix(in srgb, var(--watch-priority-ink) 38%, var(--border));
+  border-radius: 0.38rem;
+  background: color-mix(in srgb, var(--watch-priority-ink) 11%, var(--surface));
+  color: var(--watch-priority-ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+.watch-priority[data-priority="high"] {
+  --watch-priority-ink: var(--chart-caution);
+}
+.watch-priority[data-priority="medium"] {
+  --watch-priority-ink: var(--chart-flat);
+}
+.watch-priority::before {
+  content: "";
+  flex: none;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: var(--watch-priority-ink);
+}
+.watch-priority-options .watch-priority {
+  min-block-size: 2.65rem;
+  padding-inline: 0.65rem;
+  cursor: pointer;
+}
+.watch-priority-options input:not(:checked) + .watch-priority {
+  border-color: var(--field-border);
+  background: var(--field);
+  color: var(--text);
+}
+.watch-priority-options input:focus-visible + .watch-priority {
+  outline: 2px solid var(--section-accent);
+  outline-offset: 2px;
+}
+.watch-priority-options input:disabled + .watch-priority {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 .watch-plan-options {
   padding: 0.75rem 0.9rem;
@@ -171,6 +245,9 @@
 }
 .watch-summary-list li:last-child {
   border-bottom: 0;
+}
+.watch-summary-list .panel-heading {
+  flex-wrap: wrap;
 }
 .watch-asset-result {
   display: inline-flex;

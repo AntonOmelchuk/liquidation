@@ -15,6 +15,10 @@ import {
 import { highlightInputSchema } from "./highlights.ts";
 import { learningSchema } from "./learning.ts";
 import {
+  marketReviewInputSchema,
+  marketReviewSchema,
+} from "./market-review.ts";
+import {
   missedInputSchema,
   missedTradeSchema,
   thoughtInputSchema,
@@ -109,6 +113,7 @@ export const workspaceSchema = z.object({
   thoughts: z.array(thoughtSchema).default([]),
   watchlists: z.array(watchlistSchema).default([]),
   missedTrades: z.array(missedTradeSchema).default([]),
+  marketReviews: z.array(marketReviewSchema).default([]),
 });
 
 export const workspaceCommand = z.discriminatedUnion("record", [
@@ -131,6 +136,12 @@ export const workspaceCommand = z.discriminatedUnion("record", [
     id: z.uuid(),
     revision: revision.optional(),
     input: missedInputSchema,
+  }),
+  z.object({
+    record: z.literal(WORKSPACE_RECORD.MARKET_REVIEW),
+    id: z.uuid(),
+    revision: revision.optional(),
+    input: marketReviewInputSchema,
   }),
   z
     .object({

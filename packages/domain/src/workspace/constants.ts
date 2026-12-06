@@ -15,6 +15,7 @@ export const WORKSPACE_RECORD = {
   THOUGHT: "thought",
   WATCHLIST: "watchlist",
   MISSED: "missed",
+  MARKET_REVIEW: "market-review",
 } as const;
 export const WATCH_OUTCOME = {
   PENDING: "pending",
@@ -24,6 +25,16 @@ export const WATCH_OUTCOME = {
   MISSED: "missed",
 } as const;
 export const WATCH_OUTCOMES = Object.values(WATCH_OUTCOME);
+export const WATCH_PRIORITY = {
+  HIGH: "high",
+  MEDIUM: "medium",
+  LOW: "low",
+} as const;
+export const WATCH_PRIORITIES = [
+  WATCH_PRIORITY.HIGH,
+  WATCH_PRIORITY.MEDIUM,
+  WATCH_PRIORITY.LOW,
+] as const;
 export const WATCHLIST_LIMIT = 32;
 export const MISSED_REASON = {
   FEAR: "fear",

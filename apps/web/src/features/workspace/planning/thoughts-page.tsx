@@ -1,6 +1,7 @@
 import { PERIOD } from "@liquidation/domain/workspace/constants";
 import {
   calendarDate,
+  defaultPreparationPeriod,
   localDay,
   periodBounds,
 } from "@liquidation/domain/workspace/period";
@@ -18,7 +19,7 @@ import { PeriodThoughtsPanel } from "./period-thoughts-panel.tsx";
 
 export default function ThoughtsPage({
   day,
-  period = PERIOD.DAY,
+  period: selectedPeriod,
 }: {
   day?: string;
   period?: PreparationPeriod;
@@ -30,6 +31,8 @@ export default function ThoughtsPage({
   const { preparations, thoughts } = useJournal((state) => state.workspace);
   const today = localDay(new Date().toISOString());
   const date = day ?? today;
+  const period =
+    selectedPeriod ?? (day ? PERIOD.DAY : defaultPreparationPeriod(today));
   const daily = period === PERIOD.DAY;
   const { start } = periodBounds(period, date);
   const current = periodBounds(period, today).start;

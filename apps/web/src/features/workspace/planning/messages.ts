@@ -1,3 +1,4 @@
+import { WATCH_PRIORITY } from "@liquidation/domain/workspace/constants";
 import { LANGUAGE } from "../../../shared/constants.ts";
 import { useLocale } from "../../../shared/messages.ts";
 
@@ -42,6 +43,12 @@ const en = {
   previousWeek: "Previous week",
   noWatchlist: "Choose the markets you want to track for this week.",
   addAsset: "Add asset",
+  assetPriority: "Priority",
+  watchPriorities: {
+    [WATCH_PRIORITY.HIGH]: "High",
+    [WATCH_PRIORITY.MEDIUM]: "Medium",
+    [WATCH_PRIORITY.LOW]: "Low",
+  },
   assetNotes: "Market context, levels and conditions",
   weekOutlook: "Weekly outlook",
   weekReview: "Weekly review",
@@ -64,8 +71,20 @@ const en = {
   missedAnalytics: "Missed trade analysis",
   missedBreakdown: "Opportunity breakdown",
   missedCount: "Opportunities",
-  byReason: "By reason",
-  byInstrument: "By instrument",
+  estimatedWinRate: "Estimated win rate",
+  averageMissedR: "Average R",
+  missedDateRange: "Missed entry date",
+  missedPeriodResults: "Missed opportunities by entry period",
+  missedCumulativeCash: "Cumulative potential P&L",
+  missedCumulativeR: "Cumulative estimated R",
+  missedDrawdown: "Estimated drawdown",
+  missedDrawdownR: "Deepest estimated drawdown (R)",
+  missedOutsideSelection: "Other missed opportunities",
+  missedInsights: "Insights from missed opportunities",
+  missedInsightsHint:
+    "Groups are ranked by estimated expectancy in the selected unit. Highlighted groups have at least 20 outcomes measured in that unit.",
+  missedBaseScenario: "All reviewed estimates",
+  missedRuleOutcome: "Estimated outcome",
   missedAnalyticsHint:
     "Potential P&L uses reviewed outcomes with monetary risk. Break-even reviews and opportunities already executed through a linked plan are counted separately from potential P&L.",
   missedAt: "Missed entry time",
@@ -155,6 +174,12 @@ const uk: typeof en = {
   previousWeek: "Попередній тиждень",
   noWatchlist: "Обери ринки, за якими хочеш стежити цього тижня.",
   addAsset: "Додати актив",
+  assetPriority: "Пріоритет",
+  watchPriorities: {
+    [WATCH_PRIORITY.HIGH]: "Високий",
+    [WATCH_PRIORITY.MEDIUM]: "Середній",
+    [WATCH_PRIORITY.LOW]: "Низький",
+  },
   assetNotes: "Контекст ринку, рівні й умови",
   weekOutlook: "Огляд тижня",
   weekReview: "Рев’ю тижня",
@@ -177,8 +202,20 @@ const uk: typeof en = {
   missedAnalytics: "Аналітика пропущених угод",
   missedBreakdown: "Розбивка можливостей",
   missedCount: "Можливості",
-  byReason: "За причиною",
-  byInstrument: "За інструментом",
+  estimatedWinRate: "Гіпотетичний вінрейт",
+  averageMissedR: "Середній R",
+  missedDateRange: "Дата пропущеного входу",
+  missedPeriodResults: "Пропущені можливості за періодами входу",
+  missedCumulativeCash: "Накопичений потенційний P&L",
+  missedCumulativeR: "Накопичений гіпотетичний R",
+  missedDrawdown: "Гіпотетична просадка",
+  missedDrawdownR: "Максимальна гіпотетична просадка (R)",
+  missedOutsideSelection: "Інші пропущені можливості",
+  missedInsights: "Висновки з пропущених можливостей",
+  missedInsightsHint:
+    "Групи ранжуються за гіпотетичним очікуванням у вибраній одиниці. Виділено групи з принаймні 20 оціненими результатами в цій одиниці.",
+  missedBaseScenario: "Усі оцінені можливості",
+  missedRuleOutcome: "Гіпотетичний результат",
   missedAnalyticsHint:
     "Потенційний P&L враховує оцінені результати, для яких указано ризик у грошах. Рев’ю беззбитка та можливості, реалізовані за пов’язаним планом, не входять до потенційного P&L.",
   missedAt: "Час пропущеного входу",

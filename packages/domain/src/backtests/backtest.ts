@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { screenshotIdsSchema } from "../evidence/screenshots.ts";
 import { playbookReferenceSchema } from "../playbooks/playbook.ts";
-import { TRADE_SIDE } from "../trades/constants.ts";
+import { priceMoveR, validPriceGeometry } from "../trades/prices.ts";
 import { tradeInput } from "../trades/trade.ts";
 import { BACKTEST_ACTION } from "./constants.ts";
 import type { BacktestPrices, BacktestSample } from "./types.ts";
@@ -34,14 +34,10 @@ const backtestSampleInput = backtestSampleFieldsSchema
       message: "The exit must follow the entry.",
     },
   )
-  .refine(
-    ({ direction, entry, stop }) =>
-      direction === TRADE_SIDE.LONG ? stop < entry : stop > entry,
-    {
-      path: ["stop"],
-      message: "The stop must be on the loss side of the entry.",
-    },
-  )
+  .refine((sample) => validPriceGeometry(sample.direction, sample), {
+    path: ["stop"],
+    message: "The stop must be on the loss side of the entry.",
+  })
   .refine(
     (sample) => Math.abs(sampleResult(sample)) <= Number.MAX_SAFE_INTEGER,
     {
@@ -76,18 +72,13 @@ export const backtestCommand = z.discriminatedUnion("action", [
   }),
 ]);
 
-export function sampleResult({
-  direction,
-  entry,
-  stop,
-  exit,
-  costsR,
-}: BacktestPrices) {
-  return (
-    (direction === TRADE_SIDE.LONG ? exit - entry : entry - exit) /
-      Math.abs(entry - stop) -
-    costsR
-  );
+export function samplePriceResult(sample: Omit<BacktestPrices, "costsR">) {
+  const result = priceMoveR(sample.direction, sample, sample.exit);
+  return result === 0 ? 0 : (result ?? NaN);
+}
+
+export function sampleResult(sample: BacktestPrices) {
+  return samplePriceResult(sample) - sample.costsR;
 }
 
 export function backtestResults(samples: readonly BacktestSample[]) {

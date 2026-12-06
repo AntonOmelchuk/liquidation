@@ -7,6 +7,7 @@ import type {
   PERIODS,
 } from "./constants.ts";
 import type { lectureBlockSchema } from "./learning.ts";
+import type { marketReviewOutcomesSchema } from "./market-review.ts";
 import type { workspaceCommand, workspaceSchema } from "./workspace.ts";
 
 export type ReviewPeriod = (typeof PERIODS)[number];
@@ -28,6 +29,8 @@ export type DailyThought = Workspace["thoughts"][number];
 export type WeeklyWatchlist = Workspace["watchlists"][number];
 export type WatchItem = WeeklyWatchlist["items"][number];
 export type MissedTrade = Workspace["missedTrades"][number];
+export type MarketReview = Workspace["marketReviews"][number];
+export type MarketReviewOutcomes = z.infer<typeof marketReviewOutcomesSchema>;
 export type MissedReason = (typeof MISSED_REASONS)[number];
 
 export type WatchlistActivitySource = {

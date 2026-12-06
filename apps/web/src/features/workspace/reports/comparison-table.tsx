@@ -9,7 +9,11 @@ import type { MetricBarProps } from "../../../shared/ui/types.ts";
 import { useTradeMetricMessages } from "../../../shared/analytics/trade-metric-messages.ts";
 import { useWorkspaceMessages } from "../messages.ts";
 import { ENTRY_CHECKLIST } from "./constants.ts";
-import type { ComparisonProps, ComparisonRow } from "./types.ts";
+import type {
+  ComparisonProps,
+  ComparisonRow,
+  PerformanceComparisonProps,
+} from "./types.ts";
 import "./comparison-table.css";
 
 const periods = [0, 1] as const;
@@ -21,11 +25,6 @@ export function ComparisonTable({
   previousLabel,
   showChange,
 }: ComparisonProps) {
-  const { t, format } = useLocale();
-  const m = useWorkspaceMessages();
-  const outcomes = useTradeMetricMessages();
-  const displayedPeriods = previousLabel === undefined ? [periods[0]] : periods;
-  const compare = showChange && previousLabel !== undefined;
   const now = useMemo(() => tradeStatistics(current), [current]);
   const before = useMemo(() => tradeStatistics(previous), [previous]);
   const currentEntry = useMemo(
@@ -36,6 +35,33 @@ export function ComparisonTable({
     () => adherence(previous, ENTRY_CHECKLIST),
     [previous],
   );
+  return (
+    <PerformanceComparison
+      current={now}
+      previous={before}
+      currentLabel={currentLabel}
+      previousLabel={previousLabel}
+      showChange={showChange}
+      entryChecks={[currentEntry, previousEntry]}
+    />
+  );
+}
+
+export function PerformanceComparison({
+  current: now,
+  previous: before,
+  currentLabel,
+  previousLabel,
+  showChange,
+  entryChecks,
+  resultLabel,
+  drawdownLabel,
+}: PerformanceComparisonProps) {
+  const { t, format } = useLocale();
+  const m = useWorkspaceMessages();
+  const outcomes = useTradeMetricMessages();
+  const displayedPeriods = previousLabel === undefined ? [periods[0]] : periods;
+  const compare = showChange && previousLabel !== undefined;
   function outcomesBar(stats: typeof now): MetricBarProps {
     const count = stats.count || 1;
     return {
@@ -62,8 +88,11 @@ export function ComparisonTable({
       formatter: format.integer,
     },
     {
-      label: t.pnl,
-      values: [now.count ? now.net : null, before.count ? before.net : null],
+      label: resultLabel ?? t.pnl,
+      values: [
+        now.countWithValue ? now.net : null,
+        before.countWithValue ? before.net : null,
+      ],
       formatter: format.money,
       baseline: 0,
       signed: true,
@@ -100,27 +129,35 @@ export function ComparisonTable({
       formatter: format.integer,
     },
     {
-      label: m.maxDrawdown,
+      label: drawdownLabel ?? m.maxDrawdown,
       values: [
-        now.count ? now.maxDrawdown : null,
-        before.count ? before.maxDrawdown : null,
+        now.countWithValue ? now.maxDrawdown : null,
+        before.countWithValue ? before.maxDrawdown : null,
       ],
       formatter: format.money,
       baseline: 0,
       lowerIsBetter: true,
     },
-    {
-      label: m.adherence,
-      values: [currentEntry.rate, previousEntry.rate],
-      formatter: format.percentage,
-      bars: [adherenceBar(currentEntry.rate), adherenceBar(previousEntry.rate)],
-    },
-    {
-      label: m.assessed,
-      values: [currentEntry.count, previousEntry.count],
-      formatter: format.integer,
-    },
   ];
+  if (entryChecks) {
+    const [currentEntry, previousEntry] = entryChecks;
+    rows.push(
+      {
+        label: m.adherence,
+        values: [currentEntry.rate, previousEntry.rate],
+        formatter: format.percentage,
+        bars: [
+          adherenceBar(currentEntry.rate),
+          adherenceBar(previousEntry.rate),
+        ],
+      },
+      {
+        label: m.assessed,
+        values: [currentEntry.count, previousEntry.count],
+        formatter: format.integer,
+      },
+    );
+  }
 
   return (
     <div className="table">

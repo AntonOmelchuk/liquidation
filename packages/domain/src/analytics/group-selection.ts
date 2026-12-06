@@ -1,7 +1,7 @@
-import type { TradeGroupRecords } from "./types.ts";
+import type { GroupRecords } from "./types.ts";
 
-export function selectedGroupTrades(
-  groups: readonly TradeGroupRecords[],
+export function selectedGroupTrades<Record extends { id: string }>(
+  groups: readonly GroupRecords<Record>[],
   keys: ReadonlySet<string>,
 ) {
   return [
