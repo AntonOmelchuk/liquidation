@@ -4,49 +4,61 @@ import { expect, test, vi } from "vitest";
 import {
   BUNDESBANK_TWO_YEAR_URL,
   ECB_DEPOSIT_RATE_URL,
+  FED_ODDS_API_URL,
+  FED_ODDS_BASIS,
+  FED_ODDS_OUTCOME,
+  FED_ODDS_USER_AGENT,
+  FED_ODDS_VENUE,
   FRED_CSV_URL,
   FRED_RATE_SERIES,
   MACRO_DAILY_CACHE_MS,
-  POLYMARKET_MARKETS,
-  POLYMARKET_SEARCH_URL,
+  MACRO_ODDS_CACHE_MS,
   TREASURY_CSV_BASE,
 } from "../../../../apps/local-server/src/market/constants.ts";
 import { createMacroReader } from "../../../../apps/local-server/src/market/macro-feed.ts";
 
 const start = Date.parse("2026-12-04T08:30:00Z");
-const meetingEnd = "2026-12-09T23:59:00Z";
-const eventSlug = "fed-decision-in-december";
-const hikeCases = [0.01, 0.02, 0.1, 0.82, 0.05];
+const meetingDay = "2026-12-09";
+const snapshotDay = "2026-12-04";
 
-function fedEvent(year = "2026") {
+function futuresRows(day: string, probabilities: Record<string, number>) {
+  return Object.entries(probabilities).map(([outcome, probability]) => ({
+    day,
+    venue: FED_ODDS_VENUE,
+    outcome,
+    probability,
+  }));
+}
+
+function fedFeed() {
   return {
-    title: "Fed Decision in December?",
-    slug: eventSlug,
-    active: true,
-    closed: false,
-    negRisk: true,
-    markets: Object.values(POLYMARKET_MARKETS).map((groupItemTitle, index) => ({
-      groupItemTitle,
-      question:
-        "Will there be a " +
-        groupItemTitle +
-        " after the December " +
-        year +
-        " Fed meeting?",
-      active: true,
-      closed: false,
-      endDate: meetingEnd,
-      outcomes: JSON.stringify(["No", "Yes"]),
-      outcomePrices: JSON.stringify([
-        String(1 - hikeCases[index]),
-        String(hikeCases[index]),
-      ]),
-      oneDayPriceChange: index === 3 ? 0.02 : index === 4 ? -0.01 : null,
-    })),
+    meeting: { date: meetingDay, decision: null },
+    basis: FED_ODDS_BASIS,
+    series: [
+      ...futuresRows(snapshotDay, {
+        [FED_ODDS_OUTCOME.HOLD]: 0.13,
+        [FED_ODDS_OUTCOME.HIKE_25]: 0.82,
+        [FED_ODDS_OUTCOME.HIKE_50]: 0.05,
+      }),
+      ...futuresRows("2026-12-03", {
+        [FED_ODDS_OUTCOME.HOLD]: 0.14,
+        [FED_ODDS_OUTCOME.HIKE_25]: 0.8,
+        [FED_ODDS_OUTCOME.HIKE_50]: 0.06,
+      }),
+      ...futuresRows("2026-12-05", {
+        [FED_ODDS_OUTCOME.HIKE_25]: 1,
+      }),
+      {
+        day: snapshotDay,
+        venue: "kalshi",
+        outcome: FED_ODDS_OUTCOME.HIKE_25,
+        probability: 0.99,
+      },
+    ],
   };
 }
 
-function provider(event = fedEvent()) {
+function provider(fedOdds: unknown = fedFeed()) {
   const feeds = new Map([
     [
       TREASURY_CSV_BASE + "2026/all",
@@ -83,7 +95,7 @@ function provider(event = fedEvent()) {
       ECB_DEPOSIT_RATE_URL,
       new Response("TIME_PERIOD,OBS_VALUE\n2026-12-04,2.5"),
     ],
-    [POLYMARKET_SEARCH_URL, Response.json({ events: [event] })],
+    [FED_ODDS_API_URL, Response.json(fedOdds)],
   ]);
   const fails = new Set<string>();
   const request = vi.fn<typeof fetch>(async (input, init) => {
@@ -139,14 +151,21 @@ test("uses common trading dates for the spread, and matches Fed rates by observa
   });
   expect(data.ecbRate).toEqual({ day: "2026-12-04", value: 2.5, stale: false });
   expect(data.fedOdds).toEqual({
-    meetingDay: "2026-12-09",
-    observedAt: "2026-12-04T08:30:00.000Z",
-    eventSlug,
+    meetingDay,
+    day: snapshotDay,
     hikeProbability: expect.closeTo(0.87),
     hike25Probability: 0.82,
     dailyChange: expect.closeTo(0.01),
     stale: false,
   });
+  const [url, options] =
+    request.mock.calls.find(([url]) =>
+      String(url).startsWith(FED_ODDS_API_URL),
+    ) ?? [];
+  expect(String(url)).toBe(FED_ODDS_API_URL + "?meeting=" + meetingDay);
+  expect(new Headers(options?.headers).get("User-Agent")).toBe(
+    FED_ODDS_USER_AGENT,
+  );
 });
 
 test("uses the ECB series from FRED when the ECB endpoint is unavailable", async () => {
@@ -169,8 +188,12 @@ test("shares refreshes and keeps cached readings independently when a source fai
   expect(first).toEqual(second);
   expect(request).toHaveBeenCalledTimes(6);
 
-  fails.add(POLYMARKET_SEARCH_URL);
+  fails.add(FED_ODDS_API_URL);
   now += MINUTE_MS;
+  expect((await read()).fedOdds).toEqual(first.fedOdds);
+  expect(request).toHaveBeenCalledTimes(6);
+
+  now = start + MACRO_ODDS_CACHE_MS;
   const retry = await read();
   expect(retry.fedOdds).toEqual({ ...first.fedOdds, stale: true });
   expect(retry.spread2y).toEqual(first.spread2y);
@@ -189,23 +212,26 @@ test("shares refreshes and keeps cached readings independently when a source fai
 });
 
 test.each([
-  ["wrong year", { ...fedEvent("2025") }],
-  ["closed event", { ...fedEvent(), closed: true }],
-  ["missing outcome", { ...fedEvent(), markets: fedEvent().markets.slice(1) }],
   [
     "wrong meeting",
+    { ...fedFeed(), meeting: { date: "2027-01-27", decision: null } },
+  ],
+  [
+    "resolved meeting",
+    { ...fedFeed(), meeting: { date: meetingDay, decision: "HIKE-25" } },
+  ],
+  ["wrong basis", { ...fedFeed(), basis: "cumulative" }],
+  [
+    "missing futures series",
     {
-      ...fedEvent(),
-      markets: fedEvent().markets.map((market) => ({
-        ...market,
-        endDate: "2026-12-16T23:59:00Z",
-      })),
+      ...fedFeed(),
+      series: fedFeed().series.map((row) => ({ ...row, venue: "kalshi" })),
     },
   ],
 ])(
   "leaves odds unavailable for a %s without affecting rates",
-  async (_, event) => {
-    const { request } = provider(event);
+  async (_, data) => {
+    const { request } = provider(data);
     const read = createMacroReader({ request, now: () => start });
     expect(await read()).toMatchObject({
       fedOdds: null,
@@ -214,22 +240,25 @@ test.each([
   },
 );
 
-test("returns zero when both hike contracts are priced at zero", async () => {
-  const event = fedEvent();
-  const markets = event.markets.map((market, index) =>
-    index < 3
-      ? market
-      : {
-          ...market,
-          outcomePrices: '["1","0"]',
-          oneDayPriceChange: null,
-        },
-  );
-  const { request } = provider({ ...event, markets });
-  const read = createMacroReader({ request, now: () => start });
-  expect((await read()).fedOdds).toMatchObject({
-    hikeProbability: 0,
-    hike25Probability: 0,
-    dailyChange: null,
-  });
-});
+test.each([
+  ["a complete distribution without a larger hike quote", 0.82, 0.18, 0.82],
+  ["an incomplete distribution without a larger hike quote", 0.82, 0.1, null],
+  ["a complete distribution with zero chance of a hike", 0, 1, 0],
+])(
+  "reports separate hike estimates for %s",
+  async (_, hike25, hold, expected) => {
+    const { request } = provider({
+      ...fedFeed(),
+      series: futuresRows(snapshotDay, {
+        [FED_ODDS_OUTCOME.HOLD]: hold,
+        [FED_ODDS_OUTCOME.HIKE_25]: hike25,
+      }),
+    });
+    const read = createMacroReader({ request, now: () => start });
+    expect((await read()).fedOdds).toMatchObject({
+      hikeProbability: expected,
+      hike25Probability: hike25,
+      dailyChange: null,
+    });
+  },
+);

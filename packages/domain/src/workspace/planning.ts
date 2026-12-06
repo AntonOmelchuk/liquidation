@@ -3,7 +3,10 @@ import { screenshotIdsSchema } from "../evidence/screenshots.ts";
 import { instrumentSymbolSchema } from "../instruments/symbol.ts";
 import { PLAN_NARRATIVES } from "../plans/constants.ts";
 import { missedOutcomeSchema } from "../plans/plan.ts";
+import { playbookLinkSchema } from "../playbooks/playbook.ts";
 import { TRADE_SIDE } from "../trades/constants.ts";
+import { validPriceGeometry } from "../trades/prices.ts";
+import { tradeLinksSchema } from "../trades/trade-links.ts";
 import {
   BREAKEVEN_REVIEW_REASONS,
   MISSED_REASON,
@@ -78,6 +81,18 @@ export function isBreakevenReviewReason(reason: MissedReason) {
   return BREAKEVEN_REVIEW_REASONS.some((value) => value === reason);
 }
 
+const {
+  timeframe,
+  style,
+  session,
+  entryType,
+  limitEntryTest,
+  account,
+  accountId,
+  prices,
+  breakeven,
+} = tradeLinksSchema.shape;
+
 export const missedInputSchema = z
   .object({
     symbol: instrumentSymbolSchema,
@@ -86,8 +101,23 @@ export const missedInputSchema = z
     reason: z.enum(MISSED_REASONS),
     notes: text,
     planId: z.uuid().optional(),
+    marketReviewId: z.uuid().optional(),
+    playbook: playbookLinkSchema.omit({ management: true }).optional(),
+    timeframe,
+    style,
+    session,
+    entryType,
+    limitEntryTest,
+    account,
+    accountId,
+    prices,
+    breakeven,
     outcome: missedOutcomeSchema.nullable(),
     screenshotIds: screenshotIdsSchema,
+  })
+  .refine(({ direction, prices }) => validPriceGeometry(direction, prices), {
+    path: ["prices"],
+    message: "Check the initial stop, target and excursion prices.",
   })
   .refine(
     ({ missedAt, outcome }) =>

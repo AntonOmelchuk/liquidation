@@ -5,9 +5,10 @@ export async function fetchMacroSource(
   request: typeof fetch,
   url: URL,
   accept: string,
+  headers?: Record<string, string>,
 ) {
   const response = await request(url, {
-    headers: { Accept: accept },
+    headers: { Accept: accept, ...headers },
     redirect: "error",
     signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   });
@@ -28,13 +29,8 @@ export function cacheMacroSource<Value>(
     if (timestamp < refreshAt) return snapshot;
     pending = read(timestamp)
       .then((value) => {
-        const observedAt = now();
-        refreshAt = observedAt + interval;
-        snapshot = {
-          value,
-          observedAt: new Date(observedAt).toISOString(),
-          stale: false,
-        };
+        refreshAt = now() + interval;
+        snapshot = { value, stale: false };
         return snapshot;
       })
       .catch(() => {

@@ -24,6 +24,13 @@ function recordName(entry: TrashEntry) {
     case TRASH_KIND.POSITION:
     case TRASH_KIND.MISSED:
       return entry.value.symbol;
+    case TRASH_KIND.MARKET_REVIEW:
+      return (
+        <>
+          {entry.value.symbol} · {entry.value.timeframe} ·{" "}
+          <DateText value={entry.value.start} />
+        </>
+      );
     case TRASH_KIND.PLAN:
       return entry.value.setup.title;
     case TRASH_KIND.PLAYBOOK:

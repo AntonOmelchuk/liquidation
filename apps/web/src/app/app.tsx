@@ -24,6 +24,9 @@ import type { PageContentProps } from "./types.ts";
 const BacktestSamplePage = lazy(
   () => import("../features/backtests/backtest-sample-page.tsx"),
 );
+const MarketReviewsPage = lazy(
+  () => import("../features/backtests/market-reviews-page.tsx"),
+);
 const MissedTradesPage = lazy(
   () => import("../features/workspace/planning/missed-trades-page.tsx"),
 );
@@ -119,6 +122,13 @@ function PageContent({ route }: PageContentProps) {
         />
       );
     case PAGE.BACKTESTS:
+      if (route.view === PAGE_VIEW.MARKET_REVIEWS)
+        return (
+          <MarketReviewsPage
+            key={route.reviewView + "/" + (route.reviewId ?? "")}
+            {...route}
+          />
+        );
       if (route.view === PAGE_VIEW.SAMPLES)
         return (
           <BacktestSamplePage

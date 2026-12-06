@@ -30,7 +30,18 @@ export function hasRecordReferences(
   const key = trashRecordKey(entry.value);
   switch (entry.kind) {
     case TRASH_KIND.ACCOUNT:
-      return accountHasHistory(journal, key);
+      return (
+        accountHasHistory(journal, key) ||
+        [
+          ...journal.workspace.missedTrades,
+          ...trashedRecords(journal.trash, TRASH_KIND.MISSED),
+        ].some((miss) => miss.accountId === key)
+      );
+    case TRASH_KIND.MARKET_REVIEW:
+      return [
+        ...journal.workspace.missedTrades,
+        ...trashedRecords(journal.trash, TRASH_KIND.MISSED),
+      ].some((miss) => miss.marketReviewId === key);
     case TRASH_KIND.TRADE:
     case TRASH_KIND.POSITION:
       return (
@@ -77,7 +88,11 @@ export function hasRecordReferences(
         [
           ...journal.workspace.highlights,
           ...trashedRecords(journal.trash, TRASH_KIND.HIGHLIGHT),
-        ].some((highlight) => highlight.details?.playbook?.id === key)
+        ].some((highlight) => highlight.details?.playbook?.id === key) ||
+        [
+          ...journal.workspace.missedTrades,
+          ...trashedRecords(journal.trash, TRASH_KIND.MISSED),
+        ].some((miss) => miss.playbook?.id === key)
       );
     default:
       return false;

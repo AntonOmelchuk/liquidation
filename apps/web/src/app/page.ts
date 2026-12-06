@@ -17,6 +17,7 @@ import {
 } from "../features/market/constants.ts";
 import {
   LEGACY_LEARNING_HREF,
+  MARKET_REVIEWS_HREF,
   NEW_BACKTEST_HREF,
   NEW_PLAN_HREF,
   NEW_PLAYBOOK_HREF,
@@ -56,6 +57,13 @@ export function playbookHref(id: string, editing = false) {
 
 export function backtestHref(id: string, editing = false) {
   return `${PAGE_HASHES.backtests}/${id}${editing ? `/${PAGE_VIEW.EDIT}` : ""}`;
+}
+
+export function marketReviewHref(
+  id: string,
+  view?: typeof PAGE_VIEW.EDIT | typeof PAGE_VIEW.MISSED,
+) {
+  return MARKET_REVIEWS_HREF + "/" + id + (view ? "/" + view : "");
 }
 
 export function backtestSampleHref(
@@ -281,6 +289,27 @@ export function routeFor(hash: string): Route {
       return { page: PAGE.PLAYBOOKS, view: PAGE_VIEW.LIST };
     }
     if (page === PAGE_HASHES.backtests) {
+      if (id === PAGE_VIEW.MARKET_REVIEWS) {
+        const view = PAGE_VIEW.MARKET_REVIEWS;
+        if (action === PAGE_VIEW.NEW && !section)
+          return { page: PAGE.BACKTESTS, view, reviewView: PAGE_VIEW.NEW };
+        if (
+          action &&
+          (!section ||
+            section === PAGE_VIEW.EDIT ||
+            section === PAGE_VIEW.MISSED)
+        )
+          return {
+            page: PAGE.BACKTESTS,
+            view,
+            reviewView:
+              section === PAGE_VIEW.EDIT || section === PAGE_VIEW.MISSED
+                ? section
+                : PAGE_VIEW.DETAILS,
+            reviewId: action,
+          };
+        return { page: PAGE.BACKTESTS, view, reviewView: PAGE_VIEW.LIST };
+      }
       if (hash === NEW_BACKTEST_HREF)
         return { page: PAGE.BACKTESTS, view: PAGE_VIEW.NEW };
       if (id && !action)

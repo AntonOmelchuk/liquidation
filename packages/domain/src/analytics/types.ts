@@ -3,11 +3,13 @@ import type { Plan } from "../plans/types.ts";
 import type { PlaybookReference } from "../playbooks/types.ts";
 
 import type {
+  MISSED_GROUPINGS,
   PLAN_GROUPING,
   R_BUCKET,
   STAT_PERIOD,
   SCENARIO_UNIT,
   TRADE_FACTOR,
+  TRADE_CONTEXT_FACTORS,
   MISTAKE_PERIOD,
   MISTAKE_TREND,
   INSIGHT_ACTION,
@@ -20,6 +22,8 @@ import type { Journal } from "../journal/types.ts";
 import type { MissedTrade } from "../workspace/types.ts";
 
 export type TradeFactor = (typeof TRADE_FACTOR)[keyof typeof TRADE_FACTOR];
+export type TradeContextFactor = (typeof TRADE_CONTEXT_FACTORS)[number];
+export type MissedGrouping = (typeof MISSED_GROUPINGS)[number];
 export type TradeFactorFilters = Partial<Record<TradeFactor, string>>;
 export type TimeWindow = { start?: number; end?: number };
 export type OpportunitySource = Pick<
@@ -27,6 +31,14 @@ export type OpportunitySource = Pick<
   "plans" | "positions" | "trades"
 > & { missedTrades?: readonly MissedTrade[] };
 export type TradeStatistics = ReturnType<typeof tradeStatistics>;
+export type PerformanceResult = {
+  id: string;
+  openedAt: string;
+  closedAt: string;
+  signValue: number;
+  cashCents: number | null;
+  r: number | null;
+};
 
 export type PlanAnalyticsGrouping =
   (typeof PLAN_GROUPING)[keyof typeof PLAN_GROUPING];
@@ -71,7 +83,8 @@ export type PriceMetrics = {
   givebackR: number | null;
 };
 
-export type TradeGroupRecords = { key: string; records: readonly Trade[] };
+export type GroupRecords<Record> = { key: string; records: readonly Record[] };
+export type TradeGroupRecords = GroupRecords<Trade>;
 export type MistakePeriod =
   (typeof MISTAKE_PERIOD)[keyof typeof MISTAKE_PERIOD];
 export type MistakeTrend = (typeof MISTAKE_TREND)[keyof typeof MISTAKE_TREND];

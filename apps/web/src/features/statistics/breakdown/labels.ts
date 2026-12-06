@@ -26,7 +26,10 @@ import type {
 } from "../types.ts";
 
 export function createFactorLabels(
-  trades: readonly Trade[],
+  trades: readonly Pick<
+    Trade,
+    "account" | "accountId" | "mistakes" | "playbook" | "style"
+  >[],
   playbooks: readonly Playbook[],
   locale: string,
   common: CommonMessages,

@@ -25,7 +25,13 @@ const en = {
   entryPrice: "Entry price",
   stopPrice: "Initial stop",
   exitPrice: "Exit price",
-  costsR: "Trading costs in R",
+  optionalCosts: "Commissions and other costs (optional)",
+  costsR: "Costs (R)",
+  costsHint:
+    "If your initial risk is $100, $5 in costs is 0.05 R. An empty field counts as zero.",
+  priceResult: "Result before costs",
+  netResult: "Result after costs",
+  priceResultHint: "The distance from entry to the initial stop equals 1 R.",
   invalid:
     "Check the prices, dates and required fields. The initial stop must be on the loss side of entry.",
   conflict:
@@ -37,6 +43,17 @@ const en = {
   backtest: "Backtest",
   actual: "Actual trades with this playbook",
   expectancy: "Average R",
+  marketReviews: "Market reviews",
+  marketReview: "Market review",
+  newMarketReview: "New market review",
+  editMarketReview: "Edit market review",
+  emptyMarketReviews: "No market reviews in this selection.",
+  marketReviewMissing: "Market review not found.",
+  reviewWeek: "Week of the review",
+  reviewDays: "Review by day",
+  reviewSummary: "Weekly summary",
+  reviewQuestion: "Question for the next backtest",
+  saveAndAddMiss: "Save and add a missed trade",
 };
 
 const uk: Record<keyof typeof en, string> = {
@@ -63,7 +80,13 @@ const uk: Record<keyof typeof en, string> = {
   entryPrice: "Ціна входу",
   stopPrice: "Початковий стоп",
   exitPrice: "Ціна виходу",
-  costsR: "Торгові витрати в R",
+  optionalCosts: "Комісії та інші витрати (необов’язково)",
+  costsR: "Витрати (R)",
+  costsHint:
+    "Якщо початковий ризик становить 100 $, то 5 $ витрат дорівнюють 0,05 R. Порожнє поле означає 0.",
+  priceResult: "Результат до витрат",
+  netResult: "Результат після витрат",
+  priceResultHint: "Відстань від входу до початкового стопа дорівнює 1 R.",
   invalid:
     "Перевір ціни, дати й обов’язкові поля. Початковий стоп має бути на збитковому боці від входу.",
   conflict:
@@ -75,6 +98,17 @@ const uk: Record<keyof typeof en, string> = {
   backtest: "Бектест",
   actual: "Фактичні угоди за цим плейбуком",
   expectancy: "Середній R",
+  marketReviews: "Огляди ринку",
+  marketReview: "Огляд ринку",
+  newMarketReview: "Новий огляд ринку",
+  editMarketReview: "Редагувати огляд ринку",
+  emptyMarketReviews: "У цій вибірці ще немає оглядів ринку.",
+  marketReviewMissing: "Огляд ринку не знайдено.",
+  reviewWeek: "Тиждень огляду",
+  reviewDays: "Розбір за днями",
+  reviewSummary: "Підсумок тижня",
+  reviewQuestion: "Питання для наступного бектесту",
+  saveAndAddMiss: "Зберегти й додати пропущену угоду",
 };
 
 export function useBacktestMessages() {

@@ -7,7 +7,7 @@ export const FOREX_FACTORY_RETRY_MS = 5 * 60_000;
 export const PROVIDER_TIMEOUT_MS = 8_000;
 
 export const MACRO_DAILY_CACHE_MS = 30 * MINUTE_MS;
-export const MACRO_ODDS_CACHE_MS = MINUTE_MS;
+export const MACRO_ODDS_CACHE_MS = 5 * MINUTE_MS;
 export const MACRO_RETRY_MS = MINUTE_MS;
 export const MACRO_LOOKBACK_DAYS = 35;
 export const MACRO_SPREAD_SESSIONS = 5;
@@ -23,19 +23,20 @@ export const BUNDESBANK_TWO_YEAR_URL =
   "https://api.statistiken.bundesbank.de/rest/data/BBSSY/D.REN.EUR.A610.000000WT0202.A";
 export const ECB_DEPOSIT_RATE_URL =
   "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV";
-export const POLYMARKET_SEARCH_URL =
-  "https://gamma-api.polymarket.com/public-search";
-export const POLYMARKET_SEARCH_LIMIT = "20";
-export const POLYMARKET_MARKETS = {
-  CUT_50: "50+ bps decrease",
-  CUT_25: "25 bps decrease",
-  PAUSE: "No change",
-  HIKE_25: "25 bps increase",
-  HIKE_50: "50+ bps increase",
+export const FED_ODDS_API_URL =
+  "https://predictionmarketspicks.com/api/public/fed-divergence";
+export const FED_ODDS_USER_AGENT =
+  "Liquidation/1.0 (+https://github.com/AntonOmelchuk/liquidation)";
+export const FED_ODDS_BASIS = "per_meeting";
+export const FED_ODDS_VENUE = "futures";
+export const FED_ODDS_OUTCOME = {
+  CUT_50: "CUT-50",
+  CUT_25: "CUT-25",
+  HOLD: "HOLD",
+  HIKE_25: "HIKE-25",
+  HIKE_50: "HIKE-50",
 } as const;
-export const POLYMARKET_YES = "Yes";
-export const POLYMARKET_NO = "No";
-export const POLYMARKET_DATE_TOLERANCE_MS = 2 * 24 * 60 * MINUTE_MS;
+export const FED_ODDS_ROUNDING_TOLERANCE = 0.00025;
 
 export const BIQUOTE_API_URL = "https://biquote.io/api/";
 export const BIQUOTE_CALENDAR_URL = BIQUOTE_API_URL + "calendar";

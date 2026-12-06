@@ -16,8 +16,6 @@ import { useTradeRecordMessages } from "./messages.ts";
 
 export function readTradeTags(data: FormData) {
   const test = data.get(FIELD_HAS_LIMIT_TEST);
-  const mistakes = data.getAll("mistakes").map(String);
-  const criticalMistakes = data.getAll("criticalMistakes").map(String);
   return {
     style: String(data.get("style") ?? "").trim() || undefined,
     session: data.get("session") || undefined,
@@ -28,6 +26,13 @@ export function readTradeTags(data: FormData) {
         : test === ENTRY_TEST.MARKET_ONLY
           ? false
           : undefined,
+  };
+}
+
+export function readTradeReview(data: FormData) {
+  const mistakes = data.getAll("mistakes").map(String);
+  const criticalMistakes = data.getAll("criticalMistakes").map(String);
+  return {
     mistakes: mistakes.length ? mistakes : undefined,
     criticalMistakes: criticalMistakes.length ? criticalMistakes : undefined,
     mistakesReviewed:
@@ -36,15 +41,16 @@ export function readTradeTags(data: FormData) {
   };
 }
 
-export function TradeTagFields({ initial }: TradeTagFieldsProps) {
+export function TradeTagFields({ initial, expanded }: TradeTagFieldsProps) {
   const { t } = useLocale();
   const hint = useId();
   const m = useTradeRecordMessages();
   const trades = useJournal((state) => state.trades);
   const positions = useJournal((state) => state.positions);
+  const misses = useJournal((state) => state.workspace.missedTrades);
   const styles = [
     ...new Set(
-      [...(trades ?? []), ...positions].flatMap((record) =>
+      [...(trades ?? []), ...positions, ...misses].flatMap((record) =>
         record.style ? [record.style] : [],
       ),
     ),
@@ -65,7 +71,7 @@ export function TradeTagFields({ initial }: TradeTagFieldsProps) {
       <p id={hint + "-test"} className="wide subdued trade-test-help">
         {m.entryTestHelp}
       </p>
-      <details className="trade-tags wide">
+      <details className="trade-tags wide" open={expanded}>
         <summary>{t.tradeTags}</summary>
         <div className="trade-tag-fields">
           <label>

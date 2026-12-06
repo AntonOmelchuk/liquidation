@@ -6,6 +6,7 @@ import {
   simulateInsights,
   tradeInsights,
 } from "@liquidation/domain/analytics/trade-insights";
+import { tradeStatistics } from "@liquidation/domain/analytics/trade-statistics";
 import type {
   TradeFactor,
   TradeInsight,
@@ -141,12 +142,14 @@ export function InsightReport({ trades, labelFor }: InsightReportProps) {
         action={INSIGHT_ACTION.INCLUDE}
         labelFor={labelFor}
         onSimulate={setScenario}
+        measure={tradeStatistics}
       />
       <InsightTable
         rows={matching.filter((row) => row.metrics.net < 0)}
         action={INSIGHT_ACTION.EXCLUDE}
         labelFor={labelFor}
         onSimulate={setScenario}
+        measure={tradeStatistics}
       />
       {result && scenario && (
         <div ref={scenarioPanel} tabIndex={-1}>

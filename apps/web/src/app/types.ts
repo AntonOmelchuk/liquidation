@@ -57,6 +57,21 @@ export type Route =
     }
   | {
       page: typeof PAGE.BACKTESTS;
+      view: typeof PAGE_VIEW.MARKET_REVIEWS;
+      reviewView: typeof PAGE_VIEW.LIST | typeof PAGE_VIEW.NEW;
+      reviewId?: undefined;
+    }
+  | {
+      page: typeof PAGE.BACKTESTS;
+      view: typeof PAGE_VIEW.MARKET_REVIEWS;
+      reviewView:
+        | typeof PAGE_VIEW.DETAILS
+        | typeof PAGE_VIEW.EDIT
+        | typeof PAGE_VIEW.MISSED;
+      reviewId: string;
+    }
+  | {
+      page: typeof PAGE.BACKTESTS;
       view: typeof PAGE_VIEW.SAMPLES;
       id: string;
       sampleId?: string;

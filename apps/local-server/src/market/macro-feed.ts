@@ -5,6 +5,7 @@ import {
   MACRO_ODDS_CACHE_MS,
   MACRO_SPREAD_SESSIONS,
 } from "./constants.ts";
+import { readFedOdds } from "./fed-odds.ts";
 import {
   readEcbRate,
   readFedRate,
@@ -12,13 +13,12 @@ import {
   readTreasuryYields,
 } from "./macro-rates.ts";
 import { cacheMacroSource } from "./macro-source.ts";
-import { readPolymarketFed } from "./polymarket-fed.ts";
 import type {
   DailySeries,
+  FedOddsSnapshot,
   MacroReader,
   MarketFeedOptions,
   MacroSourceSnapshot,
-  PolymarketFedQuote,
 } from "./types.ts";
 
 function changeBps(value: number, prior?: number) {
@@ -92,7 +92,7 @@ export function createMacroReader({
   let readOdds:
     | ((
         timestamp: number,
-      ) => Promise<MacroSourceSnapshot<PolymarketFedQuote> | null>)
+      ) => Promise<MacroSourceSnapshot<FedOddsSnapshot> | null>)
     | undefined;
 
   return async () => {
@@ -102,7 +102,7 @@ export function createMacroReader({
       meeting = next;
       readOdds = next
         ? cacheMacroSource(
-            () => readPolymarketFed(request, next),
+            (timestamp) => readFedOdds(request, next.slice(0, 10), timestamp),
             now,
             MACRO_ODDS_CACHE_MS,
           )
@@ -130,9 +130,7 @@ export function createMacroReader({
           : null,
       fedRate: fed ? { ...fed.value, stale: fed.stale } : null,
       ecbRate: ecb ? { ...ecb.value, stale: ecb.stale } : null,
-      fedOdds: odds
-        ? { ...odds.value, observedAt: odds.observedAt, stale: odds.stale }
-        : null,
+      fedOdds: odds ? { ...odds.value, stale: odds.stale } : null,
     };
   };
 }

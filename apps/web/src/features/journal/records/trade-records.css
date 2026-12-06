@@ -324,20 +324,6 @@ dialog.trade-details-dialog {
 .trade-risk-field .analytics-hint {
   margin: 0;
 }
-.trade-financial-preview {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.85rem;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-.trade-financial-preview > span {
-  color: var(--muted);
-}
-
 .trade-pagination,
 .trade-page-actions {
   display: flex;

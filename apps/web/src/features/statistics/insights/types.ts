@@ -1,7 +1,9 @@
 import type {
   InsightAction,
   InsightRule,
+  TradeFactor,
   TradeInsight,
+  TradeStatistics,
 } from "@liquidation/domain/analytics/types";
 import type { Trade } from "@liquidation/domain/trades/types";
 import type { FactorLabel } from "../types.ts";
@@ -14,9 +16,17 @@ export type InsightReportProps = {
   trades: readonly Trade[];
   labelFor: FactorLabel;
 };
-export type InsightTableProps = {
-  rows: readonly TradeInsight[];
+export type InsightTableProps<
+  Record extends { id: string },
+  Factor extends TradeFactor,
+> = {
+  rows: readonly (Omit<TradeInsight, "records"> & {
+    records: readonly Record[];
+    factor: Factor;
+  })[];
   action: InsightAction;
-  labelFor: FactorLabel;
+  labelFor: (factor: Factor, key: string) => string;
   onSimulate: (scenario: InsightScenario) => void;
+  measure: (records: readonly Record[]) => TradeStatistics;
+  resultLabel?: string;
 };

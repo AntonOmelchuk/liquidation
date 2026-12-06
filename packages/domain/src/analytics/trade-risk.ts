@@ -1,29 +1,36 @@
-import { netCents, realizedR } from "../trades/trade.ts";
+import { realizedR } from "../trades/trade.ts";
 import type { Trade } from "../trades/types.ts";
 import { priceMoveR } from "../trades/prices.ts";
 import { R_BUCKET, STOP_OVERRUN_R } from "./constants.ts";
-import type { PriceMetrics, RiskDrawdown, TradeCurvePoint } from "./types.ts";
+import { tradeResult } from "./trade-statistics.ts";
+import type {
+  PerformanceResult,
+  PriceMetrics,
+  RiskDrawdown,
+  TradeCurvePoint,
+} from "./types.ts";
 
-export function tradeCurves(trades: readonly Trade[]) {
-  const groups = Map.groupBy(trades, (trade) => Date.parse(trade.closedAt));
+export function resultCurves(results: readonly PerformanceResult[]) {
+  const groups = Map.groupBy(results, (result) => Date.parse(result.closedAt));
   let net = 0;
   let totalR = 0;
   const cash: TradeCurvePoint[] = [];
   const multiples: TradeCurvePoint[] = [];
   for (const [timestamp, records] of [...groups].sort(([a], [b]) => a - b)) {
-    let measured = false;
-    for (const trade of records) {
-      net += netCents(trade);
-      const r = realizedR(trade);
-      if (r !== null) {
-        totalR += r;
-        measured = true;
-      }
-    }
-    cash.push({ timestamp, value: net / 100 });
-    if (measured) multiples.push({ timestamp, value: totalR });
+    const amounts = records.flatMap(({ cashCents }) =>
+      cashCents === null ? [] : [cashCents],
+    );
+    const risks = records.flatMap(({ r }) => (r === null ? [] : [r]));
+    net += amounts.reduce((sum, amount) => sum + amount, 0);
+    totalR += risks.reduce((sum, value) => sum + value, 0);
+    if (amounts.length) cash.push({ timestamp, value: net / 100 });
+    if (risks.length) multiples.push({ timestamp, value: totalR });
   }
   return { cash, multiples };
+}
+
+export function tradeCurves(trades: readonly Trade[]) {
+  return resultCurves(trades.map(tradeResult));
 }
 
 export function riskDrawdown(points: readonly TradeCurvePoint[]): RiskDrawdown {
@@ -102,7 +109,9 @@ export function stopOverruns(
     .sort((a, b) => a.r - b.r);
 }
 
-export function priceMetrics(trade: Trade): PriceMetrics {
+export function priceMetrics(
+  trade: Pick<Trade, "prices" | "direction">,
+): PriceMetrics {
   const prices = trade.prices;
   const unavailable = {
     plannedRR: null,
@@ -131,7 +140,9 @@ export function priceMetrics(trade: Trade): PriceMetrics {
   };
 }
 
-export function summarizePrices(trades: readonly Trade[]) {
+export function summarizePrices(
+  trades: readonly Pick<Trade, "prices" | "direction">[],
+) {
   const rows = trades.map(priceMetrics);
   const measures = ["plannedRR", "grossR", "mfe", "mae", "givebackR"] as const;
   return Object.fromEntries(

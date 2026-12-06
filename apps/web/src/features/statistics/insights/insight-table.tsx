@@ -1,4 +1,5 @@
 import { INSIGHT_ACTION } from "@liquidation/domain/analytics/constants";
+import type { TradeFactor } from "@liquidation/domain/analytics/types";
 import { useState } from "react";
 import { SORT_DIRECTION } from "../../../shared/analytics/constants.ts";
 import { nextSort, sortRows } from "../../../shared/analytics/sort.ts";
@@ -12,19 +13,24 @@ import {
   GroupCheckbox,
   GroupCheckboxHeader,
   GroupSelectionSummary,
-  useTradeGroupSelection,
+  useResultGroupSelection,
 } from "../group-selection.tsx";
 import { useStatisticsMessages } from "../messages.ts";
 import { INSIGHT_COLUMN } from "./constants.ts";
 import { useInsightMessages } from "./messages.ts";
 import type { InsightColumn, InsightTableProps } from "./types.ts";
 
-export function InsightTable({
+export function InsightTable<
+  Record extends { id: string },
+  Factor extends TradeFactor,
+>({
   rows,
   action,
   labelFor,
   onSimulate,
-}: InsightTableProps) {
+  measure,
+  resultLabel,
+}: InsightTableProps<Record, Factor>) {
   const m = useInsightMessages();
   const s = useStatisticsMessages();
   const { t, format, language } = useLocale();
@@ -34,8 +40,9 @@ export function InsightTable({
     ...row,
     groupKey: JSON.stringify([row.factor, row.key]),
   }));
-  const selection = useTradeGroupSelection(
+  const selection = useResultGroupSelection(
     entries.map(({ groupKey, records }) => ({ key: groupKey, records })),
+    measure,
   );
   const [sort, setSort] = useState<SortState<InsightColumn>>({
     column: INSIGHT_COLUMN.EXPECTANCY,
@@ -46,7 +53,7 @@ export function InsightTable({
     [INSIGHT_COLUMN.GROUP]: s.grouping,
     [INSIGHT_COLUMN.COUNT]: s.tradeCount,
     [INSIGHT_COLUMN.WIN_RATE]: s.winRateShort,
-    [INSIGHT_COLUMN.NET]: t.pnl,
+    [INSIGHT_COLUMN.NET]: resultLabel ?? t.pnl,
     [INSIGHT_COLUMN.EXPECTANCY]: s.expectancy,
     [INSIGHT_COLUMN.EXPECTANCY_R]: s.expectancyR,
     [INSIGHT_COLUMN.PROFIT_FACTOR]: "PF",
@@ -152,7 +159,10 @@ export function InsightTable({
               </tbody>
             </table>
           </div>
-          <GroupSelectionSummary selection={selection} />
+          <GroupSelectionSummary
+            selection={selection}
+            resultLabel={resultLabel}
+          />
           {selectedRules.length > 0 && (
             <div className="insight-selected-actions">
               <button

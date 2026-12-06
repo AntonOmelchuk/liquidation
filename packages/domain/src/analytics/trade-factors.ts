@@ -13,31 +13,64 @@ import {
   TRADE_OUTCOME,
 } from "./constants.ts";
 import { tradeStatistics } from "./trade-statistics.ts";
-import type { TimeWindow, TradeFactor, TradeFactorFilters } from "./types.ts";
+import type {
+  TimeWindow,
+  TradeContextFactor,
+  TradeFactor,
+  TradeFactorFilters,
+} from "./types.ts";
 
-function holdingBucket(trade: Trade) {
-  const hours =
-    (Date.parse(trade.closedAt) - Date.parse(trade.openedAt)) / HOURS_IN_MS;
+export function holdingBucket(hours: number) {
   if (hours < 4) return HOLD_TIME.UNDER_4H;
   if (hours < 12) return HOLD_TIME.FROM_4_TO_12H;
   if (hours < 24) return HOLD_TIME.FROM_12_TO_24H;
   return hours <= 72 ? HOLD_TIME.FROM_24_TO_72H : HOLD_TIME.OVER_72H;
 }
 
-export function tradeFactorKeys(trade: Trade, factor: TradeFactor): string[] {
+export function tradeContextKey(
+  trade: Pick<
+    Trade,
+    | "symbol"
+    | "direction"
+    | "timeframe"
+    | "playbook"
+    | "style"
+    | "session"
+    | "entryType"
+    | "limitEntryTest"
+    | "account"
+    | "accountId"
+  >,
+  factor: TradeContextFactor,
+): string {
   switch (factor) {
     case TRADE_FACTOR.INSTRUMENT:
-      return [trade.symbol];
+      return trade.symbol;
     case TRADE_FACTOR.TIMEFRAME:
-      return [trade.timeframe?.toUpperCase() ?? ""];
+      return trade.timeframe?.toUpperCase() ?? "";
     case TRADE_FACTOR.PLAYBOOK:
-      return [trade.playbook?.id ?? ""];
+      return trade.playbook?.id ?? "";
     case TRADE_FACTOR.SETUP: {
       const link = trade.playbook;
-      return [link?.setupId ? link.id + ":" + link.setupId : ""];
+      return link?.setupId ? link.id + ":" + link.setupId : "";
     }
     case TRADE_FACTOR.SIDE:
-      return [trade.direction];
+      return trade.direction;
+    case TRADE_FACTOR.STYLE:
+      return tradeTagKey(trade.style ?? "");
+    case TRADE_FACTOR.SESSION:
+      return trade.session ?? "";
+    case TRADE_FACTOR.LIMIT_ENTRY_TEST:
+      return entryTestKey(trade.limitEntryTest);
+    case TRADE_FACTOR.ENTRY_TYPE:
+      return trade.entryType ?? "";
+    case TRADE_FACTOR.ACCOUNT:
+      return tradeAccountKey(trade);
+  }
+}
+
+export function tradeFactorKeys(trade: Trade, factor: TradeFactor): string[] {
+  switch (factor) {
     case TRADE_FACTOR.WEEKDAY:
       return [String(new Date(trade.openedAt).getDay() || 7)];
     case TRADE_FACTOR.HOUR:
@@ -47,7 +80,12 @@ export function tradeFactorKeys(trade: Trade, factor: TradeFactor): string[] {
     case TRADE_FACTOR.YEAR:
       return [String(new Date(trade.closedAt).getFullYear())];
     case TRADE_FACTOR.DURATION:
-      return [holdingBucket(trade)];
+      return [
+        holdingBucket(
+          (Date.parse(trade.closedAt) - Date.parse(trade.openedAt)) /
+            HOURS_IN_MS,
+        ),
+      ];
     case TRADE_FACTOR.OUTCOME: {
       const net = netCents(trade);
       return [
@@ -58,18 +96,10 @@ export function tradeFactorKeys(trade: Trade, factor: TradeFactor): string[] {
             : TRADE_OUTCOME.FLAT,
       ];
     }
-    case TRADE_FACTOR.ACCOUNT:
-      return [tradeAccountKey(trade)];
-    case TRADE_FACTOR.STYLE:
-      return [tradeTagKey(trade.style ?? "")];
-    case TRADE_FACTOR.SESSION:
-      return [trade.session ?? ""];
-    case TRADE_FACTOR.LIMIT_ENTRY_TEST:
-      return [entryTestKey(trade.limitEntryTest)];
-    case TRADE_FACTOR.ENTRY_TYPE:
-      return [trade.entryType ?? ""];
     case TRADE_FACTOR.MISTAKE:
       return trade.mistakes?.length ? mistakeKeys(trade) : [""];
+    default:
+      return [tradeContextKey(trade, factor)];
   }
 }
 

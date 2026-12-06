@@ -15,6 +15,7 @@ export const WORKSPACE_RECORD = {
   THOUGHT: "thought",
   WATCHLIST: "watchlist",
   MISSED: "missed",
+  MARKET_REVIEW: "market-review",
 } as const;
 export const WATCH_OUTCOME = {
   PENDING: "pending",

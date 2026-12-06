@@ -24,8 +24,17 @@ import { ScreenshotField } from "../../../shared/screenshots/screenshot-field.ts
 import { CheckboxField } from "../../../shared/ui/checkbox-field.tsx";
 import { InstrumentPicker } from "../../../shared/ui/instrument-picker.tsx";
 import { SelectField } from "../../../shared/ui/select-field.tsx";
+import { AccountField } from "../../accounts/account-field.tsx";
 import { useHistoricalPlanOptions } from "../../journal/data/references.ts";
 import { useJournal } from "../../journal/data/store.ts";
+import { useTradeRecordMessages } from "../../journal/records/messages.ts";
+import {
+  readTradeLinks,
+  TradePlaybookFields,
+  TradeTimeframeField,
+} from "../../journal/records/trade-link-fields.tsx";
+import { TradePriceFields } from "../../journal/records/trade-price-fields.tsx";
+import { TradeTagFields } from "../../journal/records/trade-tag-fields.tsx";
 import { useTrashMessages } from "../../trash/messages.ts";
 import { formText } from "../form.ts";
 import { useWorkspaceSave } from "../use-workspace-save.ts";
@@ -38,15 +47,19 @@ import type { MissedEditorProps } from "./types.ts";
 
 export function MissedEditor({
   entry,
+  marketReview,
   initialDay,
   onClose,
 }: MissedEditorProps) {
   const m = usePlanningMessages();
+  const trade = useTradeRecordMessages();
   const d = useTrashMessages();
   const { t, format } = useLocale();
   const [id] = useState(() => entry?.id ?? crypto.randomUUID());
   const [revision] = useState(entry?.revision);
-  const [symbol, setSymbol] = useState(entry?.symbol ?? "");
+  const [symbol, setSymbol] = useState(
+    entry?.symbol ?? marketReview?.symbol ?? "",
+  );
   const [direction, setDirection] = useState(
     entry?.direction ?? TRADE_SIDE.LONG,
   );
@@ -118,7 +131,9 @@ export function MissedEditor({
       missedAt: localDateTimeToIso(form.get("missedAt"), entry?.missedAt),
       reason,
       notes: formText(form, "notes"),
+      ...readTradeLinks(form),
       planId: linked?.id,
+      marketReviewId: entry?.marketReviewId ?? marketReview?.id,
       outcome: assessed
         ? {
             closedAt: localDateTimeToIso(
@@ -210,16 +225,38 @@ export function MissedEditor({
               </option>
             ))}
           </SelectField>
-          <label className="wide">
-            {t.notes}
-            <textarea
-              name="notes"
-              rows={5}
-              maxLength={WORKSPACE_TEXT_LIMIT}
-              defaultValue={entry?.notes}
-            />
-          </label>
         </div>
+        <section className="missed-estimate">
+          <h3>{trade.context}</h3>
+          <div className="record-field-grid">
+            <TradePlaybookFields
+              initial={entry?.playbook}
+              suggestedId={entry ? undefined : linked?.setup.playbook?.id}
+              review={{
+                historic: true,
+                optional: true,
+                closed: false,
+                closing: false,
+                context: { openedAt: entry?.missedAt ?? "", risk: null },
+              }}
+            />
+            <TradeTimeframeField
+              value={entry?.timeframe ?? marketReview?.timeframe}
+            />
+            <AccountField initial={entry} />
+            <TradeTagFields initial={entry} expanded />
+            <TradePriceFields initial={entry} closed />
+          </div>
+        </section>
+        <label>
+          {t.notes}
+          <textarea
+            name="notes"
+            rows={5}
+            maxLength={WORKSPACE_TEXT_LIMIT}
+            defaultValue={entry?.notes}
+          />
+        </label>
         <ScreenshotField
           value={images}
           onChange={setImages}

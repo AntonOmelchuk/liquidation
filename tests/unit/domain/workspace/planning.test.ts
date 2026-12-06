@@ -1,8 +1,18 @@
-import { missedStatistics } from "@liquidation/domain/analytics/missed-statistics";
+import {
+  missedBreakdown,
+  missedPerformance,
+  missedResults,
+  missedStatistics,
+} from "@liquidation/domain/analytics/missed-statistics";
 import { comparePlanPerformance } from "@liquidation/domain/analytics/plan-performance";
 import { summarizeBreakevenReviews } from "@liquidation/domain/analytics/breakeven-review";
 import { summarizePlanGroups } from "@liquidation/domain/analytics/plan-analytics";
-import { PLAN_GROUPING } from "@liquidation/domain/analytics/constants";
+import {
+  MISSED_REASON_FACTOR,
+  PLAN_GROUPING,
+  SCENARIO_UNIT,
+  TRADE_FACTOR,
+} from "@liquidation/domain/analytics/constants";
 import { PLAYBOOK_TEMPLATE } from "@liquidation/domain/playbooks/constants";
 import {
   emptyPlaybookStrategy,
@@ -10,9 +20,18 @@ import {
   strategyScreenshotIds,
 } from "@liquidation/domain/playbooks/strategy";
 import type { Plan } from "@liquidation/domain/plans/types";
+import {
+  ENTRY_TEST,
+  ENTRY_TYPE,
+  TRADE_SESSION,
+} from "@liquidation/domain/trades/constants";
 import type { Trade } from "@liquidation/domain/trades/types";
 import { PERIOD } from "@liquidation/domain/workspace/constants";
-import { periodBounds } from "@liquidation/domain/workspace/period";
+import {
+  defaultPreparationPeriod,
+  periodBounds,
+} from "@liquidation/domain/workspace/period";
+import { resultCurves } from "@liquidation/domain/analytics/trade-risk";
 import { watchlistWeeks } from "@liquidation/domain/workspace/planning";
 import type {
   MissedTrade,
@@ -74,6 +93,55 @@ const watchlist: WeeklyWatchlist = {
   review: "",
   items: [],
 };
+
+test("defaults to weekly thoughts on Saturday and Sunday", () => {
+  expect(defaultPreparationPeriod("2026-12-04")).toBe(PERIOD.DAY);
+  expect(defaultPreparationPeriod("2026-12-05")).toBe(PERIOD.WEEK);
+  expect(defaultPreparationPeriod("2026-12-06")).toBe(PERIOD.WEEK);
+  expect(defaultPreparationPeriod("2026-12-07")).toBe(PERIOD.DAY);
+});
+
+test("uses evaluated R and only measured cash for hypothetical performance", () => {
+  const planId = crypto.randomUUID();
+  const records: MissedTrade[] = [
+    { ...baseMiss, outcome: { closedAt: closed, netR: 2 } },
+    {
+      ...baseMiss,
+      id: crypto.randomUUID(),
+      outcome: { closedAt: closed, netR: -1, risk: 25 },
+    },
+    {
+      ...baseMiss,
+      id: crypto.randomUUID(),
+      outcome: { closedAt: closed, netR: 0, risk: 25 },
+    },
+    { ...baseMiss, id: crypto.randomUUID(), planId },
+    { ...baseMiss, id: crypto.randomUUID(), reason: "worked-after-be" },
+    { ...baseMiss, id: crypto.randomUUID(), outcome: null },
+  ];
+  const executed = new Set([planId]);
+  expect(
+    missedPerformance(records, executed, SCENARIO_UNIT.CASH),
+  ).toMatchObject({
+    count: 3,
+    countWithValue: 2,
+    net: -25,
+    expectancy: -12.5,
+    winRate: 1 / 3,
+    totalR: 1,
+  });
+  expect(missedPerformance(records, executed, SCENARIO_UNIT.R)).toMatchObject({
+    count: 3,
+    countWithValue: 3,
+    net: 1,
+    profitFactor: 2,
+    expectancyR: 1 / 3,
+  });
+  expect(resultCurves(missedResults(records, executed))).toEqual({
+    cash: [{ timestamp: Date.parse(closed), value: -25 }],
+    multiples: [{ timestamp: Date.parse(closed), value: 1 }],
+  });
+});
 
 test("opens the latest prepared watchlist and offers the following week before Monday", () => {
   expect(watchlistWeeks([], "2026-11-28")).toEqual({
@@ -414,14 +482,15 @@ test("groups missed opportunities by reason and ticker, including zero while exc
     { ...baseMiss, id: crypto.randomUUID(), planId: executedPlan },
     { ...baseMiss, id: crypto.randomUUID(), reason: "worked-after-be" },
   ];
-  const { total, reasons, instruments } = missedStatistics(
-    rows,
-    new Set([executedPlan]),
-  );
-  expect(total).toEqual({
+  const executed = new Set([executedPlan]);
+  const reasons = missedBreakdown(rows, MISSED_REASON_FACTOR, executed);
+  const instruments = missedBreakdown(rows, TRADE_FACTOR.INSTRUMENT, executed);
+  expect(missedStatistics(rows, executed)).toEqual({
     count: 5,
     assessed: 3,
     withCash: 2,
+    winRate: 1 / 3,
+    averageR: 2 / 3,
     netR: 2,
     cash: 12000,
   });
@@ -439,5 +508,65 @@ test("groups missed opportunities by reason and ticker, including zero while exc
     count: 1,
     netR: -1,
     cash: null,
+  });
+});
+
+test("uses the same keys as executed trades for missed playbooks, setups and entry context", () => {
+  const playbook = { id: crypto.randomUUID(), setupId: crypto.randomUUID() };
+  const secondBook = { ...playbook, id: crypto.randomUUID() };
+  const swing = {
+    ...baseMiss,
+    playbook,
+    style: "Swing",
+    timeframe: "h1",
+    session: TRADE_SESSION.LONDON,
+    entryType: ENTRY_TYPE.LIMIT,
+    limitEntryTest: true,
+  };
+  const rows = [
+    swing,
+    {
+      ...swing,
+      id: crypto.randomUUID(),
+      style: "swing",
+      timeframe: "H1",
+      outcome: null,
+    },
+    {
+      ...baseMiss,
+      id: crypto.randomUUID(),
+      playbook: secondBook,
+      limitEntryTest: false,
+    },
+    { ...baseMiss, id: crypto.randomUUID(), outcome: null },
+  ];
+  const executed = new Set<string>();
+  for (const [factor, key, count] of [
+    [TRADE_FACTOR.PLAYBOOK, playbook.id, 2],
+    [TRADE_FACTOR.SETUP, playbook.id + ":" + playbook.setupId, 2],
+    [TRADE_FACTOR.SETUP, secondBook.id + ":" + playbook.setupId, 1],
+    [TRADE_FACTOR.STYLE, "swing", 2],
+    [TRADE_FACTOR.TIMEFRAME, "H1", 2],
+    [TRADE_FACTOR.TIMEFRAME, "", 2],
+    [TRADE_FACTOR.SESSION, TRADE_SESSION.LONDON, 2],
+    [TRADE_FACTOR.ENTRY_TYPE, ENTRY_TYPE.LIMIT, 2],
+    [TRADE_FACTOR.LIMIT_ENTRY_TEST, ENTRY_TEST.MARKET_ONLY, 1],
+  ] as const) {
+    expect(
+      missedBreakdown(rows, factor, executed).find((row) => row.key === key)
+        ?.records,
+    ).toHaveLength(count);
+  }
+  expect(
+    missedBreakdown(rows, TRADE_FACTOR.STYLE, executed).find(
+      ({ key }) => key === "swing",
+    ),
+  ).toMatchObject({
+    count: 2,
+    assessed: 1,
+    winRate: 1,
+    averageR: 3,
+    netR: 3,
+    cash: 12000,
   });
 });

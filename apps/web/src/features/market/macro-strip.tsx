@@ -24,10 +24,10 @@ import { useMarketCalendar } from "./calendar-context.tsx";
 import {
   BUNDESBANK_YIELDS_URL,
   ECB_CALENDAR_URL,
+  FED_ODDS_SOURCE_URL,
   FOMC_CALENDAR_URL,
   MACRO_GUIDE_HREF,
   MARKET_CALENDAR_HREF,
-  POLYMARKET_EVENT_BASE,
   TREASURY_YIELDS_URL,
 } from "./constants.ts";
 import { useMacroFeed } from "./feeds.ts";
@@ -74,6 +74,8 @@ export function MacroStrip() {
   const number = (value: number) =>
     (value > 0 ? "+" : "") + format.price.format(value);
   const rate = (value: number) => format.money.format(value) + "%";
+  const probability = (value: number | null) =>
+    value === null ? EMPTY_VALUE : format.percentage.format(value);
   const isStale = (stale: boolean) => stale || result?.failed === true;
   const daily = (value: number | null) =>
     value === null ? EMPTY_VALUE : number(value) + " " + m.macroBps;
@@ -277,11 +279,10 @@ export function MacroStrip() {
             <>
               <div className="macro-odds-value">
                 <strong className="macro-value">
-                  {format.percentage.format(odds.hikeProbability)}
+                  {probability(odds.hikeProbability)}
                 </strong>
                 <span>
-                  {m.macroHike25}{" "}
-                  <b>{format.percentage.format(odds.hike25Probability)}</b>
+                  {m.macroHike25} <b>{probability(odds.hike25Probability)}</b>
                 </span>
               </div>
               <div className="macro-meta">
@@ -296,16 +297,11 @@ export function MacroStrip() {
                 )}
               </div>
               <div className="macro-meta">
-                <a
-                  href={POLYMARKET_EVENT_BASE + odds.eventSlug}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Polymarket
+                <a href={FED_ODDS_SOURCE_URL} target="_blank" rel="noreferrer">
+                  PredictionMarketsPicks
                 </a>
                 <span>
-                  {m.macroObserved}{" "}
-                  <DateText value={odds.observedAt} withTime />
+                  {m.macroOddsDay} <DateText value={odds.day} />
                 </span>
               </div>
               {isStale(odds.stale) && (

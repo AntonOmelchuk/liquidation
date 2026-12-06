@@ -41,6 +41,7 @@ test("saves preparation, cards, highlights and course notes beside legacy journa
       thoughts: [],
       watchlists: [],
       missedTrades: [],
+      marketReviews: [],
     });
     const prep = {
       record: "preparation",

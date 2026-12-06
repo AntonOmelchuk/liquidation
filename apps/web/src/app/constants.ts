@@ -31,6 +31,8 @@ export const PAGE_VIEW = {
   OPEN: "open",
   CLOSE: "close",
   SAMPLES: "samples",
+  MARKET_REVIEWS: "market-reviews",
+  MISSED: "missed",
 } as const;
 
 export const PAGE_HASHES = {
@@ -62,4 +64,5 @@ export const OPEN_POSITION_HREF = PAGE_HASHES.journal + "/" + PAGE_VIEW.OPEN;
 export const NEW_PLAN_HREF = `${PAGE_HASHES.plans}/${PAGE_VIEW.NEW}`;
 export const NEW_PLAYBOOK_HREF = `${PAGE_HASHES.playbooks}/${PAGE_VIEW.NEW}`;
 export const NEW_BACKTEST_HREF = `${PAGE_HASHES.backtests}/${PAGE_VIEW.NEW}`;
+export const MARKET_REVIEWS_HREF = `${PAGE_HASHES.backtests}/${PAGE_VIEW.MARKET_REVIEWS}`;
 export const PREFERENCES_KEY = "liquidation.preferences";

@@ -9,6 +9,10 @@ import { TRASH_KIND } from "@liquidation/domain/journal/trash/constants";
 import { PLAYBOOK_TEMPLATE } from "@liquidation/domain/playbooks/constants";
 import { playbookCommand } from "@liquidation/domain/playbooks/playbook";
 import { emptyPlaybookStrategy } from "@liquidation/domain/playbooks/strategy";
+import {
+  ENTRY_TYPE,
+  TRADE_SESSION,
+} from "@liquidation/domain/trades/constants";
 import { workspaceCommand } from "@liquidation/domain/workspace/workspace";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -369,6 +373,216 @@ test("persists independent thoughts, watchlist reviews and missed trades and han
       (await post(trash, { action: "restore", id: buried.id })).status,
     ).toBe(200);
     expect((await journal.read()).workspace.learning[0].body).toBe("Saved");
+  });
+});
+
+test("updates a legacy missed trade with strategy context and preserves its historical setup", async () => {
+  await withJournal(async (journal, baseUrl) => {
+    const workspace = baseUrl + JOURNAL_ROUTES.workspace;
+    const trash = baseUrl + JOURNAL_ROUTES.trash;
+    const { symbol, direction } = tradeDetails;
+    const miss = {
+      record: "missed",
+      id: crypto.randomUUID(),
+      input: {
+        symbol,
+        direction,
+        missedAt: openedAt,
+        reason: "distraction",
+        notes: "",
+        outcome: null,
+        screenshotIds: [],
+      },
+    };
+    expect((await post(workspace, miss)).status).toBe(200);
+    expect(
+      (await journal.read()).workspace.missedTrades[0].playbook,
+    ).toBeUndefined();
+
+    const bookId = crypto.randomUUID();
+    const setupId = crypto.randomUUID();
+    const metadata = {
+      title: "Liquidity",
+      status: "active",
+      overview: "",
+      notes: "",
+      limits: {},
+    };
+    const rules = {
+      setups: [
+        { id: setupId, name: "London sweep", description: "", rules: [] },
+      ],
+      filters: [],
+      management: [],
+    };
+    await journal.updatePlaybook(
+      playbookCommand.parse({ action: "create", id: bookId, metadata, rules }),
+    );
+    const context = {
+      playbook: { id: bookId, setupId },
+      style: "Intraday",
+      timeframe: "M15",
+      session: TRADE_SESSION.LONDON,
+      entryType: ENTRY_TYPE.LIMIT,
+      limitEntryTest: false,
+    };
+    const edit = { ...miss, revision: 1, input: { ...miss.input, ...context } };
+    expect(
+      (
+        await post(workspace, {
+          ...edit,
+          input: {
+            ...edit.input,
+            playbook: { id: bookId, setupId: crypto.randomUUID() },
+          },
+        })
+      ).status,
+    ).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT);
+    expect((await post(workspace, edit)).status).toBe(200);
+    expect((await journal.read()).workspace.missedTrades[0]).toMatchObject({
+      ...context,
+      playbook: {
+        ...context.playbook,
+        recordedRules: { setupName: "London sweep" },
+      },
+      revision: 2,
+    });
+
+    await journal.updatePlaybook(
+      playbookCommand.parse({
+        action: "edit",
+        id: bookId,
+        revision: 1,
+        metadata,
+        rules: {
+          ...rules,
+          setups: [
+            { ...rules.setups[0], id: crypto.randomUUID(), name: "New setup" },
+          ],
+        },
+      }),
+    );
+    const moved = await post(trash, {
+      action: "move",
+      kind: TRASH_KIND.PLAYBOOK,
+      key: bookId,
+      revision: 2,
+    });
+    expect(moved.status).toBe(200);
+    const bookTrash = journalSchema.parse(moved.body).trash[0];
+    expect(
+      (await post(trash, { action: "purge", id: bookTrash.id })).status,
+    ).toBe(409);
+    expect(
+      (
+        await post(workspace, {
+          ...edit,
+          revision: 2,
+          input: { ...edit.input, notes: "Reviewed" },
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await journal.read()).workspace.missedTrades[0].playbook?.recordedRules
+        ?.setupName,
+    ).toBe("London sweep");
+  });
+});
+
+test("preserves a weekly market review, its chart and linked missed trades through trash", async () => {
+  await withJournal(async (journal, baseUrl) => {
+    const work = baseUrl + JOURNAL_ROUTES.workspace;
+    const trash = baseUrl + JOURNAL_ROUTES.trash;
+    const reviewId = crypto.randomUUID();
+    const chart = crypto.randomUUID();
+    const input = {
+      symbol: "xauusd",
+      start: "2026-11-30",
+      timeframe: "h1",
+      days: ["Sweep", "", "Confirmation", "", "Continuation", "", ""],
+      summary: "Weekly structure",
+      question: "Compare PDL tests",
+      screenshotIds: [chart],
+    };
+    const review = { record: "market-review", id: reviewId, input };
+    expect(
+      (
+        await post(work, {
+          ...review,
+          input: { ...input, start: "2026-12-01" },
+        })
+      ).status,
+    ).toBe(422);
+    await journal.updateWorkspace(
+      workspaceCommand.parse(review),
+      new Map([[chart, png]]),
+    );
+    expect((await journal.read()).workspace.marketReviews[0]).toMatchObject({
+      id: reviewId,
+      symbol: "XAUUSD",
+      timeframe: "H1",
+      days: input.days,
+      revision: 1,
+    });
+
+    const miss = {
+      record: "missed",
+      id: crypto.randomUUID(),
+      input: {
+        symbol: "XAUUSD",
+        direction: "long",
+        missedAt: "2026-12-02T10:00:00Z",
+        reason: "timing",
+        notes: "",
+        timeframe: "H1",
+        marketReviewId: reviewId,
+        outcome: null,
+        screenshotIds: [],
+      },
+    };
+    expect(
+      (
+        await post(work, {
+          ...miss,
+          input: { ...miss.input, marketReviewId: crypto.randomUUID() },
+        })
+      ).status,
+    ).toBe(422);
+    expect((await post(work, miss)).status).toBe(200);
+    expect(
+      (await journal.read()).workspace.missedTrades[0].marketReviewId,
+    ).toBe(reviewId);
+
+    const moved = await post(trash, {
+      action: "move",
+      kind: TRASH_KIND.MARKET_REVIEW,
+      key: reviewId,
+      revision: 1,
+    });
+    expect(moved.status).toBe(200);
+    const archived = journalSchema.parse(moved.body).trash[0];
+    expect(
+      (await post(trash, { action: "purge", id: archived.id })).status,
+    ).toBe(409);
+    expect(
+      (
+        await post(work, {
+          ...miss,
+          revision: 1,
+          input: { ...miss.input, notes: "Still linked" },
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await post(trash, { action: "restore", id: archived.id })).status,
+    ).toBe(200);
+    expect((await journal.read()).workspace.marketReviews[0]).toMatchObject({
+      id: reviewId,
+      revision: 2,
+    });
+    expect(Buffer.from((await journal.readScreenshot(chart))!.bytes)).toEqual(
+      png,
+    );
   });
 });
 

@@ -54,24 +54,20 @@ const dailyYieldSchema = datedMacroValue.extend({
   dailyChangeBps: z.number().int().nullable(),
 });
 
-export const polymarketSlugSchema = z
-  .string()
-  .min(1)
-  .max(200)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
-const fedOddsSchema = z
-  .object({
+const fedOddsSchema = datedMacroValue
+  .extend({
     meetingDay: z.iso.date(),
-    observedAt: z.iso.datetime(),
-    eventSlug: polymarketSlugSchema,
-    hikeProbability: z.number().min(0).max(1),
-    hike25Probability: z.number().min(0).max(1),
+    hikeProbability: z.number().min(0).max(1).nullable(),
+    hike25Probability: z.number().min(0).max(1).nullable(),
     dailyChange: z.number().min(-1).max(1).nullable(),
-    stale: z.boolean(),
   })
   .refine(
-    ({ hike25Probability, hikeProbability }) =>
-      hike25Probability <= hikeProbability,
+    ({ day, meetingDay, hike25Probability, hikeProbability }) =>
+      day <= meetingDay &&
+      (hikeProbability !== null || hike25Probability !== null) &&
+      (hike25Probability === null ||
+        hikeProbability === null ||
+        hike25Probability <= hikeProbability),
   );
 
 export const macroSnapshotSchema = z.object({

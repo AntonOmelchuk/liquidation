@@ -3,6 +3,7 @@ import { reviewTrades } from "@liquidation/domain/workspace/analytics";
 import { PERIOD } from "@liquidation/domain/workspace/constants";
 import {
   calendarDate,
+  defaultPreparationPeriod,
   periodBounds,
 } from "@liquidation/domain/workspace/period";
 import type {
@@ -82,7 +83,9 @@ function ReviewSummary({ report }: { report: Report }) {
 }
 
 export function ReviewPanel({ today }: { today: string }) {
-  const [period, setPeriod] = useState<PreparationPeriod>(PERIOD.DAY);
+  const [period, setPeriod] = useState<PreparationPeriod>(() =>
+    defaultPreparationPeriod(today),
+  );
   const { format } = useLocale();
   const m = useWorkspaceMessages();
   const { start, through } = periodBounds(period, today);

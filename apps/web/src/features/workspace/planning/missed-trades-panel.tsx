@@ -15,7 +15,6 @@ import { useJournal } from "../../journal/data/store.ts";
 import { BreakevenReviewSummary } from "./breakeven-review-summary.tsx";
 import { MISSED_TRADES_PANEL_ID } from "./constants.ts";
 import { usePlanningMessages } from "./messages.ts";
-import { MissedBreakdown } from "./missed-breakdown.tsx";
 import { MissedTradesTable } from "./missed-trades-table.tsx";
 import type { MissedTradesPanelProps } from "./types.ts";
 import "./planning.css";
@@ -59,7 +58,6 @@ export function MissedTradesPanel({
   from,
   through,
   initialDay,
-  showBreakdown,
 }: MissedTradesPanelProps) {
   const { format } = useLocale();
   const m = usePlanningMessages();
@@ -84,18 +82,16 @@ export function MissedTradesPanel({
     () => missedStatistics(visible, executed),
     [visible, executed],
   );
-  const { count, assessed, withCash, netR, cash } = statistics.total;
+  const { count, assessed, withCash, netR, cash } = statistics;
   return (
     <Panel
       id={MISSED_TRADES_PANEL_ID}
       title={m.missedTrades}
       detail={
         <div className="workspace-actions">
-          {!showBreakdown && (
-            <a className="record-link" href={PAGE_HASHES[PAGE.MISSED_TRADES]}>
-              {m.missedAnalytics}
-            </a>
-          )}
+          <a className="record-link" href={PAGE_HASHES[PAGE.MISSED_TRADES]}>
+            {m.missedAnalytics}
+          </a>
           <a
             className="action-link secondary"
             href={newMissedTradeHref(initialDay)}
@@ -152,9 +148,6 @@ export function MissedTradesPanel({
             </MetricGrid>
           )}
           <MissedTradesTable records={visible} executed={executed} />
-          {showBreakdown && count > 0 && (
-            <MissedBreakdown statistics={statistics} />
-          )}
           <BreakevenReviewSummary records={visible} />
         </div>
       ) : (
