@@ -1,4 +1,22 @@
-import { JPY_QUOTE_CURRENCY, METAL_QUOTE_SYMBOLS } from "./constants.ts";
+import type { Quote } from "@liquidation/domain/market/types";
+import {
+  JPY_QUOTE_CURRENCY,
+  METAL_QUOTE_SYMBOLS,
+  QUOTE_FRESH_MS,
+} from "./constants.ts";
+
+export function quoteIsCurrent(
+  quote: Quote,
+  receivedAt: number,
+  unavailable: boolean,
+) {
+  return (
+    !unavailable &&
+    !quote.closed &&
+    !quote.stale &&
+    receivedAt - Date.parse(quote.at) < QUOTE_FRESH_MS
+  );
+}
 
 export function quotePriceDigits(symbol: string) {
   if (METAL_QUOTE_SYMBOLS.has(symbol)) return 2;

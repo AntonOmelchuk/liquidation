@@ -199,6 +199,20 @@ dialog.trade-details-dialog {
 .trade-ledger[data-mode="open"] table {
   min-width: 49rem;
 }
+.trade-live-values {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.trade-live-values > span,
+.trade-live-note {
+  font-size: 0.78rem;
+}
+.trade-live-note {
+  display: block;
+  margin-block-start: 0.14rem;
+  color: var(--muted);
+}
 
 .trade-ledger[data-mode="open"] .trade-ledger-row .date-text {
   display: inline-flex;

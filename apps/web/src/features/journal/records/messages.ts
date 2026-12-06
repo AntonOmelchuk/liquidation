@@ -78,6 +78,12 @@ const en = {
     "Initial risk at entry. Select the trade to see the currency amount. Moving the stop to entry keeps the risk used for R.",
   flatHelp:
     "Closed BE means exactly zero net P&L. An open BE flag records a stop moved to entry.",
+  liveEstimate: "Open result",
+  liveEstimateHelp:
+    "Estimate from biquote before fees and swap. R uses the initial stop. The percentage is the price move from entry in the trade's direction.",
+  liveNeedsEntry: "Enter the entry price to calculate an estimate.",
+  liveNoSymbol: "No supported quote for this symbol.",
+  liveQuoteBeforeEntry: "Waiting for a quote from after the trade opened.",
   riskChangeError:
     "Could not update the risk state. Refresh the journal if this position changed in another tab.",
 };
@@ -160,6 +166,12 @@ const uk: typeof en = {
     "Початковий ризик на момент входу. Сума у валюті журналу доступна в деталях угоди. Перенесення стопа до входу зберігає базу розрахунку R.",
   flatHelp:
     "BE закритої угоди означає нульовий чистий P&L. Для відкритої позиції BE означає перенесення стопа до входу.",
+  liveEstimate: "Поточна оцінка",
+  liveEstimateHelp:
+    "Оцінка за котируванням biquote до комісій і свопів. R розраховано за початковим стопом. Відсоток показує рух ціни від входу з урахуванням напряму угоди.",
+  liveNeedsEntry: "Вкажи ціну входу, щоб отримати оцінку.",
+  liveNoSymbol: "Для цього тикера немає підтримуваного котирування.",
+  liveQuoteBeforeEntry: "Очікується котирування після відкриття угоди.",
   riskChangeError:
     "Не вдалося оновити стан ризику. Онови журнал, якщо позицію змінили в іншій вкладці.",
 };

@@ -1,4 +1,4 @@
-import { quoteSymbolSchema } from "@liquidation/domain/market/contracts";
+import { priceQuoteSymbolSchema } from "@liquidation/domain/market/contracts";
 import type { QuoteSnapshot } from "@liquidation/domain/market/types";
 import { z } from "zod";
 import {
@@ -9,9 +9,12 @@ import {
 } from "./constants.ts";
 import type { MarketFeedOptions } from "./types.ts";
 
+const optionalPrice = z.number().positive().optional().catch(undefined);
 const tick = z.object({
-  symbol: quoteSymbolSchema,
+  symbol: priceQuoteSymbolSchema,
   mid: z.number().positive(),
+  bid: optionalPrice,
+  ask: optionalPrice,
   timestamp: z.iso.datetime({ offset: true }),
   marketState: z.string(),
   stale: z.boolean(),
@@ -48,10 +51,15 @@ export function createQuoteReader({
         const result = tick.safeParse(ticks[symbol]);
         if (!result.success || result.data.symbol !== symbol) return [];
         const quote = result.data;
+        const validSpread =
+          (quote.bid === undefined || quote.bid <= quote.mid) &&
+          (quote.ask === undefined || quote.ask >= quote.mid);
         return [
           {
             symbol,
             price: quote.mid,
+            bid: validSpread ? quote.bid : undefined,
+            ask: validSpread ? quote.ask : undefined,
             at: new Date(quote.timestamp).toISOString(),
             stale: quote.stale,
             closed: quote.marketState === BIQUOTE_MARKET_CLOSED,
