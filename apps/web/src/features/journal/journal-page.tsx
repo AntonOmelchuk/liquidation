@@ -18,6 +18,7 @@ import { useLocale } from "../../shared/messages.ts";
 import { Panel } from "../../shared/ui/layout.tsx";
 import { SelectField } from "../../shared/ui/select-field.tsx";
 import { useMarketCalendar } from "../market/calendar-context.tsx";
+import { MarketQuotesProvider } from "../market/quote-context.tsx";
 import { QuotePanel } from "../market/quote-panel.tsx";
 import { MacroStrip } from "../market/macro-strip.tsx";
 import "../market/market.css";
@@ -45,6 +46,14 @@ import { TradeTable } from "./records/trade-table.tsx";
 import "./dashboard/dashboard.css";
 
 export function JournalPage() {
+  return (
+    <MarketQuotesProvider>
+      <JournalDashboard />
+    </MarketQuotesProvider>
+  );
+}
+
+function JournalDashboard() {
   const { t, format } = useLocale();
   const m = useWorkspaceMessages();
   const records = useTradeRecordMessages();

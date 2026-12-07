@@ -83,14 +83,24 @@ it("serves the market panels and release reaction through the loopback-only API 
       events: [],
     });
 
+    const symbols = [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY",
+      "EURJPY",
+      "USDCAD",
+      "AUDUSD",
+      "NZDUSD",
+      "XAUUSD",
+      "USTEC",
+    ];
     const quotes = await request(
-      base + MARKET_ROUTES.quotes + "?symbols=EURUSD,GBPUSD",
+      base + MARKET_ROUTES.quotes + "?symbols=" + symbols.join(","),
     );
     expect(quotes.status).toBe(200);
-    expect(await quotes.json()).toMatchObject([
-      { symbol: "EURUSD", price: 1.25 },
-      { symbol: "GBPUSD", price: 1.25 },
-    ]);
+    expect(await quotes.json()).toMatchObject(
+      symbols.map((symbol) => ({ symbol, price: 1.25 })),
+    );
 
     const at = new URLSearchParams({
       symbol: "EURUSD",

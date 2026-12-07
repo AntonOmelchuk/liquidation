@@ -18,6 +18,11 @@ export function createFormatters(locale: string) {
       style: "percent",
       maximumFractionDigits: 1,
     }),
+    signedPriceChange: new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 3,
+      signDisplay: "exceptZero",
+    }),
     riskPercent: new Intl.NumberFormat(locale, {
       style: "percent",
       maximumFractionDigits: 4,

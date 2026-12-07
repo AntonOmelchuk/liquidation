@@ -5,7 +5,7 @@ import {
 } from "@liquidation/domain/journal/constants";
 import { MARKET_ROUTES } from "@liquidation/domain/market/constants";
 import {
-  quoteSelectionSchema,
+  quoteRequestSchema,
   releaseReactionQuerySchema,
 } from "@liquidation/domain/market/contracts";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -88,13 +88,13 @@ export function marketHandler(
       send(HTTP_STATUS.OK, reaction);
       return;
     }
-    const symbols = quoteSelectionSchema.safeParse(
+    const symbols = quoteRequestSchema.safeParse(
       query.get("symbols")?.split(","),
     );
 
-    if (!symbols.success || !symbols.data.length) {
+    if (!symbols.success) {
       send(HTTP_STATUS.UNPROCESSABLE_CONTENT, {
-        error: "Choose up to eight supported symbols.",
+        error: "Choose supported symbols.",
       });
       return;
     }

@@ -9,6 +9,7 @@ import { DateText } from "../../../shared/ui/date-text.tsx";
 import { RecordRow } from "../../../shared/ui/record-row.tsx";
 import { TradeOutcomeBadge, tradeResult } from "./trade-outcome-badge.tsx";
 import { useTradeRecordMessages } from "./messages.ts";
+import { PositionQuoteCell } from "./position-quote-cell.tsx";
 import type { TradeRecordRowsProps } from "./types.ts";
 
 export function TradeRecordRows({
@@ -19,7 +20,8 @@ export function TradeRecordRows({
   const { format } = useLocale();
   const m = useTradeRecordMessages();
   return records.map((record) => {
-    const trade = "closedAt" in record ? record : undefined;
+    const closed = "closedAt" in record;
+    const trade = closed ? record : undefined;
     const net = trade ? netCents(trade) / 100 : null;
     const r = trade ? realizedR(trade) : null;
     const at = trade?.closedAt ?? record.openedAt;
@@ -69,7 +71,7 @@ export function TradeRecordRows({
         <td>
           <TradeOutcomeBadge outcome={outcome} />
         </td>
-        {showFinancialResult && (
+        {showFinancialResult ? (
           <>
             <td className={"trade-number " + (numericTone(net ?? 0) ?? "")}>
               {net === null ? EMPTY_VALUE : format.money.format(net)}
@@ -78,6 +80,8 @@ export function TradeRecordRows({
               {r === null ? EMPTY_VALUE : format.money.format(r)}
             </td>
           </>
+        ) : (
+          <PositionQuoteCell position={closed ? undefined : record} />
         )}
       </RecordRow>
     );

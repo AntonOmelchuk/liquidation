@@ -98,7 +98,7 @@ export function TradeTable({
               <th scope="col" title={m.flatHelp}>
                 {m.result}
               </th>
-              {showFinancialResult && (
+              {showFinancialResult ? (
                 <>
                   <th scope="col" className="trade-number">
                     {t.pnl}
@@ -107,6 +107,14 @@ export function TradeTable({
                     {m.r}
                   </th>
                 </>
+              ) : (
+                <th
+                  scope="col"
+                  className="trade-number"
+                  title={m.liveEstimateHelp}
+                >
+                  {m.liveEstimate}
+                </th>
               )}
             </tr>
           </thead>

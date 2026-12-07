@@ -56,6 +56,11 @@ export const QUOTE_SYMBOLS = [
   ...QUOTE_FX_PAIRS.map(({ symbol }) => symbol),
   ...QUOTE_METALS,
 ];
+export const POSITION_QUOTE_ALIASES = new Map([["NAS100", "USTEC"]]);
+export const PRICE_QUOTE_SYMBOLS = new Set([
+  ...QUOTE_SYMBOLS,
+  ...POSITION_QUOTE_ALIASES.values(),
+]);
 
 export const MINUTE_MS = 60_000;
 export const RELEASE_REACTION_MINUTES = [5, 15] as const;

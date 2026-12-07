@@ -6,6 +6,7 @@ import {
   MARKET_IMPACT,
   MARKET_ROUTES,
   MAX_QUOTE_SYMBOLS,
+  PRICE_QUOTE_SYMBOLS,
   QUOTE_SYMBOLS,
 } from "./constants.ts";
 
@@ -16,6 +17,14 @@ export const quoteSymbolSchema = z
 export const quoteSelectionSchema = z
   .array(quoteSymbolSchema)
   .max(MAX_QUOTE_SYMBOLS)
+  .refine((symbols) => new Set(symbols).size === symbols.length);
+export const priceQuoteSymbolSchema = z
+  .string()
+  .refine((value) => PRICE_QUOTE_SYMBOLS.has(value));
+export const quoteRequestSchema = z
+  .array(priceQuoteSymbolSchema)
+  .min(1)
+  .max(PRICE_QUOTE_SYMBOLS.size)
   .refine((symbols) => new Set(symbols).size === symbols.length);
 
 export const marketImpactSchema = z.union([
@@ -92,15 +101,19 @@ export const macroSnapshotSchema = z.object({
 });
 
 export const quoteSchema = z.object({
-  symbol: quoteSymbolSchema,
+  symbol: priceQuoteSymbolSchema,
   price: z.number().positive(),
+  bid: z.number().positive().optional(),
+  ask: z.number().positive().optional(),
   at: z.iso.datetime(),
   stale: z.boolean(),
   closed: z.boolean(),
   changePercent: z.number().optional(),
 });
 
-export const quoteSnapshotSchema = z.array(quoteSchema).max(MAX_QUOTE_SYMBOLS);
+export const quoteSnapshotSchema = z
+  .array(quoteSchema)
+  .max(PRICE_QUOTE_SYMBOLS.size);
 
 export const releaseReactionQuerySchema = z.object({
   symbol: quoteSymbolSchema,

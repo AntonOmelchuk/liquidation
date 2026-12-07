@@ -3,8 +3,8 @@ import { EMPTY_VALUE, LOCALES } from "../../shared/constants.ts";
 import { numericTone } from "../../shared/format.ts";
 import { useLocale } from "../../shared/messages.ts";
 import { InstrumentIcons } from "../../shared/ui/instrument-picker.tsx";
-import { QUOTE_FRESH_MS, QUOTE_SCROLL_PX_PER_SECOND } from "./constants.ts";
-import { quotePriceDigits } from "./quote-format.ts";
+import { QUOTE_SCROLL_PX_PER_SECOND } from "./constants.ts";
+import { quoteIsCurrent, quotePriceDigits } from "./quote-format.ts";
 import { useMarketMessages } from "./messages.ts";
 import type { QuoteTapeProps, QuoteTrackStyle } from "./types.ts";
 
@@ -50,13 +50,7 @@ export function QuoteTape({
   const rows = symbols.map((symbol) => {
     const quote = prices?.find((item) => item.symbol === symbol);
     const timestamp = quote ? Date.parse(quote.at) : null;
-    const current =
-      quote &&
-      !unavailable &&
-      !quote.closed &&
-      !quote.stale &&
-      timestamp !== null &&
-      receivedAt - timestamp < QUOTE_FRESH_MS;
+    const current = quote && quoteIsCurrent(quote, receivedAt, unavailable);
     const change = quote?.changePercent;
     const priceFormat = quoteFormatters[quotePriceDigits(symbol)];
     const detail =
@@ -88,7 +82,10 @@ export function QuoteTape({
     );
   });
 
-  const moving = !paused && Boolean(prices?.length) && layout.width > 0;
+  const moving =
+    !paused &&
+    Boolean(prices?.some(({ symbol }) => symbols.includes(symbol))) &&
+    layout.width > 0;
   const style: QuoteTrackStyle = {
     "--quote-segment": layout.width + "px",
     animationDuration: layout.width / QUOTE_SCROLL_PX_PER_SECOND + "s",

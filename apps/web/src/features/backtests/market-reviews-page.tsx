@@ -44,6 +44,7 @@ import { MissedEditor } from "../workspace/planning/missed-editor.tsx";
 import { MissedTradesTable } from "../workspace/planning/missed-trades-table.tsx";
 import { MarketReviewEditor } from "./market-review-editor.tsx";
 import { useBacktestMessages } from "./messages.ts";
+import "./market-reviews.css";
 
 const outcomeTone = {
   tp: METRIC_TONE.POSITIVE,
@@ -130,7 +131,7 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
         }
       />
       <Panel title={b.marketReviews}>
-        <div className="record-field-grid">
+        <div className="record-field-grid market-review-filters">
           <label>
             {t.symbol}
             <input
@@ -168,6 +169,11 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
                 <th scope="col">{b.reviewWeek}</th>
                 <th scope="col">{t.timeframe}</th>
                 <th scope="col">{b.reviewPotentialTrades}</th>
+                {MARKET_REVIEW_OUTCOMES.map((outcome) => (
+                  <th key={outcome} scope="col" title={b[outcome]}>
+                    {outcome.toUpperCase()}
+                  </th>
+                ))}
                 <th scope="col" title={b.reviewWinRateHint}>
                   {b.reviewWinRate}
                 </th>
@@ -197,6 +203,19 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
                     <td>
                       {stats ? format.integer.format(stats.total) : EMPTY_VALUE}
                     </td>
+                    {MARKET_REVIEW_OUTCOMES.map((outcome) => {
+                      const count = review.outcomes?.[outcome];
+                      return (
+                        <td
+                          key={outcome}
+                          className={count ? outcomeTone[outcome] : undefined}
+                        >
+                          {count === undefined
+                            ? EMPTY_VALUE
+                            : format.integer.format(count)}
+                        </td>
+                      );
+                    })}
                     <td>
                       {stats?.winRate == null
                         ? EMPTY_VALUE
