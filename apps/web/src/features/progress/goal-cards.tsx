@@ -97,7 +97,12 @@ export function GoalCards({
                 score === null ? m.noData : format.percentage.format(score)
               }
             />
-            {total > 0 && <small>{m.assessed(assessed, total)}</small>}
+            {assessed > 0 && !isMistake && !weekly && (
+              <small>{m.metCount(met, assessed)}</small>
+            )}
+            {total > 0 && (isMistake || assessed < total) && (
+              <small>{m.assessed(assessed, total)}</small>
+            )}
             {isMistake && assessed > 0 && (
               <small>
                 {m.streak} · {streak}
