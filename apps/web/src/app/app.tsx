@@ -54,6 +54,9 @@ const NewsReactionsPage = lazy(
 const SessionAnalysisPage = lazy(
   () => import("../features/session-analysis/session-analysis-page.tsx"),
 );
+const ProgressPage = lazy(
+  () => import("../features/progress/progress-page.tsx"),
+);
 const GuidePage = lazy(() => import("../features/guide/guide-page.tsx"));
 const ReviewPage = lazy(() => import("../features/review/review-page.tsx"));
 const PlaybookDetailsPage = lazy(
@@ -163,6 +166,8 @@ function PageContent({ route }: PageContentProps) {
       return <NewsReactionsPage />;
     case PAGE.SESSION_ANALYSIS:
       return <SessionAnalysisPage id={route.id} />;
+    case PAGE.PROGRESS:
+      return <ProgressPage />;
     case PAGE.GUIDE:
       return <GuidePage />;
     case PAGE.STATISTICS:

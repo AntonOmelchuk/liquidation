@@ -45,6 +45,7 @@ export function Header({ page }: HeaderProps) {
     [PAGE.PLANS, t.plansNav],
     [PAGE.PLAYBOOKS, t.playbooksNav],
     [PAGE.STATISTICS, t.statisticsNav],
+    [PAGE.PROGRESS, t.progressNav],
     [PAGE.NEWS_REACTIONS, news.nav],
     [PAGE.MISTAKES, mistakes.nav],
     [PAGE.BACKTESTS, t.backtestsNav],

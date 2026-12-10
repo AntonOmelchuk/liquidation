@@ -17,6 +17,7 @@ export const WORKSPACE_RECORD = {
   MISSED: "missed",
   MARKET_REVIEW: "market-review",
   SESSION_ANALYSIS: "session-analysis",
+  PROGRESS: "progress",
 } as const;
 export const WATCH_OUTCOME = {
   PENDING: "pending",

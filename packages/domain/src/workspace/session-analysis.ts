@@ -10,6 +10,7 @@ import {
 } from "../market/contracts.ts";
 import { instrumentNewsCurrencies } from "../market/news-reminders.ts";
 import { PLAN_NARRATIVES } from "../plans/constants.ts";
+import { MARKET_CONDITION } from "../progress/constants.ts";
 import { WORKSPACE_TEXT_LIMIT } from "./constants.ts";
 
 export const RATE_BASIS = {
@@ -67,6 +68,7 @@ export const sessionAnalysisInputSchema = z
     day: z.iso.date(),
     symbol: z.string().refine((value) => fxSymbols.has(value)),
     title: label,
+    marketCondition: z.enum(MARKET_CONDITION).optional(),
     routine: z.array(z.enum(SESSION_ROUTINE)).max(SESSION_ROUTINE.length),
     rates,
     calendar: z
@@ -102,6 +104,7 @@ export const sessionAnalysisInputSchema = z
 export const sessionAnalysisSchema = sessionAnalysisInputSchema.safeExtend({
   id: z.uuid(),
   revision: z.number().int().positive(),
+  marketConditionAt: z.iso.datetime().optional(),
 });
 
 export function sessionSpreadBps(observation?: {

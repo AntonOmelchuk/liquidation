@@ -19,6 +19,7 @@ export const PAGE = {
   MISTAKES: "mistakes",
   NEWS_REACTIONS: "news-reactions",
   SESSION_ANALYSIS: "session-analysis",
+  PROGRESS: "progress",
 } as const;
 
 export const PAGE_VIEW = {
@@ -57,6 +58,7 @@ export const PAGE_HASHES = {
   [PAGE.MISTAKES]: "#mistakes",
   [PAGE.NEWS_REACTIONS]: "#news-reactions",
   [PAGE.SESSION_ANALYSIS]: "#session-analysis",
+  [PAGE.PROGRESS]: "#progress",
 } as const;
 export const LEGACY_LEARNING_HREF = "#learning";
 

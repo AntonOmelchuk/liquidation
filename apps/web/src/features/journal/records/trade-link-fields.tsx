@@ -30,6 +30,7 @@ import {
 } from "../data/references.ts";
 import { useJournal } from "../data/store.ts";
 import { useTrashMessages } from "../../trash/messages.ts";
+import { readProcessFields } from "../../progress/process-fields.tsx";
 import {
   AccountField,
   readAccountLink,
@@ -57,6 +58,7 @@ export function readTradeLinks(data: FormData) {
   return {
     ...context,
     ...readTradeReview(data),
+    ...readProcessFields(data),
     ...readAccountLink(data),
     prices: readTradePrices(data),
     breakeven: data.has("breakeven") || undefined,

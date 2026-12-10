@@ -46,6 +46,7 @@ import {
   useTradeEvidence,
 } from "./trade-evidence-fields.tsx";
 import type { TradeEditorPageProps, TradeEditorProps } from "./types.ts";
+import { TradeProcessFields } from "../../progress/process-fields.tsx";
 
 export function TradeEditorPage({ mode, id }: TradeEditorPageProps) {
   const { t } = useLocale();
@@ -78,12 +79,13 @@ function TradeEditor({ mode, position }: TradeEditorProps) {
   const update = useJournal((state) => state.updatePosition);
   const [initial] = useState(() => position);
   const [symbol, setSymbol] = useState(initial?.symbol ?? "");
+  const [defaultEntry] = useState(
+    () =>
+      initial?.openedAt ??
+      (mode === POSITION_ACTION.OPEN ? new Date().toISOString() : undefined),
+  );
   const [openedAt, setOpenedAt] = useState(() =>
-    mode === POSITION_ACTION.OPEN
-      ? isoToLocalDateTime(new Date().toISOString())
-      : initial
-        ? isoToLocalDateTime(initial.openedAt)
-        : "",
+    defaultEntry ? isoToLocalDateTime(defaultEntry) : "",
   );
   const [riskText, setRiskText] = useState(
     initial?.riskSizing?.percent.toString() ?? "",
@@ -103,7 +105,7 @@ function TradeEditor({ mode, position }: TradeEditorProps) {
   const closing = mode === POSITION_ACTION.CLOSE;
   const recording = mode === TRADE_EDITOR_MODE.RECORD;
   const closed = closing || recording;
-  const entryAt = localDateTimeToIso(openedAt, initial?.openedAt);
+  const entryAt = localDateTimeToIso(openedAt, defaultEntry);
   const riskPercent = riskText
     ? Number(riskText)
     : initial?.riskSizing
@@ -310,6 +312,13 @@ function TradeEditor({ mode, position }: TradeEditorProps) {
               showAccount={closing}
               showPrices={!closed}
               editingId={initial?.id}
+            />
+            <TradeProcessFields
+              initial={initial}
+              symbol={symbol}
+              entryAt={entryAt}
+              suggestCondition={!initial}
+              review={closed}
             />
           </fieldset>
         </Panel>

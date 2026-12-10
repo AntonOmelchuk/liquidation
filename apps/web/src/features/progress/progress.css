@@ -1,0 +1,199 @@
+.progress-page {
+  --progress-accent: var(--section-accent);
+}
+.progress-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.progress-period [aria-pressed="true"],
+.progress-stage-picker [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--progress-accent) 15%, var(--surface));
+  border-color: var(--progress-accent);
+}
+.progress-overview {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--progress-accent) 7%, var(--surface));
+}
+.progress-overview-score,
+.progress-overview-detail,
+.progress-goal-numbers,
+.progress-stage-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.95rem;
+}
+.progress-overview-score > strong {
+  color: var(--progress-accent);
+  font-size: clamp(1.75rem, 4vw, 2.65rem);
+  font-variant-numeric: tabular-nums;
+}
+.progress-overview-detail {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.progress-meter {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 0.46rem;
+  border: 0;
+  border-radius: 10rem;
+  background: var(--chart-track);
+  overflow: hidden;
+}
+.progress-meter::-webkit-progress-bar {
+  background: var(--chart-track);
+}
+.progress-meter::-webkit-progress-value {
+  border-radius: 10rem;
+  background: var(--progress-accent);
+}
+.progress-meter::-moz-progress-bar {
+  border-radius: 10rem;
+  background: var(--progress-accent);
+}
+.progress-goals,
+.progress-fields,
+.progress-month-trend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.8rem;
+  align-items: start;
+}
+.progress-goals {
+  align-items: stretch;
+}
+.progress-goal {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+.progress-goal[data-achieved] {
+  border-color: color-mix(in srgb, var(--progress-accent) 48%, var(--border));
+}
+.progress-goal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.35rem;
+}
+.progress-goal h3,
+.progress-stage h3,
+.progress-stage p {
+  margin: 0;
+}
+.progress-goal-numbers > strong {
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.progress-evidence {
+  min-width: 0;
+  margin-top: 0.2rem;
+}
+.progress-evidence > summary {
+  cursor: pointer;
+  color: var(--progress-accent);
+  font-size: 0.9rem;
+}
+.progress-evidence > ul {
+  max-block-size: 13.5rem;
+  margin: 0.45rem 0 0;
+  overflow: auto;
+}
+.progress-evidence > ul,
+.progress-month-trend,
+.progress-stage-tasks {
+  list-style: none;
+  padding: 0;
+}
+.progress-evidence li,
+.progress-stage-tasks li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  padding-block: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.progress-evidence li {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.progress-evidence [data-met="true"],
+.progress-stage-tasks li[data-done="true"] > span:first-child {
+  color: var(--pnl-positive);
+}
+.progress-evidence [data-met="false"] {
+  color: var(--pnl-negative);
+}
+.progress-month-trend {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  margin: 0;
+  --progress-accent: var(--chart-caution);
+}
+.progress-month-trend li {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+}
+.progress-goal-setting,
+.progress-stage {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+.progress-goal-setting,
+.progress-task-editor {
+  display: grid;
+  gap: 0.55rem;
+}
+.progress-roadmap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.progress-stage-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.4rem;
+  align-content: start;
+}
+.progress-stage-picker button {
+  min-width: 0;
+  text-align: start;
+  font-size: 0.86rem;
+}
+.progress-stage-picker small {
+  display: block;
+  color: var(--pnl-positive);
+}
+.progress-stage-heading {
+  justify-content: space-between;
+}
+.progress-stage-tasks {
+  margin: 0;
+}
+.progress-milestone-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.progress-task {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+}
+@media (max-width: 58rem) {
+  .progress-roadmap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

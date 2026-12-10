@@ -32,6 +32,7 @@ import {
   useTradeEvidence,
 } from "./trade-evidence-fields.tsx";
 import { readTradeLinks, TradeLinkFields } from "./trade-link-fields.tsx";
+import { TradeProcessFields } from "../../progress/process-fields.tsx";
 
 function TradeLinksEditor({ trade }: TradeLinksEditorProps) {
   const { t, format } = useLocale();
@@ -169,6 +170,12 @@ function TradeLinksEditor({ trade }: TradeLinksEditorProps) {
               initial={previous}
               historic
               closed
+            />
+            <TradeProcessFields
+              initial={previous}
+              symbol={trade.symbol}
+              entryAt={trade.openedAt}
+              review
             />
           </fieldset>
         </Panel>
