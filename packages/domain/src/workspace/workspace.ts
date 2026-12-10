@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { screenshotIdsSchema } from "../evidence/screenshots.ts";
+import { progressInputSchema, progressSchema } from "../progress/config.ts";
+import { PROGRESS_ROUTINE } from "../progress/constants.ts";
 import {
   ASSESSMENT_LIMIT,
   PERIOD,
@@ -46,6 +48,7 @@ const task = z.object({
   id: z.uuid(),
   text: z.string().trim().min(1).max(TASK_TEXT_LIMIT),
   done: z.boolean(),
+  routine: z.enum(PROGRESS_ROUTINE).optional(),
 });
 const preparation = z.object({
   outlook: z.string().trim().max(PREPARATION_OUTLOOK_LIMIT),
@@ -119,9 +122,15 @@ export const workspaceSchema = z.object({
   missedTrades: z.array(missedTradeSchema).default([]),
   marketReviews: z.array(marketReviewSchema).default([]),
   sessionAnalyses: z.array(sessionAnalysisSchema).default([]),
+  progress: progressSchema.optional(),
 });
 
 export const workspaceCommand = z.discriminatedUnion("record", [
+  z.object({
+    record: z.literal(WORKSPACE_RECORD.PROGRESS),
+    revision: revision.optional(),
+    input: progressInputSchema,
+  }),
   z.object({
     record: z.literal(WORKSPACE_RECORD.THOUGHT),
     day: workspaceDaySchema,

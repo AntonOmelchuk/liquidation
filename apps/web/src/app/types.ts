@@ -18,6 +18,7 @@ export type Route =
   | {
       page:
         | typeof PAGE.REVIEW
+        | typeof PAGE.PROGRESS
         | typeof PAGE.GUIDE
         | typeof PAGE.MISTAKES
         | typeof PAGE.NEWS_REACTIONS;

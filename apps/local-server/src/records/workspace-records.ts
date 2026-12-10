@@ -199,8 +199,27 @@ export function mutateWorkspace(
         workspace.sessionAnalyses,
         (item) => item.id === id,
         revision,
-        (next) => ({ ...input, id, revision: next }),
+        (next, previous) => ({
+          ...input,
+          id,
+          revision: next,
+          marketConditionAt: !input.marketCondition
+            ? undefined
+            : previous?.marketConditionAt &&
+                input.marketCondition === previous.marketCondition &&
+                input.day === previous.day &&
+                input.symbol === previous.symbol
+              ? previous.marketConditionAt
+              : new Date().toISOString(),
+        }),
       );
+      break;
+    }
+    case WORKSPACE_RECORD.PROGRESS: {
+      const { revision, input } = command;
+      if (revision !== workspace.progress?.revision)
+        throw new JournalConflict("Progress settings have changed.");
+      workspace.progress = { ...input, revision: (revision ?? 0) + 1 };
       break;
     }
     case WORKSPACE_RECORD.PREPARATION: {

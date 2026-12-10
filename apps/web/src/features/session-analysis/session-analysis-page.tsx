@@ -33,6 +33,8 @@ import { MACRO_GUIDE_HREF } from "../market/constants.ts";
 import { useNewsReactionMessages } from "../market/history/messages.ts";
 import { useMarketMessages } from "../market/messages.ts";
 import { usePlanMessages } from "../plans/messages.ts";
+import { useProgressMessages } from "../progress/messages.ts";
+import { MarketConditionField } from "../progress/process-fields.tsx";
 import { DeleteRecord } from "../trash/delete-record.tsx";
 import { formText, formTexts } from "../workspace/form.ts";
 import { useWorkspaceSave } from "../workspace/use-workspace-save.ts";
@@ -64,6 +66,7 @@ function AnalysisEditor({
   today: string;
 }) {
   const m = useSessionAnalysisMessages();
+  const progress = useProgressMessages();
   const p = usePlanMessages();
   const news = useNewsReactionMessages();
   const { save, status, saving } = useWorkspaceSave();
@@ -91,6 +94,7 @@ function AnalysisEditor({
         day,
         symbol,
         title: formText(data, "topic"),
+        marketCondition: formText(data, "marketCondition") || undefined,
         routine: data.getAll("routine"),
         rates: readSessionRates(data, entry?.rates),
         calendar,
@@ -169,6 +173,13 @@ function AnalysisEditor({
                 maxLength={SESSION_LABEL_LIMIT}
               />
             </label>
+            <div>
+              <MarketConditionField
+                forSession
+                initial={entry?.marketCondition}
+              />
+              <small>{progress.conditionHelp}</small>
+            </div>
           </div>
           <div className="session-routine">
             {SESSION_ROUTINE.map((item) => (

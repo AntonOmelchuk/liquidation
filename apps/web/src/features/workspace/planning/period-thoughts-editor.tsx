@@ -1,6 +1,7 @@
 import { ICON_ACTION } from "../../../shared/ui/constants.ts";
 import { IconAction } from "../../../shared/ui/icon-action.tsx";
 import {
+  PERIOD,
   PREPARATION_FIELDS,
   PREPARATION_OUTLOOK_LIMIT,
   TASK_LIMIT,
@@ -8,6 +9,7 @@ import {
   WORKSPACE_RECORD,
   WORKSPACE_TEXT_LIMIT,
 } from "@liquidation/domain/workspace/constants";
+import { PROGRESS_ROUTINE } from "@liquidation/domain/progress/constants";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useLocale } from "../../../shared/messages.ts";
@@ -17,6 +19,8 @@ import {
 } from "../../../shared/screenshots/draft.ts";
 import { ScreenshotField } from "../../../shared/screenshots/screenshot-field.tsx";
 import { CheckboxField } from "../../../shared/ui/checkbox-field.tsx";
+import { useJournal } from "../../journal/data/store.ts";
+import { defaultRoutine } from "../../progress/routine-template.ts";
 import { formTexts } from "../form.ts";
 import { useWorkspaceMessages } from "../messages.ts";
 import { useWorkspaceSave } from "../use-workspace-save.ts";
@@ -40,8 +44,10 @@ export function PeriodThoughtsEditor({
   start,
   onClose,
 }: PeriodThoughtsEditorProps) {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
   const m = useWorkspaceMessages();
+  const savedRoutine = useJournal((state) => state.workspace.progress?.routine);
+  const routine = savedRoutine ?? defaultRoutine(language);
   const content = thoughtContent(preparation, legacy);
   const [tasks, setTasks] = useState(preparation?.tasks ?? []);
   const [images, setImages] = useState(() =>
@@ -50,6 +56,9 @@ export function PeriodThoughtsEditor({
   const [revision] = useState(preparation?.revision);
   const [legacyThoughtRevision] = useState(legacy?.revision);
   const { status, save, saving } = useWorkspaceSave();
+  const missing = PROGRESS_ROUTINE.filter(
+    (item) => routine[item] && !tasks.some((task) => task.routine === item),
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -144,6 +153,26 @@ export function PeriodThoughtsEditor({
           >
             {m.newTask}
           </button>
+          {period === PERIOD.DAY && missing.length > 0 && (
+            <button
+              className="secondary"
+              type="button"
+              disabled={tasks.length + missing.length > TASK_LIMIT}
+              onClick={() =>
+                setTasks((items) => [
+                  ...items,
+                  ...missing.map((item) => ({
+                    id: crypto.randomUUID(),
+                    text: routine[item],
+                    done: false,
+                    routine: item,
+                  })),
+                ])
+              }
+            >
+              {m.addPracticeTasks}
+            </button>
+          )}
         </div>
       </fieldset>
       <WorkspaceFeedback status={status} />

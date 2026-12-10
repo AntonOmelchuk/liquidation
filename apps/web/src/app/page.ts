@@ -142,6 +142,7 @@ export function cardsHref(day: string) {
 }
 
 export function routeFor(hash: string): Route {
+  if (hash === PAGE_HASHES.progress) return { page: PAGE.PROGRESS };
   if (hash === MARKET_CALENDAR_HREF) return { page: PAGE.JOURNAL };
   if (hash === PAGE_HASHES.mistakes) return { page: PAGE.MISTAKES };
   if (hash === PAGE_HASHES[PAGE.NEWS_REACTIONS])
