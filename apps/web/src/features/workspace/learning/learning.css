@@ -242,6 +242,14 @@
   border-radius: 0.25rem;
   background: color-mix(in srgb, var(--border) 42%, var(--surface));
 }
+.lecture-markdown .katex-display {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  padding-block: 0.2em;
+}
+.lecture-markdown .katex-display > .katex {
+  min-inline-size: max-content;
+}
 .lecture-markdown img {
   max-width: 100%;
   height: auto;
