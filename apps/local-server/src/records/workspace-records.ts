@@ -191,6 +191,18 @@ export function mutateWorkspace(
       );
       break;
     }
+    case WORKSPACE_RECORD.SESSION_ANALYSIS: {
+      const { id, input, revision } = command;
+      if (revision === undefined)
+        assertNewIdentity(journal, TRASH_KIND.SESSION_ANALYSIS, id);
+      upsert(
+        workspace.sessionAnalyses,
+        (item) => item.id === id,
+        revision,
+        (next) => ({ ...input, id, revision: next }),
+      );
+      break;
+    }
     case WORKSPACE_RECORD.PREPARATION: {
       const { kind, start, input, revision, legacyThoughtRevision } = command;
       const legacyIndex =

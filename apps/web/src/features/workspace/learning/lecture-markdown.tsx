@@ -2,13 +2,17 @@ import { memo, useId } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import Markdown from "react-markdown";
 import type { Components } from "react-markdown";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import { CheckboxField } from "../../../shared/ui/checkbox-field.tsx";
+import { remarkLectureMath } from "./lecture-markdown-math.ts";
 import { useLearningMessages } from "./messages.ts";
+import "katex/dist/katex.min.css";
 
 const MARKDOWN_WEB_URL = /^https?:\/\//iu;
 const MARKDOWN_LINK_URL = /^(?:https?:\/\/|mailto:)/iu;
-const markdownPlugins = [remarkGfm];
+const markdownPlugins = [remarkGfm, remarkLectureMath];
+const htmlPlugins = [rehypeKatex];
 
 function followDocumentLink(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault();
@@ -102,6 +106,7 @@ export const LectureMarkdown = memo(function LectureMarkdown({
         skipHtml
         components={components}
         remarkPlugins={markdownPlugins}
+        rehypePlugins={htmlPlugins}
         remarkRehypeOptions={{
           clobberPrefix: prefix + "-",
           footnoteLabel: l.markdownFootnotes,

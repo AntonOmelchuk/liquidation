@@ -22,6 +22,7 @@ export function ReleaseReactionPanel({
   event,
   id,
   now,
+  fixedSymbol,
 }: ReleaseReactionPanelProps) {
   const m = useMarketMessages();
   const { language, t } = useLocale();
@@ -29,9 +30,10 @@ export function ReleaseReactionPanel({
   useEffect(() => {
     panel.current?.scrollIntoView({ block: "nearest" });
   }, []);
-  const [symbol, setSymbol] = useState(
+  const [selected, setSymbol] = useState(
     () => defaultReactionSymbol(event.currency) ?? "",
   );
+  const symbol = fixedSymbol ?? selected;
   const release = Date.parse(event.at);
   const ready = now >= release + RELEASE_REACTION_MINUTES[0] * MINUTE_MS;
   const result = useReleaseReaction(
@@ -54,20 +56,24 @@ export function ReleaseReactionPanel({
     >
       <div className="market-reaction-header">
         <strong>{event.name}</strong>
-        <SelectField
-          label={m.reactionSymbol}
-          value={symbol}
-          onChange={(change) => setSymbol(change.currentTarget.value)}
-        >
-          <option value="" disabled>
-            {m.chooseReactionSymbol}
-          </option>
-          {QUOTE_SYMBOLS.map((instrument) => (
-            <option value={instrument} key={instrument}>
-              {instrument}
+        {fixedSymbol ? (
+          <span>{fixedSymbol}</span>
+        ) : (
+          <SelectField
+            label={m.reactionSymbol}
+            value={symbol}
+            onChange={(change) => setSymbol(change.currentTarget.value)}
+          >
+            <option value="" disabled>
+              {m.chooseReactionSymbol}
             </option>
-          ))}
-        </SelectField>
+            {QUOTE_SYMBOLS.map((instrument) => (
+              <option value={instrument} key={instrument}>
+                {instrument}
+              </option>
+            ))}
+          </SelectField>
+        )}
       </div>
       {symbol === OFFSHORE_YUAN_PAIR && (
         <p className="market-reaction-method">{m.yuanProxy}</p>

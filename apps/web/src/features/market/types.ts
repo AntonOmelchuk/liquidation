@@ -32,6 +32,7 @@ export type ReleaseReactionPanelProps = {
   event: CalendarEvent;
   id: string;
   now: number;
+  fixedSymbol?: string;
 };
 
 export type MarketCalendar = {

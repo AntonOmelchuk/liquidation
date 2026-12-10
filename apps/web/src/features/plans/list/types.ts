@@ -15,6 +15,7 @@ export type PlanGroup = {
 export type PlanRowProps = {
   plan: Plan;
   actual?: PlanExecution["actual"];
+  today: string;
 };
 
 export type PlansTableProps = {

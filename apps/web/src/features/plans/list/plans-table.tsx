@@ -9,10 +9,10 @@ import { planHref } from "../../../app/page.ts";
 import { EMPTY_VALUE } from "../../../shared/constants.ts";
 import { numericTone } from "../../../shared/format.ts";
 import { useLocale } from "../../../shared/messages.ts";
-import { DateText } from "../../../shared/ui/date-text.tsx";
 import { TradeSideBadge } from "../../../shared/ui/direction-badge.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { RecordRow } from "../../../shared/ui/record-row.tsx";
+import { useMarketCalendar } from "../../market/calendar-context.tsx";
 import { usePlaybookMessages } from "../../playbooks/messages.ts";
 import {
   PlanNarrativeLabel,
@@ -22,8 +22,9 @@ import {
 } from "../details/plan-facts.tsx";
 import { PlanPlaybookLink } from "../editor/plan-playbook.tsx";
 import { usePlanMessages } from "../messages.ts";
+import { PlanUpdatedBadge } from "../plan-updated-badge.tsx";
 
-function PlanRow({ plan, actual }: PlanRowProps) {
+function PlanRow({ plan, actual, today }: PlanRowProps) {
   const p = usePlanMessages();
   const { format } = useLocale();
   const { id, setup, review } = plan;
@@ -51,7 +52,7 @@ function PlanRow({ plan, actual }: PlanRowProps) {
         <PlanSpan setup={setup} compact />
       </td>
       <td>
-        <DateText value={plan.updatedAt} />
+        <PlanUpdatedBadge value={plan.updatedAt} today={today} />
       </td>
       <td>
         <a
@@ -123,6 +124,7 @@ function PlanRow({ plan, actual }: PlanRowProps) {
 
 export function PlansTable({ groups, execution, label }: PlansTableProps) {
   const { format, t } = useLocale();
+  const { today } = useMarketCalendar();
   const p = usePlanMessages();
   const b = usePlaybookMessages();
 
@@ -168,6 +170,7 @@ export function PlansTable({ groups, execution, label }: PlansTableProps) {
                 key={plan.id}
                 plan={plan}
                 actual={execution.get(plan.id)?.actual}
+                today={today}
               />
             ))}
           </tbody>

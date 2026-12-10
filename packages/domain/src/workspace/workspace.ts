@@ -27,6 +27,10 @@ import {
   watchlistSchema,
 } from "./planning.ts";
 import { periodBounds } from "./period.ts";
+import {
+  sessionAnalysisInputSchema,
+  sessionAnalysisSchema,
+} from "./session-analysis.ts";
 
 const text = z.string().trim().max(WORKSPACE_TEXT_LIMIT);
 const grade = z.string().trim().max(20);
@@ -114,6 +118,7 @@ export const workspaceSchema = z.object({
   watchlists: z.array(watchlistSchema).default([]),
   missedTrades: z.array(missedTradeSchema).default([]),
   marketReviews: z.array(marketReviewSchema).default([]),
+  sessionAnalyses: z.array(sessionAnalysisSchema).default([]),
 });
 
 export const workspaceCommand = z.discriminatedUnion("record", [
@@ -142,6 +147,12 @@ export const workspaceCommand = z.discriminatedUnion("record", [
     id: z.uuid(),
     revision: revision.optional(),
     input: marketReviewInputSchema,
+  }),
+  z.object({
+    record: z.literal(WORKSPACE_RECORD.SESSION_ANALYSIS),
+    id: z.uuid(),
+    revision: revision.optional(),
+    input: sessionAnalysisInputSchema,
   }),
   z
     .object({

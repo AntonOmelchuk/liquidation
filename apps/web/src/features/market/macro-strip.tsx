@@ -12,6 +12,7 @@ import {
 } from "@liquidation/domain/market/macro";
 import { compareForecast } from "@liquidation/domain/market/release-surprise";
 import { useId } from "react";
+import { PAGE, PAGE_HASHES } from "../../app/constants.ts";
 import { EMPTY_VALUE } from "../../shared/constants.ts";
 import { formatCompactDay } from "../../shared/format.ts";
 import { useLocale } from "../../shared/messages.ts";
@@ -20,6 +21,7 @@ import { InfoTip } from "../../shared/ui/info-tip.tsx";
 import { InstrumentIcons } from "../../shared/ui/instrument-picker.tsx";
 import { Skeleton } from "../../shared/ui/skeleton.tsx";
 import type { InfoTipProps } from "../../shared/ui/types.ts";
+import { useSessionAnalysisMessages } from "../session-analysis/messages.ts";
 import { useMarketCalendar } from "./calendar-context.tsx";
 import {
   BUNDESBANK_YIELDS_URL,
@@ -27,7 +29,6 @@ import {
   FED_ODDS_SOURCE_URL,
   FOMC_CALENDAR_URL,
   MACRO_GUIDE_HREF,
-  MARKET_CALENDAR_HREF,
   TREASURY_YIELDS_URL,
 } from "./constants.ts";
 import { useMacroFeed } from "./feeds.ts";
@@ -61,6 +62,7 @@ export function MacroStrip() {
   const heading = useId();
   const { format } = useLocale();
   const m = useMarketMessages();
+  const session = useSessionAnalysisMessages();
   const { feed, now, today } = useMarketCalendar();
   const { upcoming, latest } = eurUsdReleases(feed?.events ?? [], now, today);
   const comparison = latest && compareForecast(latest);
@@ -137,8 +139,8 @@ export function MacroStrip() {
           <a className="record-link" href={MACRO_GUIDE_HREF}>
             {m.macroGuide}
           </a>
-          <a className="record-link" href={MARKET_CALENDAR_HREF}>
-            {m.openCalendar}
+          <a className="record-link" href={PAGE_HASHES[PAGE.SESSION_ANALYSIS]}>
+            {session.title} →
           </a>
         </div>
       </div>

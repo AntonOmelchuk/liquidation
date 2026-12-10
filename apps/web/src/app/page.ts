@@ -182,6 +182,8 @@ export function routeFor(hash: string): Route {
       };
   }
   if (rest.length === 0) {
+    if (page === PAGE_HASHES[PAGE.SESSION_ANALYSIS] && !action && !section)
+      return { page: PAGE.SESSION_ANALYSIS, id };
     if (page === PAGE_HASHES.accounts && !action && !section)
       return { page: PAGE.ACCOUNTS, id };
     if (page === PAGE_HASHES.statistics && id && !action && !section)
