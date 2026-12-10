@@ -1,23 +1,19 @@
 import { isOpenPlan } from "@liquidation/domain/plans/plan-lifecycle";
 import {
   defaultPreparationPeriod,
-  localDay,
   periodBounds,
-  shiftDay,
 } from "@liquidation/domain/workspace/period";
 import type { PreparationPeriod } from "@liquidation/domain/workspace/types";
 import { useId, useState } from "react";
 import { PAGE_HASHES } from "../../../app/constants.ts";
 import { planHref } from "../../../app/page.ts";
-import { formatCompactDay } from "../../../shared/format.ts";
 import { useLocale } from "../../../shared/messages.ts";
-import { DateText } from "../../../shared/ui/date-text.tsx";
 import { InstrumentIcons } from "../../../shared/ui/instrument-picker.tsx";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { CalendarPanel } from "../../market/calendar-panel.tsx";
 import { PlanStatusChip } from "../../plans/details/plan-facts.tsx";
 import { prioritizePlansInProgress } from "../../plans/list/filters.ts";
-import { usePlanMessages } from "../../plans/messages.ts";
+import { PlanUpdatedBadge } from "../../plans/plan-updated-badge.tsx";
 import { useWorkspaceMessages } from "../../workspace/messages.ts";
 import { PeriodThoughtsPanel } from "../../workspace/planning/period-thoughts-panel.tsx";
 import { WeeklyWatchlistPanel } from "../../workspace/planning/weekly-watchlist-panel.tsx";
@@ -33,10 +29,8 @@ export function JournalOverview({ today }: { today: string }) {
     choice?.day === today ? choice.period : defaultPreparationPeriod(today);
   const { t } = useLocale();
   const m = useWorkspaceMessages();
-  const p = usePlanMessages();
   const updateId = useId();
   const { start } = periodBounds(period, today);
-  const yesterday = shiftDay(today, -1);
   const plans = useJournal((state) => state.plans);
   const active = prioritizePlansInProgress(plans.filter(isOpenPlan));
   return (
@@ -57,13 +51,6 @@ export function JournalOverview({ today }: { today: string }) {
           {active.length ? (
             <ul className="dashboard-plan-list">
               {active.slice(0, 8).map((plan) => {
-                const updatedDay = localDay(plan.updatedAt);
-                const updatedToday = updatedDay === today;
-                const label = updatedToday
-                  ? p.updatedToday
-                  : updatedDay === yesterday
-                    ? p.updatedYesterday
-                    : p.updated + " " + formatCompactDay(updatedDay);
                 const badgeId = updateId + plan.id;
 
                 return (
@@ -84,13 +71,12 @@ export function JournalOverview({ today }: { today: string }) {
                               <InstrumentIcons symbol={plan.setup.symbol} />
                               {plan.setup.symbol}
                             </span>
-                            <span
-                              className="dashboard-plan-updated"
-                              data-today={updatedToday || undefined}
+                            <PlanUpdatedBadge
                               id={badgeId}
-                            >
-                              <DateText value={plan.updatedAt} label={label} />
-                            </span>
+                              value={plan.updatedAt}
+                              today={today}
+                              relative
+                            />
                           </div>
                         </div>
                         <PlanStatusChip plan={plan} compact />

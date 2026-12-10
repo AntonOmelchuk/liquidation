@@ -30,6 +30,7 @@ export type WeeklyWatchlist = Workspace["watchlists"][number];
 export type WatchItem = WeeklyWatchlist["items"][number];
 export type MissedTrade = Workspace["missedTrades"][number];
 export type MarketReview = Workspace["marketReviews"][number];
+export type SessionAnalysis = Workspace["sessionAnalyses"][number];
 export type MarketReviewOutcomes = z.infer<typeof marketReviewOutcomesSchema>;
 export type MissedReason = (typeof MISSED_REASONS)[number];
 

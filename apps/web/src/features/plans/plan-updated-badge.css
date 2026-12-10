@@ -1,0 +1,21 @@
+.plan-updated-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--update-color) 38%, var(--border));
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--update-color) 11%, var(--surface));
+  color: var(--update-color);
+  font-size: 0.84em;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.plan-updated-badge[data-age="fresh"] {
+  --update-color: var(--pnl-positive);
+}
+.plan-updated-badge[data-age="recent"] {
+  --update-color: var(--chart-caution);
+}
+.plan-updated-badge[data-age="old"] {
+  --update-color: var(--pnl-negative);
+}

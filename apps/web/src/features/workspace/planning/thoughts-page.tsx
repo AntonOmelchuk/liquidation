@@ -6,13 +6,14 @@ import {
   periodBounds,
 } from "@liquidation/domain/workspace/period";
 import type { PreparationPeriod } from "@liquidation/domain/workspace/types";
-import { PAGE_HASHES } from "../../../app/constants.ts";
+import { PAGE, PAGE_HASHES } from "../../../app/constants.ts";
 import { thoughtHref } from "../../../app/page.ts";
 import { useLocale } from "../../../shared/messages.ts";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { JOURNAL_STATUS } from "../../journal/data/constants.ts";
 import { useJournal } from "../../journal/data/store.ts";
 import { JournalUnavailable } from "../../journal/journal-unavailable.tsx";
+import { useSessionAnalysisMessages } from "../../session-analysis/messages.ts";
 import { useWorkspaceMessages } from "../messages.ts";
 import { usePlanningMessages } from "./messages.ts";
 import { PeriodThoughtsPanel } from "./period-thoughts-panel.tsx";
@@ -26,6 +27,7 @@ export default function ThoughtsPage({
 }) {
   const { t, format } = useLocale();
   const m = usePlanningMessages();
+  const session = useSessionAnalysisMessages();
   const w = useWorkspaceMessages();
   const ready = useJournal((state) => state.status === JOURNAL_STATUS.READY);
   const { preparations, thoughts } = useJournal((state) => state.workspace);
@@ -58,14 +60,22 @@ export default function ThoughtsPage({
     <main className="workspace-page">
       <div className="page-heading">
         <h1>{m.thoughts}</h1>
-        {start !== current && (
+        <div className="workspace-actions">
+          {start !== current && (
+            <a
+              className="action-link secondary"
+              href={thoughtHref(today, period)}
+            >
+              {daily ? w.today : w.thisWeek}
+            </a>
+          )}
           <a
             className="action-link secondary"
-            href={thoughtHref(today, period)}
+            href={PAGE_HASHES[PAGE.SESSION_ANALYSIS]}
           >
-            {daily ? w.today : w.thisWeek}
+            {session.title} →
           </a>
-        )}
+        </div>
       </div>
       <div className="layout">
         <PeriodThoughtsPanel

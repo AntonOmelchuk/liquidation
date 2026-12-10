@@ -13,6 +13,11 @@ import {
   ENTRY_TYPE,
   TRADE_SESSION,
 } from "@liquidation/domain/trades/constants";
+import {
+  RATE_BASIS,
+  SESSION_NOTE_FIELDS,
+  sessionSpreadBps,
+} from "@liquidation/domain/workspace/session-analysis";
 import { workspaceCommand } from "@liquidation/domain/workspace/workspace";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -69,6 +74,78 @@ async function post(url: string, data: unknown) {
   });
   return { status: response.status, body: await response.json() };
 }
+
+test("saves two comparable rate observations and restores the analysis from trash", async () => {
+  await withJournal(async (journal, baseUrl) => {
+    const id = crypto.randomUUID();
+    const day = "2026-12-09";
+    const before = {
+      base: 2.5,
+      quote: 4,
+      observedAt: day + "T18:00:00Z",
+      source: "Recorded rates",
+    };
+    const after = {
+      ...before,
+      base: 2.65,
+      quote: 3.9,
+      observedAt: day + "T19:15:00Z",
+    };
+    const command = {
+      record: "session-analysis",
+      id,
+      input: {
+        day,
+        symbol: "EURUSD",
+        title: "FOMC",
+        routine: ["research", "calendar"],
+        rates: {
+          basis: RATE_BASIS.MEETING,
+          horizon: "December meeting",
+          before,
+        },
+        notes: Object.fromEntries(
+          SESSION_NOTE_FIELDS.map((field) => [field, ""]),
+        ),
+      },
+    };
+    const workspaceUrl = baseUrl + JOURNAL_ROUTES.workspace;
+    expect((await post(workspaceUrl, command)).status).toBe(200);
+    const next = {
+      ...command,
+      revision: 1,
+      input: {
+        ...command.input,
+        rates: { ...command.input.rates, after },
+      },
+    };
+    const invalid = {
+      ...next,
+      input: { ...next.input, rates: { ...next.input.rates, horizon: "" } },
+    };
+    expect((await post(workspaceUrl, invalid)).status).toBe(422);
+    expect((await post(workspaceUrl, next)).status).toBe(200);
+    expect((await post(workspaceUrl, next)).status).toBe(409);
+    const [stored] = (await journal.read()).workspace.sessionAnalyses;
+    expect(stored.rates).toEqual(next.input.rates);
+    expect(sessionSpreadBps(stored.rates.before)).toBe(-150);
+    expect(sessionSpreadBps(stored.rates.after)).toBe(-125);
+    expect(sessionSpreadBps({ base: 0, quote: -0.25 })).toBe(25);
+    expect(sessionSpreadBps()).toBeUndefined();
+    await journal.updateTrash({
+      action: "move",
+      kind: TRASH_KIND.SESSION_ANALYSIS,
+      key: id,
+      revision: stored.revision,
+    });
+    const { trash, workspace } = await journal.read();
+    expect(workspace.sessionAnalyses).toEqual([]);
+    await journal.updateTrash({ action: "restore", id: trash[0].id });
+    expect((await journal.read()).workspace.sessionAnalyses).toEqual([
+      { ...stored, revision: 3 },
+    ]);
+  });
+});
 
 test("trash preserves linked plans and versioned playbooks through a real position close and restores records and evidence", async () => {
   await withJournal(async (journal, baseUrl) => {

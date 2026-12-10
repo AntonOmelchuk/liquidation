@@ -6,7 +6,6 @@ import { usePreferences } from "../../app/preferences.ts";
 import { useLocale } from "../../shared/messages.ts";
 import { useMarketCalendar } from "./calendar-context.tsx";
 import {
-  MARKET_CALENDAR_HREF,
   NEWS_TOAST_DURATION_MS,
   NEWS_TOAST_LIMIT,
   SHOWN_NEWS_KEY,
@@ -94,13 +93,6 @@ export function NewsReminderToasts() {
                   <small>{m.moreReleases(format.integer.format(extra))}</small>
                 )}
               </div>
-              <a
-                className="record-link"
-                href={MARKET_CALENDAR_HREF}
-                onClick={() => toast.dismiss(notice.id)}
-              >
-                {m.openCalendar} →
-              </a>
             </div>
             <button
               className="secondary market-news-dismiss"

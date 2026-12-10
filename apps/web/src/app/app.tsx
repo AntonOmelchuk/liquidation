@@ -51,6 +51,9 @@ const MistakesPage = lazy(
 const NewsReactionsPage = lazy(
   () => import("../features/market/history/news-reactions-page.tsx"),
 );
+const SessionAnalysisPage = lazy(
+  () => import("../features/session-analysis/session-analysis-page.tsx"),
+);
 const GuidePage = lazy(() => import("../features/guide/guide-page.tsx"));
 const ReviewPage = lazy(() => import("../features/review/review-page.tsx"));
 const PlaybookDetailsPage = lazy(
@@ -158,6 +161,8 @@ function PageContent({ route }: PageContentProps) {
       return <MistakesPage />;
     case PAGE.NEWS_REACTIONS:
       return <NewsReactionsPage />;
+    case PAGE.SESSION_ANALYSIS:
+      return <SessionAnalysisPage id={route.id} />;
     case PAGE.GUIDE:
       return <GuidePage />;
     case PAGE.STATISTICS:

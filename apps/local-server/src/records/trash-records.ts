@@ -35,6 +35,7 @@ export function mutateTrash(journal: Journal, command: TrashCommand) {
     [TRASH_KIND.WATCHLIST]: workspace.watchlists,
     [TRASH_KIND.MISSED]: workspace.missedTrades,
     [TRASH_KIND.MARKET_REVIEW]: workspace.marketReviews,
+    [TRASH_KIND.SESSION_ANALYSIS]: workspace.sessionAnalyses,
   } satisfies Record<TrashEntry["kind"], TrashEntry["value"][]>;
 
   if (command.action === TRASH_ACTION.MOVE) {

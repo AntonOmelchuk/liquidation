@@ -69,12 +69,6 @@
   margin-block-start: 0.25rem;
 }
 
-.market-news-toast .record-link {
-  display: inline-block;
-  margin-block-start: 0.2rem;
-  font-size: 0.82rem;
-}
-
 .market-news-dismiss {
   flex: none;
   padding: 0.25rem 0.52rem;
