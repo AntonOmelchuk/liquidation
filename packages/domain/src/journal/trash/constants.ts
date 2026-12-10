@@ -12,6 +12,7 @@ export const TRASH_KIND = {
   WATCHLIST: "watchlist",
   MISSED: "missed",
   MARKET_REVIEW: "market-review",
+  SESSION_ANALYSIS: "session-analysis",
   ACCOUNT: "account",
   MOVEMENT: "movement",
 } as const;

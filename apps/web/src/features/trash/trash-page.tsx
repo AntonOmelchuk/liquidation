@@ -31,6 +31,14 @@ function recordName(entry: TrashEntry) {
           <DateText value={entry.value.start} />
         </>
       );
+    case TRASH_KIND.SESSION_ANALYSIS:
+      return (
+        <>
+          {entry.value.symbol} ·{" "}
+          {entry.value.title || entry.value.calendar?.event.name || ""}{" "}
+          <DateText value={entry.value.day} />
+        </>
+      );
     case TRASH_KIND.PLAN:
       return entry.value.setup.title;
     case TRASH_KIND.PLAYBOOK:

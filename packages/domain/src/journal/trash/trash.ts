@@ -6,6 +6,7 @@ import { playbookSchema } from "../../playbooks/playbook.ts";
 import { positionSchema } from "../../trades/position.ts";
 import { tradeSchema } from "../../trades/trade.ts";
 import { marketReviewSchema } from "../../workspace/market-review.ts";
+import { sessionAnalysisSchema } from "../../workspace/session-analysis.ts";
 import {
   missedTradeSchema,
   thoughtSchema,
@@ -92,6 +93,11 @@ export const trashEntrySchema = z.discriminatedUnion("kind", [
     ...identity,
     kind: z.literal(TRASH_KIND.MARKET_REVIEW),
     value: marketReviewSchema,
+  }),
+  z.object({
+    ...identity,
+    kind: z.literal(TRASH_KIND.SESSION_ANALYSIS),
+    value: sessionAnalysisSchema,
   }),
 ]);
 

@@ -14,6 +14,7 @@ export type Page = keyof typeof PAGE_HASHES;
 
 export type Route =
   | { page: typeof PAGE.STATISTICS; account?: string }
+  | { page: typeof PAGE.SESSION_ANALYSIS; id?: string }
   | {
       page:
         | typeof PAGE.REVIEW
