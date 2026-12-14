@@ -101,6 +101,20 @@ const en = {
   "be-saved-stop": "BE avoided the original stop",
   hypothetical: "Reviewed hypothetical outcome",
   hypotheticalExit: "Hypothetical exit time",
+  invalidMissed: "The trade could not be validated. Check the trade details.",
+  invalidMissedSymbol: "Enter a ticker with up to 24 characters.",
+  invalidMissedTime: "Enter a valid event date and time.",
+  invalidMissedPrice:
+    "Each entered price must be positive and at most 1 billion.",
+  invalidMissedPrices:
+    "Check the price levels. For a long, the initial stop must be below entry and the target above it. For a short, reverse these levels. Entered extremes must contain both entry and exit.",
+  invalidMissedExit:
+    "The hypothetical exit must be at or after the event time.",
+  invalidMissedR: "Enter a valid estimated result in R.",
+  invalidMissedBeR:
+    "Enter a positive magnitude in R. The journal applies the sign according to the selected BE reason.",
+  invalidMissedRisk:
+    "Check the estimated risk and result in R. Their product must be within the supported monetary range.",
   netR: "Estimated net result (R)",
   estimatedRisk: "Estimated initial risk",
   estimatedPnl: "Estimated P&L",
@@ -232,6 +246,20 @@ const uk: typeof en = {
   "be-saved-stop": "BE врятувало від SL",
   hypothetical: "Оцінено гіпотетичний результат",
   hypotheticalExit: "Гіпотетичний час виходу",
+  invalidMissed: "Не вдалося перевірити запис. Переглянь параметри угоди.",
+  invalidMissedSymbol: "Введи тікер до 24 символів.",
+  invalidMissedTime: "Вкажи коректну дату й час події.",
+  invalidMissedPrice:
+    "Кожна введена ціна має бути більшою за нуль і не перевищувати 1 млрд.",
+  invalidMissedPrices:
+    "Перевір цінові рівні. Для лонгу початковий стоп має бути нижче входу, а ціль вище. Для шорту діє зворотний порядок. Якщо вказано екстремуми, вхід і вихід мають бути в їхніх межах.",
+  invalidMissedExit:
+    "Час умовного виходу має збігатися з часом події або бути пізнішим.",
+  invalidMissedR: "Вкажи коректний очікуваний результат у R.",
+  invalidMissedBeR:
+    "Вкажи додатне число в R. Журнал сам поставить знак відповідно до обраної причини BE.",
+  invalidMissedRisk:
+    "Перевір оцінку ризику й результат у R. Їхній добуток має бути в допустимому грошовому діапазоні.",
   netR: "Очікуваний чистий результат (R)",
   estimatedRisk: "Очікуваний початковий ризик",
   estimatedPnl: "Потенційний P&L",

@@ -80,7 +80,7 @@ export function MissedEditor({
     );
   });
   const [risk, setRisk] = useState(entry?.outcome?.risk?.toString() ?? "");
-  const { save, status, saving } = useWorkspaceSave();
+  const { save, status, invalidFields, saving } = useWorkspaceSave();
   const allPlans = useHistoricalPlanOptions(entry?.planId);
   const activePlans = useJournal((state) => state.plans);
   const otherMisses = useJournal((state) => state.workspace.missedTrades);
@@ -106,6 +106,23 @@ export function MissedEditor({
           plan.setup.direction === direction)),
   );
   const linked = plans.find((plan) => plan.id === planId);
+  const messagesByField: Partial<Record<string, string>> = {
+    "input.symbol": m.invalidMissedSymbol,
+    "input.missedAt": m.invalidMissedTime,
+    "input.prices": m.invalidMissedPrices,
+    "input.outcome.closedAt": m.invalidMissedExit,
+    "input.outcome.netR": beReview ? m.invalidMissedBeR : m.invalidMissedR,
+    "input.outcome.risk": m.invalidMissedRisk,
+  };
+  const validationMessages = [
+    ...new Set(
+      invalidFields.map((path) =>
+        path.startsWith("input.prices.")
+          ? m.invalidMissedPrice
+          : (messagesByField[path] ?? m.invalidMissed),
+      ),
+    ),
+  ];
   const now = isoToLocalDateTime(new Date().toISOString());
   const seed = initialDay ? initialDay + now.slice(10) : now;
   const preview =
@@ -245,7 +262,13 @@ export function MissedEditor({
             />
             <AccountField initial={entry} />
             <TradeTagFields initial={entry} expanded />
-            <TradePriceFields initial={entry} closed />
+            <TradePriceFields
+              initial={entry}
+              closed
+              forceOpen={invalidFields.some((path) =>
+                path.startsWith("input.prices"),
+              )}
+            />
           </div>
         </section>
         <label>
@@ -319,7 +342,10 @@ export function MissedEditor({
           <p>{beReview ? m.beHint : m.missedHint}</p>
         </div>
       </fieldset>
-      <WorkspaceFeedback status={status} />
+      <WorkspaceFeedback
+        status={status}
+        validationMessages={validationMessages}
+      />
       <div className="workspace-actions">
         <WorkspaceSaveButton saving={saving} />
         <button
