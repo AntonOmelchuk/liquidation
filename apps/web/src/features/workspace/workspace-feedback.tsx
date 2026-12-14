@@ -6,12 +6,23 @@ import type { WorkspaceSaveStatus } from "./types.ts";
 
 export function WorkspaceFeedback({
   status,
+  validationMessages,
 }: {
   status?: WorkspaceSaveStatus;
+  validationMessages?: readonly string[];
 }) {
   const m = useWorkspaceMessages();
   const images = useScreenshotMessages();
   if (!status || status === WORKSPACE_SAVE.SAVING) return null;
+  if (status === WORKSPACE_SAVE.INVALID && validationMessages?.length) {
+    return (
+      <div role="alert" className="error">
+        {validationMessages.map((message) => (
+          <p key={message}>{message}</p>
+        ))}
+      </div>
+    );
+  }
   return status === WORKSPACE_SAVE.SAVED ? (
     <p role="status" className="positive">
       {m.saved}

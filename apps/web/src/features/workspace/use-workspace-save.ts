@@ -10,17 +10,20 @@ export function useWorkspaceSave() {
   const update = useJournal((state) => state.updateWorkspace);
   const pending = useRef(false);
   const [status, setStatus] = useState<WorkspaceSaveStatus>();
+  const [invalidFields, setInvalidFields] = useState<string[]>([]);
   async function save(
     input: unknown,
     uploads?: ReadonlyMap<string, File> | null,
   ) {
     if (pending.current) return false;
+    setInvalidFields([]);
     if (uploads === null) {
       setStatus(WORKSPACE_SAVE.UPLOAD_LIMIT);
       return false;
     }
     const command = workspaceCommand.safeParse(input);
     if (!command.success) {
+      setInvalidFields(command.error.issues.map(({ path }) => path.join(".")));
       setStatus(WORKSPACE_SAVE.INVALID);
       return false;
     }
@@ -42,5 +45,10 @@ export function useWorkspaceSave() {
       pending.current = false;
     }
   }
-  return { status, save, saving: status === WORKSPACE_SAVE.SAVING };
+  return {
+    status,
+    invalidFields,
+    save,
+    saving: status === WORKSPACE_SAVE.SAVING,
+  };
 }
