@@ -5,7 +5,7 @@ import { tradeTagKey } from "../trades/trade-tags.ts";
 import type { Trade } from "../trades/types.ts";
 import { PERIOD, WEEK_LENGTH } from "../workspace/constants.ts";
 import { localDay, periodBounds, shiftDay } from "../workspace/period.ts";
-import type { Preparation, Report } from "../workspace/types.ts";
+import type { Preparation, Report, ReviewBreaks } from "../workspace/types.ts";
 import { defaultProgressGoals } from "./config.ts";
 import {
   GOAL,
@@ -42,11 +42,16 @@ export function routineDays(
   preparations: readonly Preparation[],
   start: string,
   through: string,
+  breaks?: ReviewBreaks,
 ) {
   return preparations
     .filter(
       ({ kind, start: day }) =>
-        kind === PERIOD.DAY && day >= start && day <= through,
+        kind === PERIOD.DAY &&
+        day >= start &&
+        day <= through &&
+        !breaks?.[PERIOD.DAY][day] &&
+        !breaks?.[PERIOD.WEEK][periodBounds(PERIOD.WEEK, day).start],
     )
     .flatMap(({ start: day, tasks }) => {
       const routine = tasks.filter((task) => task.routine);
@@ -82,6 +87,7 @@ function reviews(
   start: string,
   through: string,
   today: string,
+  breaks?: ReviewBreaks,
 ): ProgressRecord[] {
   const byWeek = new Map(
     reports
@@ -96,6 +102,7 @@ function reviews(
   ) {
     const sunday = shiftDay(monday, WEEK_LENGTH - 1);
     if (sunday > through || sunday >= today) break;
+    if (breaks?.[PERIOD.WEEK][monday]) continue;
     const report = byWeek.get(monday);
     rows.unshift({
       id: monday,
@@ -215,7 +222,13 @@ export function measureProgress(
       ),
     ),
     [GOAL.RISK]: risk,
-    [GOAL.REVIEW]: reviews(source.workspace.reports, start, end, today),
+    [GOAL.REVIEW]: reviews(
+      source.workspace.reports,
+      start,
+      end,
+      today,
+      source.workspace.reviewBreaks,
+    ),
     [GOAL.MISTAKE]: mistakes.reverse(),
     [GOAL.PLAN]: entries.map((entry) => {
       const plan = entry.planId ? plans.get(entry.planId) : undefined;

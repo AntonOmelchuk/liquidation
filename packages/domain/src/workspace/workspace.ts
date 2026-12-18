@@ -9,6 +9,7 @@ import {
   PREPARATION_OUTLOOK_LIMIT,
   PREPARATION_PERIODS,
   REPORT_PROGRESS_MAX,
+  REVIEW_BREAK_REASON,
   TASK_LIMIT,
   TASK_TEXT_LIMIT,
   WORKSPACE_RECORD,
@@ -96,6 +97,17 @@ const periodStart = ({
   start: string;
 }) => periodBounds(kind, start).start === start;
 
+const reviewBreakReason = z.enum(REVIEW_BREAK_REASON);
+const reviewBreaks = z.object({
+  [PERIOD.DAY]: z.record(workspaceDaySchema, reviewBreakReason),
+  [PERIOD.WEEK]: z.record(
+    workspaceDaySchema.refine(
+      (day) => periodBounds(PERIOD.WEEK, day).start === day,
+    ),
+    reviewBreakReason,
+  ),
+});
+
 export const workspaceSchema = z.object({
   preparations: z
     .array(
@@ -123,9 +135,18 @@ export const workspaceSchema = z.object({
   marketReviews: z.array(marketReviewSchema).default([]),
   sessionAnalyses: z.array(sessionAnalysisSchema).default([]),
   progress: progressSchema.optional(),
+  reviewBreaks: reviewBreaks.optional(),
 });
 
 export const workspaceCommand = z.discriminatedUnion("record", [
+  z
+    .object({
+      record: z.literal(WORKSPACE_RECORD.REVIEW_BREAK),
+      kind: z.enum(PREPARATION_PERIODS),
+      start: workspaceDaySchema,
+      reason: reviewBreakReason.nullable(),
+    })
+    .refine(periodStart),
   z.object({
     record: z.literal(WORKSPACE_RECORD.PROGRESS),
     revision: revision.optional(),

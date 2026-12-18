@@ -2,6 +2,19 @@ import { LANGUAGE } from "../../../shared/constants.ts";
 import { useLocale } from "../../../shared/messages.ts";
 
 const en = {
+  breakTitle: "Review break",
+  breakReason: "Reason for the break",
+  pickBreakReason: "Select a reason",
+  saveBreak: "Mark as skipped",
+  removeBreak: "Remove break",
+  skipped: "Skipped",
+  dailyBreakHelp: "This day is excluded from daily practice in Progress.",
+  weeklyBreakHelp:
+    "This week is excluded from the weekly review goal and its days from daily practice in Progress.",
+  sickness: "Sickness",
+  vacation: "Vacation",
+  other: "Other",
+
   quarterCalendar: "Quarter calendar",
   previousQuarter: "Previous quarter",
   nextQuarter: "Next quarter",
@@ -32,6 +45,19 @@ const en = {
     "Weekly cards count trades by entry date. Daily cards use the closing date.",
 };
 const uk: typeof en = {
+  breakTitle: "Пауза в рев’ю",
+  breakReason: "Причина паузи",
+  pickBreakReason: "Обери причину",
+  saveBreak: "Позначити як пропущений період",
+  removeBreak: "Скасувати паузу",
+  skipped: "Пауза",
+  dailyBreakHelp: "Цей день виключається зі щоденної практики в Progress.",
+  weeklyBreakHelp:
+    "Цей тиждень виключається з цілі щотижневого рев’ю, а його дні — зі щоденної практики в Progress.",
+  sickness: "Хвороба",
+  vacation: "Відпустка",
+  other: "Інша причина",
+
   quarterCalendar: "Календар кварталу",
   previousQuarter: "Попередній квартал",
   nextQuarter: "Наступний квартал",

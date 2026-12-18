@@ -46,6 +46,7 @@ import { PeriodInsights } from "./period-insights.tsx";
 import { readReportDraft, reportDraftKey } from "./report-draft.ts";
 import { ReportEditor } from "./report-editor.tsx";
 import { ReportSummary } from "./report-summary.tsx";
+import { ReviewBreak } from "./review-break.tsx";
 import { ReviewIcon } from "./review-icon.tsx";
 
 export function PeriodReport({
@@ -201,6 +202,9 @@ export function PeriodReport({
 
   return (
     <div className="layout">
+      {(period === PERIOD.DAY || period === PERIOD.WEEK) && (
+        <ReviewBreak kind={period} start={start} />
+      )}
       {!editing && performance}
       {editing ? (
         <ReportEditor

@@ -34,6 +34,7 @@ export default function CardsPage({ day }: CardPageProps) {
     { trades: trades ?? [], positions, reports: workspace.reports },
     quarter.start,
   );
+  const weeklyBreaks = workspace.reviewBreaks?.[PERIOD.WEEK];
   const weekday = new Intl.DateTimeFormat(LOCALES[language], {
     weekday: "short",
     timeZone: "UTC",
@@ -136,6 +137,8 @@ export default function CardsPage({ day }: CardPageProps) {
                   </th>
                   {week.days.map((date) => {
                     const report = date.report;
+                    const pause =
+                      workspace.reviewBreaks?.[PERIOD.DAY][date.day];
                     const active = date.closed > 0 || date.entered > 0;
                     return (
                       <td
@@ -155,6 +158,11 @@ export default function CardsPage({ day }: CardPageProps) {
                             {date.day.slice(-2)}
                             {report?.grade && <b>{report.grade}</b>}
                           </span>
+                          {pause && (
+                            <small>
+                              {c.skipped} · {c[pause]}
+                            </small>
+                          )}
                           {active || report ? (
                             <>
                               <strong
@@ -178,9 +186,9 @@ export default function CardsPage({ day }: CardPageProps) {
                               </small>
                             </>
                           ) : (
-                            <small>＋ {c.addCard}</small>
+                            !pause && <small>＋ {c.addCard}</small>
                           )}
-                          {!report && active && (
+                          {!report && !pause && active && (
                             <small className="card-missing">
                               {c.tradingWithoutCard}
                             </small>
@@ -247,6 +255,11 @@ export default function CardsPage({ day }: CardPageProps) {
                             {format.money.format(week.weekly.report.writtenPnl)}
                           </small>
                         )}
+                      {weeklyBreaks?.[week.start] && (
+                        <small>
+                          {c.skipped} · {c[weeklyBreaks[week.start]]}
+                        </small>
+                      )}
                       {week.weekly.report ? (
                         <small className="card-excerpt">
                           {week.weekly.report.lesson ||
@@ -254,7 +267,9 @@ export default function CardsPage({ day }: CardPageProps) {
                             c.written}
                         </small>
                       ) : (
-                        <small>＋ {c.weeklyCard}</small>
+                        !weeklyBreaks?.[week.start] && (
+                          <small>＋ {c.weeklyCard}</small>
+                        )
                       )}
                     </a>
                   </td>
