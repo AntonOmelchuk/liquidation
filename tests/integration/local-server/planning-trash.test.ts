@@ -1,3 +1,8 @@
+import {
+  measureProgress,
+  routineDays,
+} from "@liquidation/domain/progress/analytics";
+import { GOAL } from "@liquidation/domain/progress/constants";
 import { comparePlanPerformance } from "@liquidation/domain/analytics/plan-performance";
 import { summarizeBreakevenReviews } from "@liquidation/domain/analytics/breakeven-review";
 import {
@@ -845,5 +850,68 @@ test("saves inline task changes and combines existing daily thoughts and screens
       200,
     );
     expect(await journal.readScreenshot(image)).toBeNull();
+  });
+});
+
+test("persists review breaks, excludes the matching periods, and restores eligibility", async () => {
+  await withJournal(async (journal) => {
+    const start = "2026-12-01";
+    const end = "2026-12-31";
+    const today = "2026-12-18";
+    const monday = "2026-12-07";
+    const day = "2026-12-16";
+    const practice = [monday, day, today].map((start) => ({
+      start,
+      kind: "day" as const,
+      revision: 1,
+      outlook: "",
+      news: "",
+      watch: "",
+      tasks: [
+        {
+          id: crypto.randomUUID(),
+          text: "Plan",
+          done: false,
+          routine: "plan" as const,
+        },
+      ],
+    }));
+    const weekly = (source: Awaited<ReturnType<typeof journal.read>>) =>
+      measureProgress(source, start, end, today).metrics.find(
+        ({ goal }) => goal === GOAL.REVIEW,
+      );
+
+    expect(weekly(await journal.read())).toMatchObject({ total: 2, met: 0 });
+    const setBreak = (
+      kind: "day" | "week",
+      start: string,
+      reason: "sickness" | "vacation" | null,
+    ) =>
+      journal.updateWorkspace(
+        workspaceCommand.parse({ record: "review-break", kind, start, reason }),
+      );
+
+    await setBreak("day", day, "sickness");
+    await setBreak("week", monday, "vacation");
+    const paused = await journal.read();
+    expect(paused.workspace.reviewBreaks).toEqual({
+      day: { [day]: "sickness" },
+      week: { [monday]: "vacation" },
+    });
+    expect(paused.workspace.reports).toEqual([]);
+    expect(weekly(paused)).toMatchObject({ total: 1, met: 0 });
+    expect(
+      routineDays(practice, start, today, paused.workspace.reviewBreaks),
+    ).toEqual([{ day: today, done: false }]);
+
+    await setBreak("week", monday, null);
+    const restored = await journal.read();
+    expect(weekly(restored)).toMatchObject({ total: 2, met: 0 });
+    expect(
+      routineDays(practice, start, today, restored.workspace.reviewBreaks),
+    ).toEqual([
+      { day: today, done: false },
+      { day: monday, done: false },
+    ]);
   });
 });

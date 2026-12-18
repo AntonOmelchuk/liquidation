@@ -17,6 +17,7 @@ import { useLocale } from "../../../shared/messages.ts";
 import { Panel } from "../../../shared/ui/layout.tsx";
 import { GradeBadge } from "../../workspace/grade-badge.tsx";
 import { useWorkspaceMessages } from "../../workspace/messages.ts";
+import { useReportIndexMessages } from "../../workspace/reports/index-messages.ts";
 import { PeriodSwitcher } from "../../workspace/period-switcher.tsx";
 import { useJournal } from "../data/store.ts";
 
@@ -98,6 +99,10 @@ export function ReviewPanel({ today }: { today: string }) {
       (entry) => entry.kind === period && entry.start === start,
     ),
   );
+  const c = useReportIndexMessages();
+  const pause = useJournal(
+    (state) => state.workspace.reviewBreaks?.[period][start],
+  );
   const href = reportHref(period, start);
 
   return (
@@ -107,7 +112,11 @@ export function ReviewPanel({ today }: { today: string }) {
       detail={dateLabel}
     >
       <PeriodSwitcher period={period} onChange={setPeriod} relative />
-      {report ? (
+      {pause ? (
+        <a className="record-link" href={href}>
+          {c.skipped} · {c[pause]}
+        </a>
+      ) : report ? (
         <>
           <ReviewSummary report={report} />
           <div className="workspace-actions">

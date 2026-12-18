@@ -7,9 +7,16 @@ export const PERIOD = {
 export const PERIODS = Object.values(PERIOD);
 export const PREPARATION_PERIODS = [PERIOD.DAY, PERIOD.WEEK] as const;
 
+export const REVIEW_BREAK_REASON = {
+  SICKNESS: "sickness",
+  VACATION: "vacation",
+  OTHER: "other",
+} as const;
+
 export const WORKSPACE_RECORD = {
   PREPARATION: "preparation",
   REPORT: "report",
+  REVIEW_BREAK: "review-break",
   LEARNING: "learning",
   HIGHLIGHT: "highlight",
   THOUGHT: "thought",

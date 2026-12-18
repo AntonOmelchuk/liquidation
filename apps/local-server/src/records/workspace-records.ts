@@ -4,7 +4,10 @@ import {
   deletedPlan,
   trashedRecords,
 } from "@liquidation/domain/journal/trash/trash";
-import { WORKSPACE_RECORD } from "@liquidation/domain/workspace/constants";
+import {
+  PERIOD,
+  WORKSPACE_RECORD,
+} from "@liquidation/domain/workspace/constants";
 import { highlightScreenshotIds } from "@liquidation/domain/workspace/highlights";
 import { learningScreenshotIds } from "@liquidation/domain/workspace/learning";
 import { isBreakevenReviewReason } from "@liquidation/domain/workspace/planning";
@@ -262,6 +265,19 @@ export function mutateWorkspace(
         ),
       );
       if (legacy) workspace.thoughts.splice(legacyIndex, 1);
+      break;
+    }
+    case WORKSPACE_RECORD.REVIEW_BREAK: {
+      const { kind, start, reason } = command;
+      if (reason === null) {
+        if (workspace.reviewBreaks) delete workspace.reviewBreaks[kind][start];
+      } else {
+        const breaks = (workspace.reviewBreaks ??= {
+          [PERIOD.DAY]: {},
+          [PERIOD.WEEK]: {},
+        });
+        breaks[kind][start] = reason;
+      }
       break;
     }
     case WORKSPACE_RECORD.REPORT: {

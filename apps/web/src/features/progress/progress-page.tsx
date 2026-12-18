@@ -10,10 +10,14 @@ import type { ProgressPeriod } from "@liquidation/domain/progress/types";
 import { tradeTagKey } from "@liquidation/domain/trades/trade-tags";
 import type { Trade } from "@liquidation/domain/trades/types";
 import { PERIOD } from "@liquidation/domain/workspace/constants";
-import { calendarDate, localDay } from "@liquidation/domain/workspace/period";
+import {
+  calendarDate,
+  localDay,
+  periodBounds,
+} from "@liquidation/domain/workspace/period";
 import { useMemo, useState } from "react";
 import { PAGE_HASHES } from "../../app/constants.ts";
-import { reportHref, thoughtHref } from "../../app/page.ts";
+import { cardsHref, reportHref, thoughtHref } from "../../app/page.ts";
 import { EMPTY_VALUE, LOCALES } from "../../shared/constants.ts";
 import { createCurrencyFormatter, numericTone } from "../../shared/format.ts";
 import { useLocale } from "../../shared/messages.ts";
@@ -25,6 +29,7 @@ import { JOURNAL_STATUS } from "../journal/data/constants.ts";
 import { useJournal } from "../journal/data/store.ts";
 import { JournalUnavailable } from "../journal/journal-unavailable.tsx";
 import { useMarketCalendar } from "../market/calendar-context.tsx";
+import { useReportIndexMessages } from "../workspace/reports/index-messages.ts";
 import { useStatisticsMessages } from "../statistics/messages.ts";
 import { GoalCards } from "./goal-cards.tsx";
 import { useProgressMessages } from "./messages.ts";
@@ -127,6 +132,7 @@ function FinancialRows({
 export default function ProgressPage() {
   const { t, format, language } = useLocale();
   const m = useProgressMessages();
+  const c = useReportIndexMessages();
   const { today } = useMarketCalendar();
   const { status, trades, positions, plans, trash, workspace, currency } =
     useJournal();
@@ -156,7 +162,18 @@ export default function ProgressPage() {
     workspace.preparations,
     start,
     through < today ? through : today,
+    workspace.reviewBreaks,
   );
+  const breaks = workspace.reviewBreaks;
+  const dailyBreaks = Object.keys(breaks?.[PERIOD.DAY] ?? {}).filter(
+    (day) => day >= start && day <= through && day <= today,
+  ).length;
+  const weeklyBreaks = Object.keys(breaks?.[PERIOD.WEEK] ?? {}).filter(
+    (day) =>
+      day <= through &&
+      day <= today &&
+      periodBounds(PERIOD.WEEK, day).through >= start,
+  ).length;
   const years = new Set([
     yearValue,
     today.slice(0, 4),
@@ -299,6 +316,11 @@ export default function ProgressPage() {
                       summary.metrics.length,
                     )}
               </span>
+              {(dailyBreaks > 0 || weeklyBreaks > 0) && (
+                <a className="record-link" href={cardsHref(start)}>
+                  {c.skipped} · DRC {dailyBreaks} · WRC {weeklyBreaks}
+                </a>
+              )}
               {summary.closed > 0 && (
                 <span>{m.tradeCoverage(summary.reviewed, summary.closed)}</span>
               )}

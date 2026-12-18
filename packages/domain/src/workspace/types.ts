@@ -15,6 +15,7 @@ export type PreparationPeriod = (typeof PREPARATION_PERIODS)[number];
 export type Workspace = z.infer<typeof workspaceSchema>;
 export type WorkspaceCommand = z.infer<typeof workspaceCommand>;
 export type Preparation = Workspace["preparations"][number];
+export type ReviewBreaks = NonNullable<Workspace["reviewBreaks"]>;
 export type Report = Workspace["reports"][number];
 export type LearningEntry = Workspace["learning"][number];
 export type LearningKind = LearningEntry["kind"];
