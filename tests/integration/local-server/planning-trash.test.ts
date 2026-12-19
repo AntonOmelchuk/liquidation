@@ -618,7 +618,7 @@ test("preserves a weekly market review, its outcomes, chart and linked missed tr
         missedAt: "2026-12-02T10:00:00Z",
         reason: "timing",
         notes: "",
-        timeframe: "H1",
+        timeframe: "M5",
         marketReviewId: reviewId,
         outcome: null,
         screenshotIds: [],
@@ -633,9 +633,18 @@ test("preserves a weekly market review, its outcomes, chart and linked missed tr
       ).status,
     ).toBe(422);
     expect((await post(work, miss)).status).toBe(200);
-    expect(
-      (await journal.read()).workspace.missedTrades[0].marketReviewId,
-    ).toBe(reviewId);
+    const secondMiss = {
+      ...miss,
+      id: crypto.randomUUID(),
+      input: { ...miss.input, timeframe: "M15" },
+    };
+    expect((await post(work, secondMiss)).status).toBe(200);
+    expect((await journal.read()).workspace.missedTrades).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ marketReviewId: reviewId, timeframe: "M5" }),
+        expect.objectContaining({ marketReviewId: reviewId, timeframe: "M15" }),
+      ]),
+    );
 
     const moved = await post(trash, {
       action: "move",
@@ -668,6 +677,18 @@ test("preserves a weekly market review, its outcomes, chart and linked missed tr
     expect(Buffer.from((await journal.readScreenshot(chart))!.bytes)).toEqual(
       png,
     );
+    expect(
+      (
+        await post(work, {
+          ...review,
+          revision: 2,
+          input: { ...input, timeframe: undefined },
+        })
+      ).status,
+    ).toBe(200);
+    const updated = (await journal.read()).workspace;
+    expect(updated.marketReviews[0].timeframe).toBeUndefined();
+    expect(updated.missedTrades).toHaveLength(2);
   });
 });
 

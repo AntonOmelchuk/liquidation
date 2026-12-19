@@ -257,9 +257,7 @@ export function MissedEditor({
                 context: { openedAt: entry?.missedAt ?? "", risk: null },
               }}
             />
-            <TradeTimeframeField
-              value={entry?.timeframe ?? marketReview?.timeframe}
-            />
+            <TradeTimeframeField value={entry?.timeframe} />
             <AccountField initial={entry} />
             <TradeTagFields initial={entry} expanded />
             <TradePriceFields

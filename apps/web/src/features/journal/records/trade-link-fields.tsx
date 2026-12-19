@@ -73,11 +73,17 @@ export function readTradeLinks(data: FormData) {
   };
 }
 
-export function TradeTimeframeField({ value }: { value?: string }) {
+export function TradeTimeframeField({
+  value,
+  label,
+}: {
+  value?: string;
+  label?: string;
+}) {
   const { t } = useLocale();
   return (
     <label>
-      {t.timeframe}
+      {label ?? t.timeframe}
       <input
         name="timeframe"
         placeholder="M15"
