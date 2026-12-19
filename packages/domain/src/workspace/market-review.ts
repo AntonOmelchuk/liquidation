@@ -27,7 +27,8 @@ export const marketReviewInputSchema = z
     start: z.iso.date(),
     timeframe: tradeLinksSchema.shape.timeframe
       .unwrap()
-      .transform((value) => value.toUpperCase()),
+      .transform((value) => value.toUpperCase())
+      .optional(),
     outcomes: marketReviewOutcomesSchema.optional(),
     days: z.array(text).length(WEEK_LENGTH),
     summary: text,

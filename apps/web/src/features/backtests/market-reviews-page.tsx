@@ -103,7 +103,9 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
   const [timeframe, setTimeframe] = useState("");
   const start = week ? periodBounds(PERIOD.WEEK, week).start : "";
   const timeframes = [
-    ...new Set(reviews.map((entry) => entry.timeframe)),
+    ...new Set(
+      reviews.flatMap(({ timeframe }) => (timeframe ? [timeframe] : [])),
+    ),
   ].sort();
   const rows = reviews
     .filter(
@@ -149,7 +151,7 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
             />
           </label>
           <SelectField
-            label={t.timeframe}
+            label={b.reviewTimeframe}
             value={timeframe}
             onChange={(event) => setTimeframe(event.target.value)}
           >
@@ -167,7 +169,7 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
               <tr>
                 <th scope="col">{t.symbol}</th>
                 <th scope="col">{b.reviewWeek}</th>
-                <th scope="col">{t.timeframe}</th>
+                <th scope="col">{b.reviewTimeframe}</th>
                 <th scope="col">{b.reviewPotentialTrades}</th>
                 {MARKET_REVIEW_OUTCOMES.map((outcome) => (
                   <th key={outcome} scope="col" title={b[outcome]}>
@@ -199,7 +201,7 @@ function ReviewList({ reviews }: { reviews: readonly MarketReview[] }) {
                         calendarDate(through),
                       )}
                     </td>
-                    <td>{review.timeframe}</td>
+                    <td>{review.timeframe ?? EMPTY_VALUE}</td>
                     <td>
                       {stats ? format.integer.format(stats.total) : EMPTY_VALUE}
                     </td>
@@ -258,7 +260,8 @@ function ReviewDetails({ review }: { review: MarketReview }) {
         title={<InstrumentLabel symbol={review.symbol} />}
         meta={
           <>
-            {review.timeframe} ·{" "}
+            {review.timeframe &&
+              b.reviewTimeframe + " · " + review.timeframe + " · "}
             {format.day.formatRange(calendarDate(start), calendarDate(through))}
           </>
         }

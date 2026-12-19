@@ -138,11 +138,9 @@ export function MissedAnalytics() {
     if (value === MARKET_REVIEW_FACTOR) {
       const review = workspace.marketReviews.find(({ id }) => id === key);
       return review
-        ? [
-            review.symbol,
-            review.timeframe,
-            formatCompactDay(review.start),
-          ].join(" · ")
+        ? [review.symbol, review.timeframe, formatCompactDay(review.start)]
+            .filter(Boolean)
+            .join(" · ")
         : t.unspecified;
     }
     if (value === TRADE_FACTOR.OUTCOME && !key) return m.pendingOutcome;

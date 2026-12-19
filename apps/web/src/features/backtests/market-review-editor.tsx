@@ -82,7 +82,7 @@ export function MarketReviewEditor({
     const input = {
       symbol,
       start,
-      timeframe: formText(form, "timeframe"),
+      timeframe: formText(form, "timeframe") || undefined,
       outcomes,
       days: Array.from({ length: WEEK_LENGTH }, (_, index) =>
         formText(form, "day-" + index),
@@ -113,7 +113,10 @@ export function MarketReviewEditor({
       <fieldset className="planning-fields" disabled={saving}>
         <div className="record-field-grid">
           <InstrumentPicker value={symbol} onChange={setSymbol} />
-          <TradeTimeframeField value={entry?.timeframe ?? "H1"} />
+          <TradeTimeframeField
+            label={b.reviewTimeframeOptional}
+            value={entry?.timeframe}
+          />
           <label>
             {b.reviewWeek}
             <input
